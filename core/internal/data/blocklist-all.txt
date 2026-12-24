@@ -1,0 +1,28 @@
+# Ph5ve - bloqueio total dos servidores PlayStation / PSN / Sony.
+#
+# Usado apenas quando o modo "all" está ativo (por exemplo:
+#   ph5ve.exe -mode firewall -block updates,all
+# ).
+# Corta a PS5 de todos os serviços da Sony (loja, PSN, downloads de jogos e
+# atualizações). Outros destinos da internet continuam a funcionar.
+#
+# Fontes: Al-Azif/dns-config-watchdog (zones.json) e dyadf/luci-app-ps5block
+# (domains.all). Uma entrada bloqueia o domínio e todos os subdomínios.
+manuals.playstation.net
+playstation.net
+playstation.com
+playstation.org
+playstation.com.cn
+playstation.com.br
+playstation.com.hk
+playstation.com.tw
+playstation.com.mx
+playstation.com.au
+playstation.com.edgesuite.net
+playstation.net.edgesuite.net
+sonyentertainmentnetwork.com
+scea.com
+sie-rd.com
+sony.akadns.net
+ribob01.net
+psndl.net

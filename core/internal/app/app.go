@@ -1,0 +1,276 @@
+package app
+
+import (
+	"context"
+	"crypto/tls"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"strings"
+	"time"
+
+	"ph5ve/internal/admin"
+	"ph5ve/internal/data"
+	"ph5ve/internal/dns"
+	"ph5ve/internal/exports"
+	"ph5ve/internal/logbus"
+	"ph5ve/internal/np"
+	"ph5ve/internal/web"
+	"ph5ve/internal/webroot"
+)
+
+// ModeLabel is the human-readable mode name shown in the panel and banner.
+func ModeLabel(mode string) string {
+	if mode == "firewall" {
+		return "firewall (internet, atualizações bloqueadas)"
+	}
+	return "offline (sem internet na PS5)"
+}
+
+// buildRules turns the configuration into the DNS decision table and returns
+// the names of the blocklists that were actually loaded.
+func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
+	block := []string{}
+	lists := []string{}
+	for _, name := range cfg.Blocklists {
+		switch name {
+		case "updates":
+			block = append(block, data.Lines(data.BlocklistUpdates)...)
+			lists = append(lists, "updates")
+		case "all":
+			block = append(block, data.Lines(data.BlocklistAll)...)
+			lists = append(lists, "all")
+		case "lg-tv":
+			block = append(block, data.Lines(data.BlocklistLGTV)...)
+			lists = append(lists, "lg-tv")
+		}
+	}
+	if len(lists) == 0 {
+		lists = []string{"none"}
+	}
+	return &dns.Rules{
+		HijackIP: net.ParseIP(advertise),
+		Hijack:   data.Lines(data.Hijack),
+		Block:    block,
+	}, lists
+}
+
+// Run starts every enabled server and blocks until ctx is cancelled. It
+// returns nil after a clean shutdown, or a human-readable error when a
+// required port could not be opened.
+func Run(ctx context.Context, cfg Config, version string) error {
+	bus := logbus.New(800, os.Stdout)
+	bus.Add("APP", "info", "Ph5ve %s a arrancar", version)
+
+	cands := DetectIPs()
+	ips := make([]string, 0, len(cands))
+	for _, c := range cands {
+		ips = append(ips, c.IP)
+	}
+	advertise := ResolveAdvertiseIP(cfg.IP, cands)
+	rules, lists := buildRules(cfg, advertise)
+
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	// --- DNS -------------------------------------------------------------
+	var dnsSrv *dns.Server
+	dnsAddr := ""
+	if cfg.DNSPort > 0 {
+		dnsSrv = dns.NewServer(dns.Mode(cfg.Mode), rules, cfg.Upstream, 2*time.Second, bus)
+		dnsSrv.NullIP = cfg.NullIP
+		l, err := dnsSrv.Listen(runCtx, fmt.Sprintf("0.0.0.0:%d", cfg.DNSPort))
+		if err != nil {
+			return fmt.Errorf("não foi possível abrir o servidor DNS na porta %d: %v\n"+
+				"Outro programa pode estar a usar esta porta (ou falta permissão). "+
+				"Fecha-o e volta a tentar; em Linux podes usar: sudo setcap cap_net_bind_service=+ep ./ph5ve", cfg.DNSPort, err)
+		}
+		dnsAddr = l.UDPAddr().String()
+		bus.Add("DNS", "info", "a escutar em %s (UDP+TCP)", dnsAddr)
+	}
+
+	// --- HTTPS jailbreak site ------------------------------------------
+	siteFS, err := webroot.JB()
+	if err != nil {
+		return fmt.Errorf("falha ao carregar a página de jailbreak embutida: %w", err)
+	}
+	certPEM, keyPEM := webroot.CertPEM(), webroot.KeyPEM()
+	if len(certPEM) == 0 || len(keyPEM) == 0 {
+		return errors.New("certificado TLS embutido em falta (corre build/build.ps1 ou build/build.sh antes de compilar)")
+	}
+	tlsCfg, err := web.TLSConfig(certPEM, keyPEM)
+	if err != nil {
+		return err
+	}
+	site := web.NewSite(siteFS, bus)
+
+	var httpsSrv *http.Server
+	httpsAddr := ""
+	if cfg.HTTPSPort > 0 {
+		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.HTTPSPort))
+		if err != nil {
+			return fmt.Errorf("não foi possível abrir o servidor HTTPS na porta %d: %v\n"+
+				"Outro programa pode estar a usar esta porta (ou falta permissão).", cfg.HTTPSPort, err)
+		}
+		httpsSrv = &http.Server{
+			Handler:           site.Handler(),
+			ReadHeaderTimeout: 10 * time.Second,
+		}
+		httpsAddr = ln.Addr().String()
+		bus.Add("HTTPS", "info", "a escutar em %s", httpsAddr)
+		go func() {
+			err := httpsSrv.Serve(tls.NewListener(ln, tlsCfg))
+			if err != nil && !errors.Is(err, http.ErrServerClosed) && runCtx.Err() == nil {
+				bus.Add("HTTPS", "error", "servidor HTTPS parou: %v", err)
+				cancel()
+			}
+		}()
+	}
+
+	// --- HTTP -> HTTPS redirect (optional) ------------------------------
+	var httpSrv *http.Server
+	httpAddr := ""
+	if cfg.HTTPPort > 0 {
+		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.HTTPPort))
+		if err != nil {
+			bus.Add("HTTP", "warn", "porta %d indisponível (%v); o reencaminhamento HTTP→HTTPS fica desligado", cfg.HTTPPort, err)
+		} else {
+			httpSrv = &http.Server{
+				Handler:           web.RedirectHandler(bus, cfg.HTTPSPort),
+				ReadHeaderTimeout: 10 * time.Second,
+			}
+			httpAddr = ln.Addr().String()
+			bus.Add("HTTP", "info", "a escutar em %s (reencaminha para HTTPS)", httpAddr)
+			go func() { _ = httpSrv.Serve(ln) }()
+		}
+	}
+
+	// --- Admin panel ----------------------------------------------------
+	var adminSrv *http.Server
+	adminDisplay := ""
+	adminListen := ""
+	npDisplay := ""
+	var npHub *np.Hub
+	if cfg.AdminPort > 0 {
+		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.AdminPort))
+		if err != nil {
+			bus.Add("ADMIN", "warn", "painel indisponível na porta %d (%v); o jailbreak continua a funcionar", cfg.AdminPort, err)
+		} else {
+			adminListen = ln.Addr().String()
+			adminDisplay = fmt.Sprintf("%s:%d", advertise, cfg.AdminPort)
+			if cfg.NP {
+				npHub, err = np.New(np.Config{
+					PublicURL:  "http://" + adminDisplay + "/np/",
+					StateDir:   cfg.NPStateDir,
+					AllowGuest: cfg.NPAllowGuest,
+				})
+				if err != nil {
+					bus.Add("NP", "warn", "OpenNP não arrancou (%v); o resto continua", err)
+					npHub = nil
+				} else {
+					npDisplay = fmt.Sprintf("http://%s/np/", adminDisplay)
+					bus.Add("NP", "info", "OpenNP %s em %s (convidados: %v)", np.Version, npDisplay, cfg.NPAllowGuest)
+				}
+			}
+			opts := admin.Options{
+				Version:    version,
+				Mode:       cfg.Mode,
+				ModeLabel:  ModeLabel(cfg.Mode),
+				IP:         advertise,
+				IPs:        ips,
+				Started:    time.Now(),
+				DNSAddr:    dnsAddr,
+				HTTPSAddr:  httpsAddr,
+				HTTPAddr:   httpAddr,
+				AdminAddr:  adminDisplay,
+				Upstream:   cfg.Upstream,
+				Blocklists: lists,
+				Bus:        bus,
+				DNS:        dnsSrv,
+				Web:        site,
+				Exports:    exports.Default(advertise),
+				NP:         npHub,
+			}
+			adminSrv = &http.Server{
+				Handler:           admin.Handler(opts),
+				ReadHeaderTimeout: 10 * time.Second,
+			}
+			bus.Add("ADMIN", "info", "painel em http://%s/ (em escuta em %s)", adminDisplay, adminListen)
+			go func() { _ = adminSrv.Serve(ln) }()
+		}
+	}
+
+	fmt.Print(banner(cfg, version, advertise, cands, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay))
+
+	<-runCtx.Done()
+
+	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancelShutdown()
+	if httpsSrv != nil {
+		_ = httpsSrv.Shutdown(shutdownCtx)
+	}
+	if httpSrv != nil {
+		_ = httpSrv.Shutdown(shutdownCtx)
+	}
+	if adminSrv != nil {
+		_ = adminSrv.Shutdown(shutdownCtx)
+	}
+	if npHub != nil {
+		_ = npHub.Close()
+	}
+	bus.Add("APP", "info", "Ph5ve terminado")
+	return nil
+}
+
+func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay string) string {
+	lines := []string{
+		"",
+		"============================================================",
+		fmt.Sprintf("  Ph5ve %s - jailbreak offline + firewall para PS5", version),
+		"============================================================",
+		fmt.Sprintf("  IP para a PS5 : %s", advertise),
+		fmt.Sprintf("  Modo            : %s", ModeLabel(cfg.Mode)),
+	}
+	if dnsAddr != "" {
+		lines = append(lines, fmt.Sprintf("  DNS             : %s (UDP+TCP)", dnsAddr))
+	} else {
+		lines = append(lines, "  DNS             : desligado")
+	}
+	if httpsAddr != "" {
+		lines = append(lines, fmt.Sprintf("  HTTPS (JB)     : %s", httpsAddr))
+	} else {
+		lines = append(lines, "  HTTPS (JB)     : desligado")
+	}
+	if httpAddr != "" {
+		lines = append(lines, fmt.Sprintf("  HTTP->HTTPS    : %s", httpAddr))
+	}
+	if adminDisplay != "" {
+		lines = append(lines, fmt.Sprintf("  Painel          : http://%s/", adminDisplay))
+	}
+	if npDisplay != "" {
+		lines = append(lines, fmt.Sprintf("  OpenNP          : %s", npDisplay))
+	}
+	if len(cands) > 1 {
+		var other []string
+		for _, c := range cands[1:] {
+			other = append(other, fmt.Sprintf("%s (%s)", c.IP, c.Name))
+		}
+		lines = append(lines,
+			fmt.Sprintf("  Outros IPs     : %s", strings.Join(other, ", ")),
+			"                    (se a PS5 não chegar a este IP, usa -ip <outro IPv4>)",
+		)
+	}
+	lines = append(lines,
+		"",
+		"  NA PS5",
+		"   1. Definições > Rede > Configurar ligação à Internet > editar a ligação",
+		fmt.Sprintf("   2. DNS primário = %s   |   DNS secundário = vazio", advertise),
+		"   3. Guardar e abrir: Definições > Guia do Utilizador",
+		"      (o jailbreak abre automaticamente)",
+		"============================================================",
+		"",
+	)
+	return strings.Join(lines, "\n")
+}

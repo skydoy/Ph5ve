@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 320" width="1160" height="320" role="img" aria-label="Ph5ve — instalador offline + firewall para PS5">
+  <title>Ph5ve — lockup horizontal</title>
+  <defs>
+    <linearGradient id="lk-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+    <linearGradient id="lk-grad-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+    <clipPath id="lk-clip">
+      <path d="M160 32 L267.5 69.5 V163.75 C267.5 222.5 222.5 266.25 160 288.75 C97.5 266.25 52.5 222.5 52.5 163.75 V69.5 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- emblem (shield) -->
+  <g>
+    <g clip-path="url(#lk-clip)" fill="none" stroke="#21d9f3" stroke-opacity="0.22" stroke-width="4">
+      <path d="M88 106 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+      <path d="M126 149 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+      <path d="M88 192 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+      <path d="M198 128 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+      <path d="M236 171 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+      <path d="M198 214 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+    </g>
+    <g clip-path="url(#lk-clip)" fill="none" stroke="#ff2d91" stroke-opacity="0.5" stroke-width="4">
+      <path d="M108 74 l21 -12 21 12 v25 l-21 12 -21 -12 z"/>
+      <path d="M192 232 l21 -12 21 12 v25 l-21 12 -21 -12 z"/>
+    </g>
+    <path d="M160 32 L267.5 69.5 V163.75 C267.5 222.5 222.5 266.25 160 288.75 C97.5 266.25 52.5 222.5 52.5 163.75 V69.5 Z"
+          fill="#0b1120" fill-opacity="0.78" stroke="url(#lk-grad)" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M145 86 L183 108 L145 130 Z" fill="url(#lk-grad-v)" stroke="#ff2d91" stroke-width="4" stroke-linejoin="round"/>
+    <text x="160" y="199" text-anchor="middle"
+          font-family="'Arial Black', 'Segoe UI Black', Arial, sans-serif" font-weight="900"
+          font-size="74" fill="url(#lk-grad)">PS5</text>
+    <text x="160" y="229" text-anchor="middle"
+          font-family="'Segoe UI', Arial, sans-serif" font-weight="700"
+          font-size="19" letter-spacing="6" fill="#eaf3ff">IVE</text>
+  </g>
+
+  <!-- wordmark -->
+  <text x="316" y="166" font-family="'Segoe UI', Arial, sans-serif" font-weight="800" font-size="104">
+    <tspan fill="#21d9f3">Open</tspan><tspan fill="url(#lk-grad)">PS5</tspan><tspan fill="#eaf3ff">ive</tspan>
+  </text>
+  <text x="320" y="218" font-family="'Segoe UI', Arial, sans-serif" font-weight="600" font-size="27" fill="#8190aa">Instalador offline + firewall para PS5</text>
+  <text x="320" y="258" font-family="'Segoe UI', Arial, sans-serif" font-weight="600" font-size="21" fill="#183449">Skydoy &amp; KernelKatio · OpenNP integrado</text>
+</svg>

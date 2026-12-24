@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ph5ve" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#070b16</item>
+        <item name="android:statusBarColor">#070b16</item>
+        <item name="android:navigationBarColor">#070b16</item>
+        <item name="android:colorAccent">#21d9f3</item>
+    </style>
+</resources>

@@ -1,0 +1,20 @@
+[Unit]
+Description=Ph5ve - PS5 offline jailbreak host + update firewall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Ajusta o caminho e os flags (ex.: -mode firewall -block updates)
+ExecStart=/opt/ph5ve/ph5ve -mode offline
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

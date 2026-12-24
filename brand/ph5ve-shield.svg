@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ph5ve">
+  <title>Ph5ve — escudo PS5</title>
+  <defs>
+    <linearGradient id="ops-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+    <linearGradient id="ops-grad-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+    <clipPath id="ops-shield-clip">
+      <path d="M256 52 L428 112 V262 C428 356 356 426 256 462 C156 426 84 356 84 262 V112 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- app-icon tile -->
+  <rect width="512" height="512" rx="112" fill="#070b16"/>
+
+  <!-- honeycomb cells inside the shield -->
+  <g clip-path="url(#ops-shield-clip)" fill="none" stroke="#21d9f3" stroke-opacity="0.22" stroke-width="6">
+    <path d="M140 170 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+    <path d="M200 238 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+    <path d="M140 306 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+    <path d="M312 204 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+    <path d="M372 272 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+    <path d="M312 340 l30 -17 30 17 v34 l-30 17 -30 -17 z"/>
+  </g>
+  <g clip-path="url(#ops-shield-clip)" fill="#ff2d91" fill-opacity="0.85">
+    <path d="M372 204 l30 -17 30 17 v34 l-30 17 -30 -17 z" transform="translate(-16 54)"/>
+  </g>
+  <g clip-path="url(#ops-shield-clip)" fill="none" stroke="#ff2d91" stroke-opacity="0.55" stroke-width="6">
+    <path d="M172 118 l34 -20 34 20 v40 l-34 20 -34 -20 z"/>
+    <path d="M306 372 l34 -20 34 20 v40 l-34 20 -34 -20 z"/>
+  </g>
+
+  <!-- shield body -->
+  <path d="M256 52 L428 112 V262 C428 356 356 426 256 462 C156 426 84 356 84 262 V112 Z"
+        fill="#0b1120" fill-opacity="0.78" stroke="url(#ops-grad)" stroke-width="22" stroke-linejoin="round"/>
+
+  <!-- play node -->
+  <path d="M232 138 L292 173 L232 208 Z" fill="url(#ops-grad-v)" stroke="#ff2d91" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- wordmark monogram -->
+  <text x="256" y="318" text-anchor="middle"
+        font-family="'Arial Black', 'Segoe UI Black', Arial, sans-serif" font-weight="900"
+        font-size="118" letter-spacing="1" fill="url(#ops-grad)">PS5</text>
+  <text x="256" y="366" text-anchor="middle"
+        font-family="'Segoe UI', Arial, sans-serif" font-weight="700"
+        font-size="30" letter-spacing="9" fill="#eaf3ff">IVE</text>
+</svg>

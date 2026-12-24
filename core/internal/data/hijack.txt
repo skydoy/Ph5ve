@@ -1,0 +1,6 @@
+# Ph5ve - nomes que são respondidos com o IP desta máquina.
+#
+# A PS5 abre o "Guia do Utilizador" em https://manuals.playstation.net/.
+# Em vez de desviarmos todos os domínios da Sony (o que parte a PSN e o
+# download de jogos), desviamos apenas este nome.
+manuals.playstation.net

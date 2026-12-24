@@ -1,0 +1,25 @@
+# Build outputs
+dist/
+core/internal/webroot/assets/jb/
+core/internal/webroot/assets/tls/
+
+# Android
+platform/android/.gradle/
+platform/android/build/
+platform/android/app/build/
+platform/android/local.properties
+
+# ESP32
+platform/esp32/build/
+platform/esp32/managed_components/
+platform/esp32/sdkconfig.old
+platform/esp32/sdkconfig
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.log
+
+# Binarios gerados pelo build (nao versionar)
+platform/android/app/src/main/jniLibs/
+

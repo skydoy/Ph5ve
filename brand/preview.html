@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve · marca</title>
+<style>
+  :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --text:#eaf3ff; --line:#183449; --muted:#8190aa; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Segoe UI",Arial,sans-serif; }
+  header { height:4px; background:linear-gradient(90deg, var(--pink), var(--cyan)); }
+  main { max-width:1080px; margin:0 auto; padding:22px 16px 48px; display:grid; gap:16px; }
+  h1 { font-size:18px; margin:0 0 4px; letter-spacing:.4px; }
+  h1 b { color:var(--cyan); } h1 i { color:var(--pink); font-style:normal; }
+  p.note { color:var(--muted); font-size:13px; margin:0; line-height:1.5; }
+  .card { border:1px solid var(--line); border-radius:12px; padding:18px; background:#0b1120; }
+  .card h2 { font-size:12px; text-transform:uppercase; letter-spacing:1.4px; color:var(--muted); margin:0 0 14px; }
+  .row { display:flex; flex-wrap:wrap; gap:18px; align-items:center; }
+  .tile { display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--muted); font-size:11px; }
+  .tile img { display:block; }
+  .light { background:#f3f7fb; border-radius:12px; padding:18px; }
+  .light svg text { fill:#0b1120 !important; }
+  .lockup-light { filter:none; }
+  .lockup-light-bg { background:#f3f7fb; border-radius:10px; padding:10px; }
+  .montage { display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+  .montage .tile img { width:100%; height:auto; }
+}
+</style>
+</head>
+<body>
+<header></header>
+<main>
+  <div>
+    <h1><b>Open</b><i>PS5ive</i> · identidade</h1>
+    <p class="note">Direção B — Escudo PS5. Escudo em hexágonos (colmeia = OpenNP) com o monograma PS5, "IVE" e botão de play. Paleta: ciano #21d9f3, rosa #ff2d91, fundo #070b16.</p>
+  </div>
+
+  <section class="card">
+    <h2>Emblema (escudo)</h2>
+    <div class="row">
+      <div class="tile"><img src="ph5ve-shield.svg" width="256" height="256" alt="Ph5ve"><span>256 px</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" width="128" height="128" alt=""><span>128 px</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" width="64" height="64" alt=""><span>64 px</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" width="32" height="32" alt=""><span>32 px</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" width="16" height="16" alt=""><span>16 px</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Lockup horizontal (fundo escuro)</h2>
+    <img src="ph5ve-lockup.svg" alt="Ph5ve — instalador offline + firewall para PS5" style="max-width:100%;height:auto">
+  </section>
+
+  <section class="card">
+    <h2>Lockup em fundo claro</h2>
+    <div class="lockup-light-bg">
+      <svg viewBox="0 0 1160 320" width="100%" height="auto" role="img" aria-label="Ph5ve">
+        <defs>
+          <linearGradient id="p-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a8fa8"/><stop offset="1" stop-color="#d6197a"/></linearGradient>
+          <linearGradient id="p-grad-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a8fa8"/><stop offset="1" stop-color="#d6197a"/></linearGradient>
+          <clipPath id="p-clip"><path d="M160 32 L267.5 69.5 V163.75 C267.5 222.5 222.5 266.25 160 288.75 C97.5 266.25 52.5 222.5 52.5 163.75 V69.5 Z"/></clipPath>
+        </defs>
+        <g clip-path="url(#p-clip)" fill="none" stroke="#0a8fa8" stroke-opacity="0.25" stroke-width="4">
+          <path d="M88 106 l19 -11 19 11 v21 l-19 11 -19 -11 z"/><path d="M126 149 l19 -11 19 11 v21 l-19 11 -19 -11 z"/><path d="M88 192 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+          <path d="M198 128 l19 -11 19 11 v21 l-19 11 -19 -11 z"/><path d="M236 171 l19 -11 19 11 v21 l-19 11 -19 -11 z"/><path d="M198 214 l19 -11 19 11 v21 l-19 11 -19 -11 z"/>
+        </g>
+        <path d="M160 32 L267.5 69.5 V163.75 C267.5 222.5 222.5 266.25 160 288.75 C97.5 266.25 52.5 222.5 52.5 163.75 V69.5 Z" fill="#ffffff" stroke="url(#p-grad)" stroke-width="14" stroke-linejoin="round"/>
+        <path d="M145 86 L183 108 L145 130 Z" fill="url(#p-grad-v)" stroke="#d6197a" stroke-width="4" stroke-linejoin="round"/>
+        <text x="160" y="199" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="74" fill="url(#p-grad)">PS5</text>
+        <text x="160" y="229" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="19" letter-spacing="6" fill="#0b1120">IVE</text>
+        <text x="316" y="166" font-family="'Segoe UI',Arial,sans-serif" font-weight="800" font-size="104"><tspan fill="#0a8fa8">Open</tspan><tspan fill="url(#p-grad)">PS5</tspan><tspan fill="#0b1120">ive</tspan></text>
+        <text x="320" y="218" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="27" fill="#3b4a5e">Instalador offline + firewall para PS5</text>
+        <text x="320" y="258" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Skydoy &amp; KernelKatio · OpenNP integrado</text>
+      </svg>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Uso em tamanhos pequenos</h2>
+    <div class="montage">
+      <div class="tile"><img src="ph5ve-shield.svg" alt=""><span>montagem</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" alt=""><span>montagem</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" alt=""><span>montagem</span></div>
+      <div class="tile"><img src="ph5ve-shield.svg" alt=""><span>montagem</span></div>
+    </div>
+  </section>
+
+  <p class="note">Regras: não rodar o escudo, não alterar a ordem das cores (ciano → rosa), margem livre ≥ altura do traço do escudo. Em fundos claros usar a variante acima.</p>
+</main>
+</body>
+</html>

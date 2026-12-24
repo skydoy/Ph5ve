@@ -1,0 +1,45 @@
+# Ph5ve - servidores de DOWNLOAD de atualizações do firmware (PS5 + PS4).
+#
+# Formato: um domínio por linha. Cada entrada bloqueia o domínio e todos os
+# subdomínios. O resultado é NXDOMAIN (rápido, sem timeouts).
+#
+# Os hosts de atualização seguem <d|f|h><região>01.ps{4,5}.update.playstation.net:
+#   d - download da imagem do firmware   -> bloqueado aqui
+#   f - lista de versões (verificação)   -> NÃO bloqueado: o teste de ligação
+#       da PSN consulta-o e um NXDOMAIN aqui dá erro NW-102312-9
+#   h - notas de lançamento / EULA       -> NÃO bloqueado
+# Por isso update.playstation.net (o pai) não está na lista.
+#
+# Regiões: au br cn eu hk jp kr mx ru sa tw uk us
+#
+# --- PS5 (servidores de download) ---
+dau01.ps5.update.playstation.net
+dbr01.ps5.update.playstation.net
+dcn01.ps5.update.playstation.net
+deu01.ps5.update.playstation.net
+dhk01.ps5.update.playstation.net
+djp01.ps5.update.playstation.net
+dkr01.ps5.update.playstation.net
+dmx01.ps5.update.playstation.net
+dru01.ps5.update.playstation.net
+dsa01.ps5.update.playstation.net
+dtw01.ps5.update.playstation.net
+duk01.ps5.update.playstation.net
+dus01.ps5.update.playstation.net
+# --- PS4 (servidores de download) ---
+dau01.ps4.update.playstation.net
+dbr01.ps4.update.playstation.net
+dcn01.ps4.update.playstation.net
+deu01.ps4.update.playstation.net
+dhk01.ps4.update.playstation.net
+djp01.ps4.update.playstation.net
+dkr01.ps4.update.playstation.net
+dmx01.ps4.update.playstation.net
+dru01.ps4.update.playstation.net
+dsa01.ps4.update.playstation.net
+dtw01.ps4.update.playstation.net
+duk01.ps4.update.playstation.net
+dus01.ps4.update.playstation.net
+# --- CDN de atualizações (Akamai / edgesuite) ---
+update.playstation.net.edgesuite.net
+update.playstation.org.edgesuite.net

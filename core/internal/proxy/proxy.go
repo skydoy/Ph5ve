@@ -595,7 +595,6 @@ func (s *Server) handleHTTP(c net.Conn, req *http.Request, client string) {
 	outReq.RequestURI = ""
 	outReq.URL.Scheme = "http"
 	outReq.URL.Host = net.JoinHostPort(host, strconv.Itoa(port))
-	outReq.Proxy = nil
 	outReq.Header.Del("Proxy-Connection")
 	outReq.Header.Del("Proxy-Authorization")
 	if outReq.Host == "" {
@@ -609,7 +608,7 @@ func (s *Server) handleHTTP(c net.Conn, req *http.Request, client string) {
 	}
 	defer resp.Body.Close()
 	resp.Close = true
-	body := &countingReader{r: resp.Body}
+	body := &countingReadCloser{rc: resp.Body}
 	resp.Body = body
 	upBytes := req.ContentLength
 	if upBytes < 0 {
@@ -624,16 +623,18 @@ func (s *Server) handleHTTP(c net.Conn, req *http.Request, client string) {
 	s.finish(id, upBytes, body.n.Load(), state)
 }
 
-type countingReader struct {
-	r io.Reader
-	n atomic.Int64
+type countingReadCloser struct {
+	rc io.ReadCloser
+	n  atomic.Int64
 }
 
-func (cr *countingReader) Read(p []byte) (int, error) {
-	n, err := cr.r.Read(p)
+func (cr *countingReadCloser) Read(p []byte) (int, error) {
+	n, err := cr.rc.Read(p)
 	cr.n.Add(int64(n))
 	return n, err
 }
+
+func (cr *countingReadCloser) Close() error { return cr.rc.Close() }
 
 // --- transparent TLS (SNI) -----------------------------------------------------
 

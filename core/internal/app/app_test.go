@@ -274,7 +274,7 @@ func TestRunPortInUse(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	err = Run(ctx, cfg, "test")
-	if err == nil || !strings.Contains(err.Error(), "nÃ£o foi possÃ­vel abrir o servidor DNS") {
+	if err == nil || !strings.Contains(err.Error(), "abrir o servidor DNS") {
 		t.Fatalf("erro = %v, quero mensagem clara sobre a porta DNS ocupada", err)
 	}
 }

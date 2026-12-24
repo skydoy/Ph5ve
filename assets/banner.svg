@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Ph5ve — o hive da PS5 · instalador offline + firewall">
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Ph5ve — The PS5 hive · offline installer + firewall">
   <title>Ph5ve — banner</title>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -26,7 +26,7 @@
 
   <!-- titulo -->
   <text x="326" y="150" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="92" letter-spacing="-1" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g)">5</tspan><tspan>ve</tspan></text>
-  <text x="330" y="196" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="27" fill="#8190aa">O hive da PS5 · instalador offline + firewall</text>
+  <text x="330" y="196" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="27" fill="#8190aa">The PS5 hive · offline installer + firewall</text>
 
   <!-- chips -->
   <g font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="17">

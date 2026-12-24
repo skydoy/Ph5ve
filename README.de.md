@@ -1,4 +1,4 @@
-![Ph5ve - o hive da PS5 - Offline-Installer + Firewall](assets/banner.svg)
+![Ph5ve - o hive da PS5 - Offline-Installer + Firewall](assets/banner.de.svg)
 
 ![PS5-Firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
 ![einzelne Datei](https://img.shields.io/badge/Datei-einzelne-ff2d91?style=for-the-badge&labelColor=070b16)

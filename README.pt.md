@@ -1,4 +1,4 @@
-![Ph5ve - o hive da PS5 - instalador offline + firewall](assets/banner.svg)
+![Ph5ve - o hive da PS5 - instalador offline + firewall](assets/banner.pt.svg)
 
 ![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
 ![executável único](https://img.shields.io/badge/execut%C3%A1vel-%C3%BAnico-ff2d91?style=for-the-badge&labelColor=070b16)

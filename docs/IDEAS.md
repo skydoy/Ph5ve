@@ -1,71 +1,70 @@
-# Ph5ve — nomes e ideias
+# Ph5ve — ideas and roadmap
 
-## 1. Nomes sugeridos para o projeto (instalador)
+**English** · [Português](IDEAS.pt.md) · [Deutsch](IDEAS.de.md)
 
-O nome atual do repositório é **Ph5ve**. Alternativas, por tom:
+## 1. Name and logo
 
-| Nome | Ideia por trás | Quando preferir |
-|---|---|---|
-| **Ph5ve** (atual) | "Open + PS5 + hive" (colmeia/casa): instalador + nuvem comunitária OpenNP | manter como marca principal |
-| **PS5Hive Installer** | colmeia de consolas ligadas (OpenNP) e "instalador" explícito | público mais técnico |
-| **OnePS5** | "um ficheiro, uma PS5, zero configuração" | marketing mais simples |
-| **PS5Kit** / **PS5 Offline Kit** | sublinha o pacote tudo-em-um offline (DNS+HTTPS+firewall) | quem procura "offline" |
-| **HenKatio Installer** | alinha com a cadeia HenKatio (Skydoy & KernelKatio) já embutida | dentro da cena de jailbreak |
-| **PlayMesh Installer** | alinha com a marca OpenNP · Play-Mesh | se o OpenNP for o produto principal |
-| **BunkerPS5** | "bunker": protege a PS5 de atualizações e aloja o jailbreak | foco no firewall |
+- **Name: Ph5ve** — fixed, in every language and asset. No other names.
+- **Emblem:** the shield (`brand/ph5ve-shield.svg`) is valid; the others are in `brand/options/` (gallery: `options.html`) for choosing one:
+  #0 shield · #1 hexagon + 5 · #2 honeycomb · #3 PS5 tile · #4 nest · #5 honey drop · #6 kit box · #7 swarm.
+- After choosing: banner + `social` + favicon + landing page (same layout as `skydoy/ps5-1422-pup-decrypt-unpack`).
 
-Recomendação: manter **Ph5ve** como nome, com o subtítulo **"Instalador offline e firewall para PS5 · por Skydoy & KernelKatio"**; dentro do instalador, a secção comunitária chama-se **OpenNP (Play-Mesh)**.
+## 2. OpenNP (Play-Mesh) as a Ph5ve feature
 
-## 2. Como as ideias do OpenNP entraram aqui
+Already in the core (`core/internal/np`): brand/palette, accounts, presence, lobbies, per-room WebRTC signaling, federation journal and a card in the panel. TURN relay, game adapters and the store stay on the roadmap (they need a VPS/bandwidth). Details: `docs/OPENNP.md`.
 
-Implementado no core (`core/internal/np`), ver `docs/OPENNP.md`:
-marca e paleta Play-Mesh, contas, presença, lobbies, signaling WebRTC por sala, diário de federação e cartão no painel. O relay TURN, adaptadores de jogos e loja ficam no roadmap (dependem de VPS/banda).
+## 3. Next feature: everything through the hive
 
-## 3. Ideias por plataforma
+**Closed hive (default):** the PS5 may talk only to the hive/OpenNP; everything else is refused, with an editable allowlist in the panel.
 
-### Windows / Linux / macOS (PC) — já funciona
-- `dist/windows-amd64/INICIAR-Ph5ve.bat` eleva para admin e abre.
-- **Watchdog/arranque automático**: tarefa agendada `schtasks` chamando o exe com `-mode firewall` (mesmo padrão do `install-service.ps1` do HenKatio V1.0).
-- **Bandeja do sistema**: ícone com estado (HTTP `/api/status`) e abrir painel.
-- **Auto-update offline**: pacote `.zip` com `versions.json` assinado (SHA-256) para atualizar o exe sem internet.
-- **Modo "só firewall"** (`-https-port 0 -admin-port 8080`): PC/router sempre ligado sem servir o jailbreak; só DNS + bloqueio.
+1. **Hive Proxy** (`-proxy-port 8088`): HTTP + CONNECT proxy for the PS5 ("Proxy Server" in the PS5 network settings). Same listener also accepts transparent TLS (SNI) and plain HTTP (Host) so a gateway can redirect to it. Logs every flow (host, port, verdict, bytes, duration) in the panel; modes `closed` / `open` ("open everything except updates"); allowlist add/remove via `/api/proxy/*`. Works everywhere, no root.
+2. **Linux gateway** (`platform/linux/gateway/`): the hive becomes the PS5 router — nftables NAT, DNS forced to the hive, TCP 80/443 DNAT to the proxy, UDP 443 (QUIC) dropped so TLS goes through the proxy, forward policy drop for the PS5 unless opened. Covers traffic that ignores a proxy.
+3. Honest limit: HTTPS content is not decrypted (retail PS5 has no custom CA store); filtering is by domain/SNI/DNS/IP, logging is metadata + bytes.
 
-### Android (telemóvel, hotspot) — projeto incluído, APK por compilar
-- O core corre em `arm64`/`arm`/`x86_64`; o APK incluído arranca-o como serviço em primeiro plano e embute-o em `jniLibs`.
-- **Com root**: usa DNS 53 e HTTPS 443 no hotspot → a PS5 só precisa do DNS = IP do telemóvel.
-- **Sem root**: HTTPS em `8443` e DNS em `5353`; o jailbreak abre por `https://IP:8443/` e o bloqueio de atualizações vai por export do painel para o router.
-- Ideias seguintes: QS Tile "Ligar Ph5ve", notificação com contadores, modo hotspot automático (ligar AP ao iniciar), `-np-state` na pasta da app.
+## 4. Ideas per platform
 
-### ESP32 / ESP8266 — sketch DNS incluído (não testado em hardware)
-- DNS "sempre ligado": desvia `manuals.playstation.net` para o IP do host Ph5ve, bloqueia `d*01.ps4/ps5.update.playstation.net` e CDN, reencaminha o resto.
-- Modo AP de emergência `Ph5ve` (`192.168.4.1`) quando não há WiFi.
-- Evoluções: portal cativo para configurar WiFi/senha sem recompilar; LED de estado; sincronizar a lista bloqueada por HTTP (`/api/export/hosts.txt`) a partir do PC; versão com Ethernet/W5500 para router; **só em ESP32-S3 com PSRAM** se um dia quiseres servir também HTTPS/página (os assets ~1,1 MB não cabem num ESP32 normal).
-- Alternativa mais ambiciosa: ESP32 como **AP+STA com captive portal** para redes sem router configurável.
+### Windows / Linux / macOS (PC) — works today
+- `dist/windows-amd64/INICIAR-Ph5ve.bat` elevates to admin and opens.
+- **Watchdog/autostart**: scheduled task calling the exe with `-mode firewall` (same pattern as `JB-Henkatio/V1.0/install-service.ps1`).
+- **System tray** icon with status (from `/api/status`) and "open panel".
+- **Offline auto-update**: `.zip` with a SHA-256-signed `versions.json`.
+- **Firewall-only mode** (`-https-port 0 -admin-port 8080`): always-on device that only runs DNS + blocking.
 
-### TV LG webOS — export + script incluído
-- **Sem root (recomendado)**: aplicar `dnsmasq.conf`/`lg-tv-hosts.txt`/`adguard-home.txt` no router (o painel exporta).
-- **Com root** (Homebrew Channel + ssh): `platform/lgtv/instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt` escreve um bloco gerido em `/etc/hosts` com backup e remoção.
-- "Jailbreak TV LG": o webOS tem Homebrew Channel via **Developer Mode** (apps homebrew; não é root). Root real depende de exploits por versão/patch (ex.: webOS 3.x–5.x, webOS 6/22+ mais fechado) — não há caminho universal honesto. Ideias: app homebrew "Ph5ve Companion" na TV para mostrar o IP/estado do host e QR para o painel; bloquear updates por DNS + desligar "Atualizações automáticas" nas definições.
-- Ideia extra: **bloquear updates de outros aparelhos** (Samsung Tizen, Android TV) com os mesmos exports, gerando listas por marca.
+### Android (phone, hotspot) — project included, APK not built
+- Core builds for `arm64`/`arm`/`x86_64`; the included APK project runs it as a foreground service from `jniLibs/libph5ve.so`.
+- **With root**: DNS 53 and HTTPS 443 on the hotspot → PS5 only needs DNS = phone IP.
+- **Without root**: HTTPS on `8443`, DNS on `5353`; jailbreak via `https://IP:8443/`, update blocking via the panel export on the router.
+- Next: Quick Settings tile, counters in the notification, auto-enable hotspot, `-np-state` in the app folder.
+
+### ESP32 / ESP8266 — DNS sketch included (not tested on hardware)
+- Always-on DNS: `manuals.playstation.net` → host IP, `d*01.ps4/ps5.update.playstation.net` + CDN blocked, rest forwarded.
+- Emergency AP `Ph5ve` (`192.168.4.1`) when there is no WiFi.
+- Evolution: captive portal to configure WiFi, status LED, fetch the blocklist from `/api/export/hosts.txt`, Ethernet/W5500 variant. Only ESP32-S3 with PSRAM if it ever serves HTTPS/page (~1.1 MB assets).
+
+### LG webOS TV — export + script included
+- **Without root (recommended)**: apply `dnsmasq.conf` / `lg-tv-hosts.txt` / `adguard-home.txt` on the router.
+- **With root** (Homebrew Channel + ssh): `platform/lgtv/instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt` writes a managed block in `/etc/hosts` with backup and removal.
+- "LG TV jailbreak": webOS has Homebrew Channel via Developer Mode (apps, not root). Real root depends on exploits per version. Neither is universal.
+- Ideas: homebrew app "Ph5ve companion" showing host status + QR to the panel; block updates for other brands (Samsung Tizen, Android TV) from the same exports.
 
 ### iOS
-- Não é possível instalar um host/jailbreak fora da App Store como "instalador simples"; sideload expira em 7 dias.
-- Alternativa: app **atalho** (Shortcuts) que abre o painel `http://IP:8080/` do PC/telemóvel Android, ou usar o iPhone apenas como hotspot + export do firewall para o router.
+- Not a viable host/installer (sideload expires in 7 days). Use a PC/Android as host; iPhone only as hotspot or to open the panel in Safari.
 
-### Outras ideias transversais
-- **Instalador "um clique" por sistema**: `.bat` (feito), `.desktop` + systemd (feito), `.apk`, imagem `.img` para Raspberry Pi, script para OpenWrt (pacote `luci-app-ph5ve`), Docker (`--network host`).
-- **QR code no painel** com `https://IP/` e com o IP para copiar para a PS5.
-- **Página `/guia`** imprimível (passo a passo com imagens) para partilhar com amigos.
-- **Bloco "estado do jailbreak"**: ler os logs do WebProcess? (não há API; usar `/beacon` se usares o servidor de testes do Testkit).
-- **Firewall por IP (camada 3)**: opcional para impedir que a PS5 use IPs de update já conhecidos (arriscado quebra PSN se os IPs forem partilhados; só com lista própria).
-- **Modo estudo**: `-dns-port 5353` + `-admin-port 8080` sem tocar em 53/443 para testar no mesmo PC.
-- **i18n**: PT/EN/ES nos textos do painel e da página `/np/`.
-- **Segurança**: trocar hash de palavra-passe para argon2id; rate limit no registo/login; `-admin-bind 127.0.0.1` para fechar o painel a estranhos.
+## 5. Cross-cutting ideas
 
-## 4. Roadmap curto
+- **One-click installer per system**: `.bat` (done), `.desktop` + systemd (done), `.apk`, Raspberry Pi image, OpenWrt package, Docker (`--network host`).
+- **QR code** in the panel with `https://IP/` and the IP to copy to the PS5.
+- **Printable `/guide`** page (step by step) to share with friends.
+- **L3 firewall by IP** (optional) to drop known update IPs (risky for PSN if shared; own list only).
+- **Lab mode**: high ports only (no admin) to test on the same PC.
+- **i18n**: PT/EN/ES in the panel and `/np/` texts (docs already EN/PT/DE).
+- **Security**: argon2id for passwords, rate limit on register/login, `-admin-bind 127.0.0.1` option.
 
-1. APK: compilar num PC com Android Studio e anexar a `dist/android/`; testar em aparelho com e sem root.
-2. ESP32: testar o sketch em hardware com a PS5; juntar portal de configuração.
-3. OpenNP: persistência, rate limit e relay TURN (VPS pequena).
-4. Instaladores: `.desktop`, `.app` macOS, imagem Raspberry Pi, pacote OpenWrt.
-5. i18n e guia ilustrado no painel.
+## 6. Short roadmap
+
+1. Choose logo → banner, landing page, GitHub Pages, assets.
+2. Hive Proxy (closed hive + allowlist + panel) and Linux gateway script.
+3. Build APK in Android Studio; test with and without root.
+4. ESP32 on hardware + captive portal.
+5. OpenNP: persistence, rate limit, TURN relay.
+6. i18n and illustrated guide.

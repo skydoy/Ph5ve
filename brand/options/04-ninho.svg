@@ -11,8 +11,8 @@
   <path d="M96 86 L136 110 L96 134 Z" fill="url(#g4)" stroke="#ff7ab8" stroke-width="4" stroke-linejoin="round"/>
   <circle cx="158" cy="70" r="7" fill="#21d9f3"/>
   <!-- wordmark -->
-  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="800" font-size="94" fill="#eaf3ff">Ninho</text>
-  <rect x="492" y="62" width="86" height="42" rx="21" fill="#102438" stroke="#21d9f3" stroke-width="2"/>
-  <text x="535" y="91" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="800" font-size="24" fill="#21d9f3">PS5</text>
-  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">O teu cantinho offline · jailbreak + firewall</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g4)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Ninho em arcos · acolhedor</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

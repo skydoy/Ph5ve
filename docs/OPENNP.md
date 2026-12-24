@@ -1,36 +1,38 @@
-# OpenNP dentro do Ph5ve
+# OpenNP inside Ph5ve
 
-Resumo do que foi adicionado a partir das ideias de `Docs/OpenNP` (Play-Mesh), que hoje vive em `Brand/OpenNP/` (logótipo, lockups, banner) e `Docs/OpenNP/{README,README.pt,ARCHITECTURE}.md`.
+**English** · [Português](OPENNP.pt.md) · [Deutsch](OPENNP.de.md)
 
-## Identidade
+Summary of what was added from the `Docs/OpenNP` ideas (Play-Mesh), which live in `Brand/OpenNP/` (logo, lockups, banner) and `Docs/OpenNP/{README,README.pt,ARCHITECTURE}.md`.
 
-| Elemento | Valor |
+## Identity
+
+| Element | Value |
 |---|---|
-| Marca | **OpenNP · Play-Mesh** (símbolo hexágono com botão de play formado por nós) |
-| Ciano "Open" | `#21d9f3` |
-| Rosa "NP" | `#ff2d91` |
-| Fundo / texto | `#070b16` / `#eaf3ff` |
-| Linha / secundário | `#183449` / `#8190aa` |
-| Área no instalador | `http://<host>:8080/np/` (servida pelo core Go) |
+| Brand | **OpenNP · Play-Mesh** (hexagon with a play button made of network nodes) |
+| Cyan "Open" | `#21d9f3` |
+| Pink "NP" | `#ff2d91` |
+| Background / text | `#070b16` / `#eaf3ff` |
+| Line / muted | `#183449` / `#8190aa` |
+| Location in the installer | `http://<host>:8080/np/` (served by the Go core) |
 
-O símbolo em SVG é usado na página `/np/`; não há marcas de terceiros.
+The emblem in `/np/` uses SVG; no third-party marks.
 
-## O que está implementado (fase 0 + parte da 1)
+## What is implemented (phase 0 + part of phase 1)
 
-| Capacidade do OpenNP | Estado | Onde / API |
+| OpenNP capability | Status | Where / API |
 |---|---|---|
-| Contas e identidade | ✅ (nick + palavra-passe, token bearer opaco) | `POST /np/api/register`, `POST /np/api/login` |
-| Presença | ✅ (heartbeat + `online` < 30 s) | `POST /np/api/heartbeat`, `GET /np/api/users` |
-| Lobbies / matchmaking | ✅ (criar, listar, entrar, sair, expulsar, lotação, sala de convidado) | `GET|POST /np/api/rooms`, `GET /np/api/rooms/{id}`, `POST .../join|leave|kick` |
-| Signaling para WebRTC | ✅ WebSocket por sala, reencaminha offer/answer/ICE só dentro da mesma sala | `GET /np/ws?room=<id>&token=<token>` |
-| Relay de tráfego (TURN) | ❌ (o tráfego de jogo fica P2P direto; relay exige VPS) | roadmap |
-| Federação entre hubs | 🟡 semente: diário `federation.jsonl` com todos os eventos | `-np-state <pasta>` |
-| Loja / conteúdo | ❌ | roadmap |
-| Adaptadores por jogo | ❌ | roadmap |
+| Accounts and identity | ✅ (nick + password, opaque bearer token) | `POST /np/api/register`, `POST /np/api/login` |
+| Presence | ✅ (heartbeat + `online` < 30 s) | `POST /np/api/heartbeat`, `GET /np/api/users` |
+| Lobbies / matchmaking | ✅ (create, list, join, leave, kick, capacity, guest room) | `GET|POST /np/api/rooms`, `GET /np/api/rooms/{id}`, `POST .../join|leave|kick` |
+| WebRTC signaling | ✅ WebSocket per room, relays offer/answer/ICE only inside the same room | `GET /np/ws?room=<id>&token=<token>` |
+| Traffic relay (TURN) | ❌ (game traffic stays direct P2P; relay needs a VPS) | roadmap |
+| Federation between hubs | 🟡 seed: `federation.jsonl` journal with every event | `-np-state <dir>` |
+| Store / content | ❌ | roadmap |
+| Per-game adapters | ❌ | roadmap |
 
-Página `/np/`: entrar/criar conta, criar sala (nome, jogo, lotação), lista de lobbies, botão de entrar. O painel em `/` ganha um cartão com contas, online e lobbies (`/api/status` inclui o campo `np`).
+The `/np/` page: sign in / create account, create a room (name, game, capacity), lobby list, join button. The panel at `/` gets a card with accounts, online and lobbies (`/api/status` includes the `np` field).
 
-### Exemplo rápido (API)
+### Quick API example
 
 ```bash
 BASE=http://127.0.0.1:8080/np
@@ -42,20 +44,20 @@ ROOM=$(curl -s -X POST $BASE/api/rooms -H "Authorization: Bearer $TOKEN" \
 curl -s -H "Authorization: Bearer $TOKEN" -X POST $BASE/api/rooms/$ROOM/join
 ```
 
-No jogo, os dois consoles ligam-se por WebRTC/ICE usando o `/np/ws` só para trocar candidatos; os pacotes do jogo seguem em directo (ou por relay no futuro).
+In the game, both consoles connect through WebRTC/ICE using `/np/ws` only to exchange candidates; game packets go direct (or through a relay in the future).
 
-## Decisões e limites (honestos)
+## Decisions and honest limits
 
-- Sem base de dados: utilizadores/salas/tokens vivem em memória; reiniciar o host limpa tudo (o diário `federation.jsonl` regista os eventos para replay/federação futura).
-- Hash de palavra-passe: `SHA-256(salt + ":" + pass)` da stdlib; suficiente para um hub LAN de confiança, **substituir por argon2id** quando houver contas federadas.
-- Sem e-mail nem recuperação de palavra-passe.
-- WebSocket aceita qualquer `Origin` (é LAN/local); não expor o `-admin-port` à internet.
-- Token em `localStorage` na página `/np/` (LAN, dispositivo pessoal).
+- No database: users/rooms/tokens live in memory; restarting the host clears everything (the `federation.jsonl` journal records events for future replay/federation).
+- Password hash: `SHA-256(salt + ":" + pass)` from the stdlib; enough for a trusted LAN hub, **replace with argon2id** once accounts federate.
+- No e-mail and no password recovery.
+- WebSocket accepts any `Origin` (it is local/LAN); never expose `-admin-port` to the internet.
+- Token in `localStorage` on the `/np/` page (LAN, personal device).
 
-## Roadmap sugerido
+## Suggested roadmap
 
-1. **Fase 1 completa** — persistir utilizadores/salas em JSON/SQLite; rate limit no registo/login; limite de mensagens por WebSocket.
-2. **Fase 2** — STUN/TURN (ex.: coturn) e um relay mínimo; detecção de NAT e preferência por directo.
-3. **Fase 3** — adaptadores por título (redirect de domínios + emulação de protocolo), começando por jogos LAN/host.
-4. **Fase 4** — federação entre hubs via `federation.jsonl`/assinaturas; reputação; relay regional.
-5. **Fase 5** — loja de homebrew com manifestos assinados.
+1. **Complete phase 1** — persist users/rooms in JSON/SQLite; rate limit register/login; per-WebSocket message limit.
+2. **Phase 2** — STUN/TURN (e.g. coturn) and a minimal relay; NAT detection and direct-path preference.
+3. **Phase 3** — per-title adapters (domain redirect + protocol emulation), starting with LAN/host games.
+4. **Phase 4** — federation between hubs through `federation.jsonl`/signatures; reputation; regional relay.
+5. **Phase 5** — homebrew store with signed manifests.

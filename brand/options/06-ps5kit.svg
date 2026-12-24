@@ -11,6 +11,8 @@
   <path d="M110 110 V194 M36 68 L110 110 L184 68" fill="none" stroke="url(#g6)" stroke-width="6" stroke-linejoin="round" stroke-opacity="0.85"/>
   <path d="M96 62 L134 84 L96 106 Z" fill="url(#g6)" stroke="#ff7ab8" stroke-width="3" stroke-linejoin="round"/>
   <!-- wordmark -->
-  <text x="230" y="124" font-family="Consolas,'Courier New',monospace" font-weight="700" font-size="92" fill="#eaf3ff">PS5<tspan fill="url(#g6)">Kit</tspan></text>
-  <text x="234" y="160" font-family="Consolas,'Courier New',monospace" font-size="21" fill="#8190aa">&gt; instalar. proteger. jogar.</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g6)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Caixa do kit · tecnico</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

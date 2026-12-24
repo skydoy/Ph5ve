@@ -17,8 +17,8 @@
   <path d="M110 84 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z" fill="url(#g2)" stroke="#ff7ab8" stroke-width="4"/>
   <path d="M102 100 L122 110 L102 120 Z" fill="#070b16"/>
   <!-- wordmark -->
-  <text x="230" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="86" fill="#eaf3ff">Five<tspan fill="url(#g2)">Hive</tspan></text>
-  <text x="234" y="160" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">Um hive para a tua PS5</text>
-  <rect x="234" y="176" width="92" height="24" rx="12" fill="#102438" stroke="#183449"/>
-  <text x="280" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="13" fill="#21d9f3">PS5 14.22</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g2)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Colmeia de 7 celulas · consolas em rede</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

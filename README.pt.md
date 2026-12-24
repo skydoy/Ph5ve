@@ -1,0 +1,155 @@
+[English](README.md) · **Português** · [Deutsch](README.de.md)
+
+# Ph5ve
+
+**Instalador offline + firewall de atualizações para PS5** — um único executável (core Go) com a mesma experiência em Windows, Linux, macOS, Android (Termux/APK) e outros aparelhos, mais o mini-hub comunitário **OpenNP (Play-Mesh)** integrado e exportações de firewall para routers e TV LG.
+
+> **Escopo:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (cadeia HenKatio, `JB-Henkatio/V1.0`, embutida no binário). Só para consolas que sejam tuas. Não atualizes o firmware da PS5.
+
+---
+
+## O que faz
+
+| Componente | Função |
+|---|---|
+| **DNS (porta 53, UDP+TCP)** | `manuals.playstation.net` → IP desta máquina (Guia do Utilizador abre o jailbreak). Servidores de download de atualizações PS5/PS4 → NXDOMAIN. No modo `firewall`, o resto é reencaminhado para o upstream (PSN/jogos continuam). |
+| **HTTPS (443)** | Serve a página HenKatio (certificado para `manuals.playstation.net`) com `elfldr.elf` e todos os assets embutidos. `/document/...` redireciona para `/`. Ficheiros sensíveis (`cert.pem`, `key.pem`, etc.) nunca são servidos. |
+| **HTTP (80)** | Reencaminha para HTTPS (pode ser desligado). |
+| **Painel local (`http://IP:8080/`)** | Estado em tempo real, contadores, registos, IP a usar na PS5 e **exportações prontas**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) e `lg-tv-hosts.txt` (TV LG). |
+| **OpenNP (`/np/`)** | Mini-hub Play-Mesh: contas, presença, lobbies e signaling WebSocket para WebRTC entre pares. Diário de federação opcional (`-np-state`). |
+
+### Modos
+
+- **`offline`** (por omissão): a PS5 só fala com este aparelho — sem internet, sem atualizações.
+- **`firewall`**: a PS5 mantém internet (PSN, loja, jogos), mas os servidores de atualização de firmware ficam inacessíveis. A lista bloqueia apenas os hosts `d<região>01.ps{4,5}.update.playstation.net` e os CDN Akamai; os hosts de lista de versões (`f...`) ficam de fora para não dar erro `NW-102312-9` no teste de ligação PSN.
+
+---
+
+## Início rápido (Windows)
+
+1. Duplo clique em `dist\windows-amd64\INICIAR-Ph5ve.bat` (aceita o pedido de administrador: precisa das portas 53 e 443).
+2. A janela mostra o **IP desta máquina**. O painel abre em `http://localhost:8080/`.
+3. Na PS5: **Definições → Rede → Configurar ligação à Internet → editar a ligação** → **DNS primário** = esse IP, **DNS secundário** = vazio.
+4. **Definições → Guia do Utilizador** → o jailbreak abre sozinho. Espera pelo painel de Logs da PS5.
+5. Depois do jailbreak: restaura o DNS da PS5 (ou usa o modo `firewall` com `-mode firewall`).
+
+Sem administrador: `ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0` e abre `https://IP:8443/` na PS5 (aceita o aviso de certificado). O bloqueio de atualizações passa a ser feito no router com os ficheiros exportados.
+
+## Linha de comandos (core)
+
+```
+ph5ve [-mode offline|firewall] [-ip auto|<IPv4>] [-dns-port 53]
+           [-https-port 443] [-http-port 80] [-admin-port 8080]
+           [-upstream 9.9.9.9:53,1.1.1.1:53] [-block updates,all,lg-tv]
+           [-null-ip] [-np=true|false] [-np-guest=true|false]
+           [-np-state pasta] [-config ficheiro.json] [-version]
+```
+
+- `-mode` — `offline` (por omissão) ou `firewall`.
+- `-ip auto` — escolhe o melhor IPv4 local (interfaces de hotspot/AP e `.1` são preferidas). Usa `-ip` para forçar.
+- `-block` — `updates` (por omissão), `all` (todos os serviços PlayStation/PSN/Sony), `lg-tv` (atualizações, telemetria e anúncios da LG), `none`.
+- `-null-ip` — responde `0.0.0.0`/`::` em vez de NXDOMAIN aos domínios bloqueados.
+- `-np` / `-np-guest` — liga/desliga o OpenNP em `/np/` (precisa de `-admin-port` > 0).
+- `-config` — ficheiro JSON com os mesmos nomes de campos do `Config` (flags sobrepõem-se ao ficheiro).
+
+Exemplo (Linux com `setcap` ou systemd com `CAP_NET_BIND_SERVICE`):
+
+```bash
+sudo setcap cap_net_bind_service=+ep ./dist/linux-amd64/ph5ve
+./dist/linux-amd64/ph5ve -mode firewall -block updates,lg-tv -np-state /var/lib/ph5ve
+```
+
+Serviço systemd + instalador: `platform/linux/`.
+
+---
+
+## Firewall no router (sempre ligado)
+
+O painel em `/` tem a secção **Firewall para router / outros aparelhos**:
+
+| Ficheiro | Onde usar |
+|---|---|
+| `dnsmasq.conf` | OpenWrt, Pi-hole (dnsmasq), roteadores com dnsmasq |
+| `adguard-home.txt` | AdGuard Home (o rewrite do Guia é criado na interface; há nota no ficheiro) |
+| `hosts.txt` | Ficheiros hosts, Pi-hole como adlist |
+| `lg-tv-hosts.txt` | Proteção da TV LG sem root (hosts ou lista) |
+
+Assim a PS5 (e a TV LG) fica protegida mesmo com o PC/telemóvel desligado.
+
+## OpenNP (Play-Mesh) — rede comunitária
+
+A ideia do `Docs/OpenNP` (brand `Brand/OpenNP`, paleta ciano `#21d9f3` / rosa `#ff2d91` / fundo `#070b16`, hub REST+WebSocket com relay para NATs difíceis) passa a ser uma **função do instalador**:
+
+- `/np/` — página Play-Mesh (entrar/criar conta, lobbies, entrar numa sala).
+- `POST /np/api/register` · `POST /np/api/login` · `POST /np/api/heartbeat` · `GET /np/api/users`
+- `GET|POST /np/api/rooms` · `GET /np/api/rooms/{id}` · `POST /np/api/rooms/{id}/join|leave|kick`
+- `GET /np/ws?room=<id>&token=<token>` — WebSocket de **signaling** (offer/answer/ICE) para WebRTC entre pares; o hub só reencaminha candidatos dentro da mesma sala.
+- `GET /np/api/stats` — também aparece no `/api/status` (campo `np`) e no painel.
+- Diário `federation.jsonl` (`-np-state <pasta>`) com todos os eventos (registo, login, salas, ws) para federação/relay futura.
+
+Detalhe do que está e do que falta: [`docs/OPENNP.pt.md`](docs/OPENNP.pt.md).
+
+## Estrutura
+
+```
+Ph5ve/
+├── core/                  core Go (binário único, sem CGO)
+│   ├── main.go
+│   └── internal/
+│       ├── admin/         painel local (HTML+JSON) e ligação ao OpenNP
+│       ├── app/           configuração, IP local, arranque/paragem
+│       ├── data/          listas embutidas (hijack, updates, all, lg-tv)
+│       ├── dns/           servidor DNS (UDP+TCP, cache, regras)
+│       ├── exports/       dnsmasq, AdGuard Home, hosts, TV LG
+│       ├── logbus/        logs em memória + stdout
+│       ├── np/            OpenNP mini-hub (contas, lobbies, WebSocket)
+│       ├── web/           site HTTPS + redirect HTTP
+│       └── webroot/       assets embutidos (site HenKatio + TLS)
+├── build/                 build.ps1 (Windows) e build.sh (Linux/macOS)
+├── dist/                  binários compilados (windows-amd64, linux-*, ...)
+├── platform/
+│   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME
+│   ├── linux/             ph5ve.service + instalar.sh
+│   ├── android/           projeto Android (APK) + jniLibs por ABI
+│   ├── esp32/             firmware DNS "sempre ligado" (Arduino/PlatformIO)
+│   └── lgtv/              script de bloqueio LG para webOS com root
+└── docs/
+    ├── IDEAS.md           nomes, ideias por plataforma, roadmap
+    └── OPENNP.md          integração OpenNP: feito vs falta
+```
+
+## Build
+
+Requer Go 1.22+ (testado com 1.27.5).
+
+```powershell
+# Windows (PowerShell): compila e copia platform\windows para dist\windows-amd64
+.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64 -Go C:\caminho\go.exe
+# Todos: windows-amd64, linux-amd64/arm64/arm, darwin-amd64/arm64, android-*
+.\build\build.ps1 -Targets all
+```
+
+```bash
+# Linux/macOS
+./build/build.sh all
+```
+
+O script copia `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/`, `elfldr.elf`, logo, zip) e `cert.pem`/`key.pem` para `core/internal/webroot/assets/` — tudo fica embutido no executável. Sem CGO. Testes: `cd core && go test ./...`.
+
+## Plataformas
+
+| Plataforma | Estado | Como |
+|---|---|---|
+| Windows | ✅ compilado e testado (fumo) | `dist/windows-amd64/` |
+| Linux (x64/arm64/arm) | ✅ build + unit + systemd | `build/build.sh`, `platform/linux/` |
+| macOS (x64/arm64) | ✅ build | `build/build.sh darwin-arm64` |
+| Android | ⚠️ core compila (`linux/arm64` etc.) e projeto APK completo incluído; **APK não compilado aqui** (sem SDK) | `platform/android/README.md` (APK ou Termux) |
+| ESP32 | ⚠️ sketch DNS incluído (**não testado em hardware**) | `platform/esp32/README.md` |
+| TV LG webOS | ✅ export hosts + script para TV com root; router sem root | `platform/lgtv/README.md` |
+| iOS | ❌ não é hospedeiro viável (sem instalação fora da loja); usa PC/Android como host | `docs/IDEAS.pt.md` |
+
+## Segurança e limites
+
+- Certificado TLS com chave privada embutida (mesmo modelo do `JB-Henkatio/V1.0`): serve só na LAN, para o certificado auto-assinado de `manuals.playstation.net`.
+- O mini-hub OpenNP usa palavras-passe com SHA-256 + salt (stdlib) e tokens em memória: é um hub LAN de fase 0/1, não uma conta federada de produção.
+- Nada aqui contorna licenciamento, DRM ou distribui conteúdo protegido; não redistribuir firmware nem chaves da Sony.

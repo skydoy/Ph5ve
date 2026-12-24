@@ -10,8 +10,8 @@
   <path d="M186 34 l12 7 v14 l-12 7 -12 -7 v-14 z" fill="#ff2d91"/>
   <path d="M34 158 l12 7 v14 l-12 7 -12 -7 v-14 z" fill="#21d9f3"/>
   <!-- wordmark -->
-  <text x="230" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="92" fill="#eaf3ff">Hive<tspan fill="url(#g1)">5</tspan></text>
-  <text x="234" y="160" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">O hive da PS5 · instalador offline + firewall</text>
-  <rect x="234" y="176" width="92" height="24" rx="12" fill="#102438" stroke="#183449"/>
-  <text x="280" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="13" fill="#21d9f3">PS5 14.22</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g1)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Hexagono + 5 · simples e direto</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

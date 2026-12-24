@@ -15,6 +15,8 @@
   <path d="M110 143 l13 7.5 v15 l-13 7.5 -13 -7.5 v-15 z" fill="#ff2d91"/>
   <path d="M105 154 L116 160 L105 166 Z" fill="#070b16"/>
   <!-- wordmark -->
-  <text x="232" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="84" fill="url(#g3)">PS5<tspan fill="#eaf3ff">Hive</tspan></text>
-  <text x="236" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Jailbreak + firewall · PC, Android, router</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g3)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Tile PS5 + mini colmeia · diz o que e</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

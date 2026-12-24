@@ -15,8 +15,8 @@
   <path d="M110 74 L134 88 V116 L110 130 L86 116 V88 Z" fill="#0b1120" stroke="#eaf3ff" stroke-width="4" stroke-linejoin="round"/>
   <path d="M104 92 L120 102 L104 112 Z" fill="#ff2d91"/>
   <!-- wordmark -->
-  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="88" fill="#eaf3ff">Enxame</text>
-  <rect x="518" y="62" width="86" height="42" rx="21" fill="#102438" stroke="#ff2d91" stroke-width="2"/>
-  <text x="561" y="91" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="800" font-size="24" fill="#ff2d91">PS5</text>
-  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">A colmeia de consolas · jailbreak + firewall</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g7)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Enxame de nos · a colmeia em movimento</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

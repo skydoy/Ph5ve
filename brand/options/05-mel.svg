@@ -9,7 +9,8 @@
   <path d="M92 118 L134 142 L92 166 Z" fill="#070b16"/>
   <path d="M146 100 l9 5 v10 l-9 5 -9 -5 v-10 z" fill="#070b16" fill-opacity="0.35"/>
   <!-- wordmark -->
-  <text x="230" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="96" fill="#ffc857">Mel</text>
-  <text x="376" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="60" fill="#eaf3ff">PS5</text>
-  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">Doce, simples, offline</text>
+  <text x="230" y="118" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="100" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g5)">5</tspan><tspan>ve</tspan></text>
+  <text x="234" y="158" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="21" fill="#8190aa">Gota de mel · doce, informal</text>
+  <rect x="234" y="176" width="168" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="318" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="12" fill="#21d9f3">PS5 · 14.22 / 14.23</text>
 </svg>

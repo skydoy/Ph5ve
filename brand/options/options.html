@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve · opções de logo</title>
+<style>
+  :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --text:#eaf3ff; --line:#183449; --muted:#8190aa; --amber:#ffc857; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,"Segoe UI",Arial,sans-serif; }
+  header.top { height:4px; background:linear-gradient(90deg,var(--pink),var(--cyan)); }
+  main { max-width:1180px; margin:0 auto; padding:24px 16px 56px; }
+  h1 { font-size:22px; margin:0 0 6px; }
+  h1 b { color:var(--cyan); } h1 i { color:var(--pink); font-style:normal; }
+  p.sub { color:var(--muted); margin:0 0 20px; line-height:1.5; max-width:900px; font-size:14px; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:16px; }
+  @media (max-width:860px) { .grid { grid-template-columns:1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; background:#0b1120; padding:14px 14px 16px; display:flex; flex-direction:column; gap:10px; }
+  .shot { background:radial-gradient(ellipse at 15% 0%, #30102b55, transparent 45%), linear-gradient(145deg,#0c1422,#080d18); border:1px solid var(--line); border-radius:10px; padding:10px; }
+  .shot img { display:block; width:100%; height:auto; }
+  .meta { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .name { font-weight:800; font-size:18px; }
+  .name span { color:var(--cyan); }
+  .tag { font-size:12px; color:var(--muted); line-height:1.45; }
+  .pill { font-size:11px; font-weight:700; letter-spacing:.6px; text-transform:uppercase; padding:4px 9px; border-radius:999px; border:1px solid var(--line); color:var(--cyan); background:#102438; white-space:nowrap; }
+  .pill.pink { color:var(--pink); }
+  .pill.amber { color:var(--amber); }
+  .light { background:#f3f7fb; border-radius:10px; padding:10px; }
+  .light .shot { background:#f3f7fb; border-color:#d5dee8; }
+  .footnote { margin-top:22px; color:var(--muted); font-size:13px; line-height:1.6; }
+  a { color:var(--cyan); }
+</style>
+</head>
+<body>
+<header class="top"></header>
+<main>
+  <h1><b>Ph5ve</b> · 7 opções de nome e logo</h1>
+  <p class="sub">Escolhe uma para aplicar no README (banner + badges), na página de projeto (GitHub Pages), no painel e no executável. Cada imagem tem 640×220 e existe em SVG separado em <code>brand/options/</code>.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="shot"><img src="01-hive5.svg" alt="Hive5"></div>
+      <div class="meta"><div class="name">Hive<span>5</span></div><span class="pill">recomendada</span></div>
+      <div class="tag">O nome mais natural: "Hive Five". Hexágono limpo + 5 grande. Lê-se bem em inglês e em português; o executável seria <code>hive5</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="02-fivehive.svg" alt="FiveHive"></div>
+      <div class="meta"><div class="name">Five<span>Hive</span></div><span class="pill pink">colmeia</span></div>
+      <div class="tag">Colmeia de 7 células com o play no centro. Explica o conceito todo (consolas ligadas em rede) só com o ícone. Executável <code>fivehive</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="03-ps5hive.svg" alt="PS5Hive"></div>
+      <div class="meta"><div class="name">PS5<span>Hive</span></div><span class="pill">direto</span></div>
+      <div class="tag">Diz exatamente o que é: PS5 + hive. Melhor para pesquisa no GitHub/Google. Executável <code>ps5hive</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="04-ninho.svg" alt="Ninho PS5"></div>
+      <div class="meta"><div class="name">Ninho <span>PS5</span></div><span class="pill pink">português</span></div>
+      <div class="tag">Curto, português, acolhedor — "o teu cantinho offline". O ícone é um ninho em arcos com play. Executável <code>ninho</code> ou <code>ninhops5</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="05-mel.svg" alt="Mel PS5"></div>
+      <div class="meta"><div class="name">Mel <span>PS5</span></div><span class="pill amber">amarelo mel</span></div>
+      <div class="tag">Gota de mel com play: "doce, simples, offline". Destaca-se por usar o amarelo <code>#ffc857</code> com o rosa. Mais informal.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="06-ps5kit.svg" alt="PS5Kit"></div>
+      <div class="meta"><div class="name">PS5<span>Kit</span></div><span class="pill">técnico</span></div>
+      <div class="tag">Caixa isométrica + tipo consola: parece ferramenta de developer. Executável <code>ps5kit</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="shot"><img src="07-enxame.svg" alt="Enxame PS5"></div>
+      <div class="meta"><div class="name">Enxame <span>PS5</span></div><span class="pill pink">ousada</span></div>
+      <div class="tag">Um enxame de nós que desenha um 5 — a colmeia de consolas em movimento. Nome curto e memorável em PT. Executável <code>enxame</code>.</div>
+    </div>
+
+    <div class="card">
+      <div class="name" style="font-size:15px">O que vem depois de escolher</div>
+      <div class="tag" style="font-size:13px">
+        1. <code>assets/banner.svg</code> + <code>.png</code> (1280×320) no topo do README, como no <code>ps5-1422-pup-decrypt-unpack</code>.<br>
+        2. Badges shields.io (<code>for-the-badge</code>, ciano/rosa sobre <code>070b16</code>).<br>
+        3. Página <code>index.html</code> + <code>.nojekyll</code> + <code>favicon</code>/<code>apple-touch-icon</code>/<code>social</code> e GitHub Pages ligado.<br>
+        4. Logo aplicado no painel, página <code>/np/</code>, executável e APK.
+      </div>
+    </div>
+  </div>
+
+  <p class="footnote">Ficheiros: <code>brand/options/01-hive5.svg</code> … <code>07-enxame.svg</code>. Paleta usada: ciano <code>#21d9f3</code>, rosa <code>#ff2d91</code>, fundo <code>#070b16</code>, texto <code>#eaf3ff</code>, linha <code>#183449</code>, secundário <code>#8190aa</code>.</p>
+</main>
+</body>
+</html>

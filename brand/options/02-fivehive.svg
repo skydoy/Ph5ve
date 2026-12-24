@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" width="640" height="220" role="img" aria-label="FiveHive - um hive para a tua PS5">
+  <title>FiveHive — opção 2</title>
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient>
+  </defs>
+  <!-- emblema: colmeia de 7 células, a do centro com play -->
+  <g fill="#0b1120" stroke="#21d9f3" stroke-width="5" stroke-linejoin="round" stroke-opacity="0.9">
+    <path d="M110 84 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M65 110 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M155 110 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M87.5 62 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M132.5 62 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M87.5 152 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+    <path d="M132.5 152 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z"/>
+  </g>
+  <path d="M110 84 l22.5 13 v26 l-22.5 13 -22.5 -13 v-26 z" fill="url(#g2)" stroke="#ff7ab8" stroke-width="4"/>
+  <path d="M102 100 L122 110 L102 120 Z" fill="#070b16"/>
+  <!-- wordmark -->
+  <text x="230" y="120" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="86" fill="#eaf3ff">Five<tspan fill="url(#g2)">Hive</tspan></text>
+  <text x="234" y="160" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="22" fill="#8190aa">Um hive para a tua PS5</text>
+  <rect x="234" y="176" width="92" height="24" rx="12" fill="#102438" stroke="#183449"/>
+  <text x="280" y="193" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="13" fill="#21d9f3">PS5 14.22</text>
+</svg>

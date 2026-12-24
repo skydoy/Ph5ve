@@ -1,4 +1,6 @@
-# Ph5ve — nomes e ideias
+# Ph5ve — ideias e roadmap
+
+[English](IDEAS.md) · **Português** · [Deutsch](IDEAS.de.md)
 
 ## 1. Nome e logo
 
@@ -6,12 +8,19 @@
 - **Logo: hexágono + 5** (`assets/logo.svg`, `assets/lockup.svg`) - escolhido; as outras opções foram descartadas.
 - Kit em `assets/`: `banner.svg/.png` (1280x320), `social.svg/.png` (1280x640), `favicon.ico/png`, `apple-touch-icon.png`; página `index.html` (GitHub Pages, mesmo layout do `skydoy/ps5-1422-pup-decrypt-unpack`).
 
-## 2. Como as ideias do OpenNP entraram aqui
+## 2. OpenNP (Play-Mesh) como função do Ph5ve
 
-Implementado no core (`core/internal/np`), ver `docs/OPENNP.md`:
-marca e paleta Play-Mesh, contas, presença, lobbies, signaling WebRTC por sala, diário de federação e cartão no painel. O relay TURN, adaptadores de jogos e loja ficam no roadmap (dependem de VPS/banda).
+Já está no core (`core/internal/np`): marca/paleta, contas, presença, lobbies, signaling WebRTC por sala, diário de federação e um cartão no painel. O relay TURN, adaptadores de jogos e loja ficam no roadmap (precisam de VPS/banda). Detalhes: `docs/OPENNP.pt.md`.
 
-## 3. Ideias por plataforma
+## 3. Tudo através da colmeia — Hive Proxy + gateway Linux (FEITO)
+
+**Colmeia fechada (por omissão, implementada):** a PS5 só pode falar com a colmeia/OpenNP; todo o resto é recusado, com uma lista de permitidos editável no painel.
+
+1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implementado em `core/internal/proxy/`: um listener TCP com proxy HTTP + CONNECT para a definição "Servidor proxy" da PS5, HTTP simples e TLS transparente com sniffing de SNI (sem desencriptação; usado pelo gateway). `closed` permite só a colmeia/IPs locais + lista de permitidos; `open` permite tudo exceto as listas de bloqueio (`-block updates,all` bloqueia atualizações de firmware e todos os serviços Sony/PSN). Cada fluxo (hora, tipo, destino, veredicto, motivo, bytes) fica registado no cartão do painel **Hive Proxy · tráfego da PS5** (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); os registos levam a origem `PROXY`. Funciona em todo o lado, sem root.
+2. **Gateway Linux** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; ver `platform/linux/gateway/README.md` e `platform/linux/README.md`): a colmeia passa a ser o router da PS5 — DNS (53) redirecionado para o DNS da colmeia, TCP 80/443 redirecionado para o Hive Proxy (SNI), UDP 443 (QUIC) descartado e TCP 853 (DoT) descartado; em `closed` mais nada é reencaminhado, em `open` a PS5 é NATeada normalmente. Cobre tráfego que ignora um proxy. Só Linux/Raspberry Pi com root + nftables; no Windows usa-se a definição de proxy da PS5.
+3. Limite honesto: o conteúdo HTTPS não é desencriptado (a PS5 retail não tem loja de CAs personalizada); a filtragem é por domínio/SNI/DNS/IP e o registo são metadados + bytes.
+
+## 4. Ideias por plataforma
 
 ### Windows / Linux / macOS (PC) — já funciona
 - `dist/windows-amd64/INICIAR-Ph5ve.bat` eleva para admin e abre.
@@ -42,7 +51,8 @@ marca e paleta Play-Mesh, contas, presença, lobbies, signaling WebRTC por sala,
 - Não é possível instalar um host/jailbreak fora da App Store como "instalador simples"; sideload expira em 7 dias.
 - Alternativa: app **atalho** (Shortcuts) que abre o painel `http://IP:8080/` do PC/telemóvel Android, ou usar o iPhone apenas como hotspot + export do firewall para o router.
 
-### Outras ideias transversais
+## 5. Ideias transversais
+
 - **Instalador "um clique" por sistema**: `.bat` (feito), `.desktop` + systemd (feito), `.apk`, imagem `.img` para Raspberry Pi, script para OpenWrt (pacote `luci-app-ph5ve`), Docker (`--network host`).
 - **QR code no painel** com `https://IP/` e com o IP para copiar para a PS5.
 - **Página `/guia`** imprimível (passo a passo com imagens) para partilhar com amigos.
@@ -52,10 +62,11 @@ marca e paleta Play-Mesh, contas, presença, lobbies, signaling WebRTC por sala,
 - **i18n**: PT/EN/ES nos textos do painel e da página `/np/`.
 - **Segurança**: trocar hash de palavra-passe para argon2id; rate limit no registo/login; `-admin-bind 127.0.0.1` para fechar o painel a estranhos.
 
-## 4. Roadmap curto
+## 6. Roadmap curto
 
-1. APK: compilar num PC com Android Studio e anexar a `dist/android/`; testar em aparelho com e sem root.
-2. ESP32: testar o sketch em hardware com a PS5; juntar portal de configuração.
-3. OpenNP: persistência, rate limit e relay TURN (VPS pequena).
-4. Instaladores: `.desktop`, `.app` macOS, imagem Raspberry Pi, pacote OpenWrt.
-5. i18n e guia ilustrado no painel.
+1. Escolher logo → banner, landing page, GitHub Pages, assets. (feito)
+2. Hive Proxy (colmeia fechada + lista de permitidos + painel) e script de gateway Linux. (feito — ver secção 3)
+3. APK: compilar num PC com Android Studio e anexar a `dist/android/`; testar em aparelho com e sem root.
+4. ESP32: testar o sketch em hardware com a PS5; juntar portal de configuração.
+5. OpenNP: persistência, rate limit e relay TURN (VPS pequena).
+6. Instaladores: `.desktop`, `.app` macOS, imagem Raspberry Pi, pacote OpenWrt; i18n e guia ilustrado no painel.

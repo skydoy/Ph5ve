@@ -113,7 +113,7 @@ func TestParseArgsFlags(t *testing.T) {
 func TestParseArgsConfigFile(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "testkit.json")
-	content := `{"mode":"firewall","ip":"192.168.50.10","dns_port":5353,"https_port":8443,"http_port":8088,"admin_port":8090,"blocklists":["updates","all"],"upstream":["1.1.1.1:53"]}`
+	content := `{"mode":"firewall","ip":"192.168.50.10","dns_port":5353,"https_port":8443,"http_port":8088,"admin_port":8090,"proxy_port":8091,"blocklists":["updates","all"],"upstream":["1.1.1.1:53"]}`
 	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -125,6 +125,12 @@ func TestParseArgsConfigFile(t *testing.T) {
 	if cfg.Mode != "firewall" || cfg.IP != "192.168.50.10" || cfg.DNSPort != 5353 || cfg.HTTPSPort != 8443 ||
 		cfg.HTTPPort != 8088 || cfg.AdminPort != 8090 {
 		t.Fatalf("cfg do ficheiro: %+v", cfg)
+	}
+	if got := cfg.HTTPPort; got != 8088 {
+		t.Fatalf("http_port do ficheiro = %d, quero 8088", got)
+	}
+	if cfg.ProxyPort != 8091 || cfg.ProxyMode != "closed" {
+		t.Fatalf("proxy do ficheiro = %d/%q, quero 8091/closed", cfg.ProxyPort, cfg.ProxyMode)
 	}
 	if len(cfg.Blocklists) != 2 || cfg.Blocklists[1] != "all" || len(cfg.Upstream) != 1 {
 		t.Fatalf("listas do ficheiro: %+v", cfg)

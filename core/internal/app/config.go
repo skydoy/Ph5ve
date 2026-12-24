@@ -41,6 +41,22 @@ type Config struct {
 	// NPStateDir keeps the federation journal (federation.jsonl) in this
 	// folder. Empty means memory-only (no journal).
 	NPStateDir string `json:"np_state_dir"`
+	// ProxyPort is the Hive Proxy port (HTTP/CONNECT/TLS-SNI, default 8088,
+	// 0 disables). PS5: Network > Advanced > Proxy Server = <hive IP>:8088.
+	ProxyPort int `json:"proxy_port"`
+	// ProxyMode is "closed" (closed hive: block everything, allow hive/OpenNP
+	// + allowlist) or "open" (allow everything except the blocklists).
+	ProxyMode string `json:"proxy_mode"`
+	// ProxyAllow seeds the allowlist of the closed hive.
+	ProxyAllow []string `json:"proxy_allow"`
+	// JBDir serves an external jailbreak page folder instead of the embedded
+	// HenKatio site (for example a 13.60 host page). With per-firmware
+	// subfolders (<dir>/<version>/index.html) the right folder is chosen from
+	// the PS5 User-Agent.
+	JBDir string `json:"jb_dir"`
+	// JBUrl reverse-proxies an external jailbreak host URL through the hive
+	// (alternative to JBDir; mutually exclusive).
+	JBUrl string `json:"jb_url"`
 }
 
 // DefaultConfig returns the recommended defaults for a first run.
@@ -56,11 +72,13 @@ func DefaultConfig() Config {
 		Blocklists:   []string{"updates"},
 		NP:           true,
 		NPAllowGuest: true,
+		ProxyPort:    8088,
+		ProxyMode:    "closed",
 	}
 }
 
 // Usage is the one-line flag summary printed on errors.
-const Usage = "ph5ve [-mode offline|firewall] [-ip auto|<IPv4>] [-dns-port 53] [-https-port 443] [-http-port 80] [-admin-port 8080] [-upstream 9.9.9.9:53,1.1.1.1:53] [-block updates,all,lg-tv] [-null-ip] [-np=true|false] [-np-guest=true|false] [-np-state pasta] [-config ficheiro.json] [-version]"
+const Usage = "ph5ve [-mode offline|firewall] [-ip auto|<IPv4>] [-dns-port 53] [-https-port 443] [-http-port 80] [-admin-port 8080] [-upstream 9.9.9.9:53,1.1.1.1:53] [-block updates,all,lg-tv] [-null-ip] [-np=true|false] [-np-guest=true|false] [-np-state dir] [-proxy-port 8088] [-proxy-mode closed|open] [-proxy-allow host1,host2] [-jb-dir dir] [-jb-url url] [-config file.json] [-version]"
 
 func loadConfigFile(path string, cfg *Config) error {
 	b, err := os.ReadFile(path)
@@ -127,6 +145,11 @@ func ParseArgs(args []string) (Config, bool, error) {
 	npOn := fs.Bool("np", cfg.NP, "ligar o mini-hub OpenNP em /np/ no painel (0/admin-port desliga)")
 	npGuest := fs.Bool("np-guest", cfg.NPAllowGuest, "permitir salas de convidado no OpenNP")
 	npState := fs.String("np-state", cfg.NPStateDir, "pasta para o diário de federação do OpenNP (vazio = só memória)")
+	proxyPort := fs.Int("proxy-port", cfg.ProxyPort, "porta do Hive Proxy (0 desliga)")
+	proxyMode := fs.String("proxy-mode", cfg.ProxyMode, "política do Hive Proxy: closed (colmeia fechada) | open")
+	proxyAllow := fs.String("proxy-allow", strings.Join(cfg.ProxyAllow, ","), "destinos permitidos na colmeia fechada, separados por vírgula")
+	jbDir := fs.String("jb-dir", cfg.JBDir, "pasta com uma página de jailbreak externa; aceita subpastas por versão (<pasta>/14.22/index.html)")
+	jbURL := fs.String("jb-url", cfg.JBUrl, "URL de um host de jailbreak externo (reverse proxy; ex.: host 13.60)")
 	showVersion := fs.Bool("version", false, "mostrar a versão e sair")
 
 	if err := fs.Parse(args); err != nil {
@@ -148,6 +171,11 @@ func ParseArgs(args []string) (Config, bool, error) {
 	cfg.NP = *npOn
 	cfg.NPAllowGuest = *npGuest
 	cfg.NPStateDir = strings.TrimSpace(*npState)
+	cfg.ProxyPort = *proxyPort
+	cfg.ProxyMode = strings.ToLower(strings.TrimSpace(*proxyMode))
+	cfg.ProxyAllow = splitList(*proxyAllow)
+	cfg.JBDir = strings.TrimSpace(*jbDir)
+	cfg.JBUrl = strings.TrimSpace(*jbURL)
 
 	return cfg, false, Validate(cfg)
 }
@@ -165,11 +193,17 @@ func Validate(c Config) error {
 			return fmt.Errorf("IP inválido: %q (tem de ser um IPv4 desta máquina, por exemplo 192.168.1.50)", c.IP)
 		}
 	}
+	if c.JBDir != "" && c.JBUrl != "" {
+		return errors.New("usa -jb-dir ou -jb-url, não os dois ao mesmo tempo")
+	}
+	if c.ProxyMode != "" && c.ProxyMode != "closed" && c.ProxyMode != "open" {
+		return fmt.Errorf("política do proxy inválida: %q (usa closed ou open)", c.ProxyMode)
+	}
 	ports := []struct {
 		name string
 		val  int
 	}{
-		{"dns", c.DNSPort}, {"https", c.HTTPSPort}, {"http", c.HTTPPort}, {"admin", c.AdminPort},
+		{"dns", c.DNSPort}, {"https", c.HTTPSPort}, {"http", c.HTTPPort}, {"admin", c.AdminPort}, {"proxy", c.ProxyPort},
 	}
 	seen := map[int]string{}
 	for _, p := range ports {

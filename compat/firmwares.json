@@ -1,0 +1,506 @@
+[
+    {
+        "version":  "1.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.01",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_01.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.02",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_02.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.05",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_05.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.10",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_10.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.11",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_11.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.12",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_12.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.13",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_13.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "1.14",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/1_14.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_20.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.25",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_25.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.26",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_26.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.30",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_30.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.50",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_50.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "2.70",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/2_70.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; no public chain named for this version in Research/repos-web-summary.md (not verified in this repo). External host required."
+    },
+    {
+        "version":  "3.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/3_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "3.10",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/3_10.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "3.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/3_20.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "3.21",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/3_21.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "4.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/4_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "4.02",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/4_02.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "4.03",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/4_03.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "4.50",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/4_50.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "4.51",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/4_51.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "5.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/5_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "5.02",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/5_02.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "5.10",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/5_10.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "5.50",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/5_50.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "6.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/6_00.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "6.02",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/6_02.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "6.50",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/6_50.h",
+        "note":  "Not supported by embedded HenKatio. Only kstuff-ng offsets evidenced in this repo; wobkot is listed for PS5 3.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo). External host required."
+    },
+    {
+        "version":  "7.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "7.01",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_01.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "7.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "7.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "7.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "7.61",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/7_61.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "8.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/8_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "8.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/8_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "8.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/8_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "8.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/8_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "9.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/9_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "9.05",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/9_05.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "9.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/9_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "9.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/9_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "9.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/9_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "10.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/10_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "10.01",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/10_01.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "10.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/10_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "10.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/10_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "10.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/10_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "11.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/11_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "11.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/11_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "11.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/11_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "11.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/11_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.02",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_02.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "12.70",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/12_70.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "13.00",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/13_00.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "13.20",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/13_20.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "13.40",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/13_40.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "13.42",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/13_42.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "13.60",
+        "henkatio":  false,
+        "folder":  "",
+        "evidence":  "not in JB-Henkatio - external host required; firmware listed in Repos/kstuff-ng/src/core/offsets/13_60.h",
+        "note":  "Not supported by embedded HenKatio (aborts \"Unsupported firmware\"). Relapse public chain is listed for PS5 7.00-13.60 in Research/repos-web-summary.md (not bundled, not verified in this repo); use -jb-dir <folder-per-version> or -jb-url with your own host page."
+    },
+    {
+        "version":  "14.00",
+        "henkatio":  true,
+        "folder":  "14.00",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.00.js; JB-Henkatio/V1.0/src/firmware/calibration/14.00.js; JB-Henkatio/V1.0/src/firmware/supported.js; embedded copy core/internal/webroot/assets/jb/src/firmware/offsets/14.00.js",
+        "note":  "Embedded HenKatio chain (SUPPORTED_FIRMWARES); served by default, no external host needed."
+    },
+    {
+        "version":  "14.10",
+        "henkatio":  true,
+        "folder":  "14.10",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.10.js; JB-Henkatio/V1.0/src/firmware/calibration/14.10.js; JB-Henkatio/V1.0/src/firmware/supported.js; embedded copy core/internal/webroot/assets/jb/src/firmware/offsets/14.10.js",
+        "note":  "Embedded HenKatio chain (SUPPORTED_FIRMWARES); served by default, no external host needed."
+    },
+    {
+        "version":  "14.20",
+        "henkatio":  true,
+        "folder":  "14.20",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.20.js; JB-Henkatio/V1.0/src/firmware/calibration/14.20.js; JB-Henkatio/V1.0/src/firmware/supported.js; embedded copy core/internal/webroot/assets/jb/src/firmware/offsets/14.20.js",
+        "note":  "Embedded HenKatio chain (SUPPORTED_FIRMWARES); served by default, no external host needed."
+    },
+    {
+        "version":  "14.22",
+        "henkatio":  true,
+        "folder":  "14.22",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.22.js; JB-Henkatio/V1.0/src/firmware/calibration/14.22.js; JB-Henkatio/V1.0/src/firmware/supported.js; embedded copy core/internal/webroot/assets/jb/src/firmware/offsets/14.22.js",
+        "note":  "Embedded HenKatio chain (SUPPORTED_FIRMWARES); served by default, no external host needed."
+    },
+    {
+        "version":  "14.23",
+        "henkatio":  true,
+        "folder":  "14.23",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.23.js; JB-Henkatio/V1.0/src/firmware/calibration/14.23.js; JB-Henkatio/V1.0/src/firmware/supported.js; embedded copy core/internal/webroot/assets/jb/src/firmware/offsets/14.23.js",
+        "note":  "Embedded HenKatio chain; offsets derived from 14.20/14.22 geometry (docs/COMPATIBILITY.md). kstuff-ng header 14_23.h exists, above its declared 1.00-13.60 release range."
+    }
+]

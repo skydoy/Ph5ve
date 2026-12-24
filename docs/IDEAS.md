@@ -12,12 +12,12 @@
 
 Already in the core (`core/internal/np`): brand/palette, accounts, presence, lobbies, per-room WebRTC signaling, federation journal and a card in the panel. TURN relay, game adapters and the store stay on the roadmap (they need a VPS/bandwidth). Details: `docs/OPENNP.md`.
 
-## 3. Next feature: everything through the hive
+## 3. Everything through the hive — Hive Proxy + Linux gateway (DONE)
 
-**Closed hive (default):** the PS5 may talk only to the hive/OpenNP; everything else is refused, with an editable allowlist in the panel.
+**Closed hive (default, implemented):** the PS5 may talk only to the hive/OpenNP; everything else is refused, with an editable allowlist in the panel.
 
-1. **Hive Proxy** (`-proxy-port 8088`): HTTP + CONNECT proxy for the PS5 ("Proxy Server" in the PS5 network settings). Same listener also accepts transparent TLS (SNI) and plain HTTP (Host) so a gateway can redirect to it. Logs every flow (host, port, verdict, bytes, duration) in the panel; modes `closed` / `open` ("open everything except updates"); allowlist add/remove via `/api/proxy/*`. Works everywhere, no root.
-2. **Linux gateway** (`platform/linux/gateway/`): the hive becomes the PS5 router — nftables NAT, DNS forced to the hive, TCP 80/443 DNAT to the proxy, UDP 443 (QUIC) dropped so TLS goes through the proxy, forward policy drop for the PS5 unless opened. Covers traffic that ignores a proxy.
+1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implemented in `core/internal/proxy/`: one TCP listener with HTTP + CONNECT proxy for the PS5 "Proxy Server" setting, plain HTTP and transparent TLS with SNI sniffing (no decryption; used by the gateway). `closed` allows only the hive/local IPs + allowlist; `open` allows everything except the blocklists (`-block updates,all` blocks firmware updates and all Sony/PSN). Every flow (time, type, destination, verdict, reason, bytes) is logged in the panel card **Hive Proxy · tráfego da PS5** (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); logs carry source `PROXY`. Works everywhere, no root.
+2. **Linux gateway** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; see `platform/linux/gateway/README.md` and `platform/linux/README.md`): the hive becomes the PS5 router — DNS (53) redirected to the hive DNS, TCP 80/443 redirected to the Hive Proxy (SNI), UDP 443 (QUIC) dropped and TCP 853 (DoT) dropped; in `closed` nothing else is forwarded, in `open` the PS5 is NATed normally. Covers traffic that ignores a proxy. Linux/Raspberry Pi with root + nftables only; on Windows the PS5 proxy setting is used.
 3. Honest limit: HTTPS content is not decrypted (retail PS5 has no custom CA store); filtering is by domain/SNI/DNS/IP, logging is metadata + bytes.
 
 ## 4. Ideas per platform
@@ -61,8 +61,8 @@ Already in the core (`core/internal/np`): brand/palette, accounts, presence, lob
 
 ## 6. Short roadmap
 
-1. Choose logo → banner, landing page, GitHub Pages, assets.
-2. Hive Proxy (closed hive + allowlist + panel) and Linux gateway script.
+1. Choose logo → banner, landing page, GitHub Pages, assets. (done)
+2. Hive Proxy (closed hive + allowlist + panel) and Linux gateway script. (done — see section 3)
 3. Build APK in Android Studio; test with and without root.
 4. ESP32 on hardware + captive portal.
 5. OpenNP: persistence, rate limit, TURN relay.

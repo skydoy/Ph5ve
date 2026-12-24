@@ -9,7 +9,7 @@
 
 **English** · [Português](README.pt.md) · [Deutsch](README.de.md)
 
-**Offline installer + firmware-update firewall for PS5** — a single executable (Go core) with the same experience on Windows, Linux, macOS and Android (Termux/APK), plus the integrated community mini-hub **OpenNP (Play-Mesh)** and firewall exports for routers and LG TVs.
+**Offline installer + firmware-update firewall for PS5** — a single executable (Go core) with the same experience on Windows, Linux, macOS and Android (Termux/APK), plus the integrated community mini-hub **OpenNP (Play-Mesh)**, the **Hive Proxy** (closed hive by default), the Linux gateway script and firewall exports for routers and LG TVs.
 
 > **Scope:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (HenKatio chain, `JB-Henkatio/V1.0`, embedded in the binary). Only for consoles you own. Do not update your PS5 firmware.
 
@@ -22,9 +22,10 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 | Component | Purpose |
 |---|---|
 | **DNS (port 53, UDP+TCP)** | `manuals.playstation.net` → this machine's IP (User's Guide opens the jailbreak). PS5/PS4 update download servers → NXDOMAIN. In `firewall` mode everything else is forwarded to the upstream (PSN/games keep working). |
-| **HTTPS (443)** | Serves the HenKatio page (certificate for `manuals.playstation.net`) with `elfldr.elf` and all assets embedded. `/document/...` redirects to `/`. Sensitive files (`cert.pem`, `key.pem`, etc.) are never served. |
+| **HTTPS (443)** | Serves the HenKatio page (certificate for `manuals.playstation.net`) with `elfldr.elf` and all assets embedded, or an external jailbreak page folder given with `-jb-dir` (any static site with `index.html`). `/document/...` redirects to `/`. Sensitive files (`cert.pem`, `key.pem`, etc.) are never served. |
 | **HTTP (80)** | Redirects to HTTPS (can be disabled). |
-| **Local panel (`http://IP:8080/`)** | Live status, counters, logs, the IP to type on the PS5 and **ready-made exports**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) and `lg-tv-hosts.txt` (LG TV). |
+| **Local panel (`http://IP:8080/`)** | Live status, counters, logs, the IP to type on the PS5, the **Hive Proxy** card (policy buttons, allowlist, flows, `GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`) and **ready-made exports**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) and `lg-tv-hosts.txt` (LG TV). |
+| **Hive Proxy (8088)** | One TCP listener for the PS5: HTTP proxy (`CONNECT` + absolute-URI HTTP), plain HTTP and transparent TLS with SNI sniffing (no decryption). `closed` = closed hive (only the hive/OpenNP and the allowlist); `open` = everything except the blocklists. Linux gateway script in `platform/linux/gateway/` forces all PS5 traffic (including what ignores a proxy) through the hive. |
 | **OpenNP (`/np/`)** | Play-Mesh mini-hub: accounts, presence, lobbies and WebSocket signaling for WebRTC between peers. Optional federation journal (`-np-state`). |
 
 ### Modes
@@ -32,7 +33,19 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 - **`offline`** (default): the PS5 only talks to this device — no internet, no updates.
 - **`firewall`**: the PS5 keeps internet (PSN, store, games), but firmware update servers are unreachable. The list blocks only `d<region>01.ps{4,5}.update.playstation.net` and the Akamai CDN; update-list hosts (`f...`) are left alone so the PSN connection test does not fail with `NW-102312-9`.
 
-> **Roadmap (next):** *Hive Proxy* (closed hive: block everything from the PS5, allow the hive/OpenNP, editable allowlist in the panel) and the Linux gateway script so that all traffic — including what ignores a proxy — goes through the hive.
+### Hive Proxy (closed hive)
+
+- **Closed hive by default:** `-proxy-port 8088` (0 disables) and `-proxy-mode closed` block everything from the PS5 except the hive itself/OpenNP (local IPs + localhost) and the allowlist entries. Blocklists always win.
+- **Open mode:** `-proxy-mode open` allows everything except the blocklists — e.g. firmware updates, and all Sony/PSN services with `-block updates,all`.
+- **One listener, three entry points:** HTTP proxy (`CONNECT` + absolute-URI HTTP) for the PS5 "Proxy Server" setting, plain HTTP, and transparent TLS with SNI sniffing (no decryption; used by the Linux gateway). Logs go to the panel with source `PROXY`.
+- **On the PS5:** Settings → Network → Set Up Internet Connection → Advanced Settings → Proxy Server = hive IP, port `8088` (keep DNS = hive IP as before). In the panel card **Hive Proxy · tráfego da PS5**: policy buttons (Closed hive / Open everything except blocklist), add/remove allowlist hosts, counters and the latest flows (time, type, destination, verdict, reason, bytes).
+- **Linux gateway** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; `--ps5 <ip> --wan <iface> --proxy-port --dns-port --policy closed|open`): the hive becomes the PS5 router — redirects DNS (53) to the hive DNS, redirects TCP 80/443 to the Hive Proxy (SNI), drops UDP 443 (QUIC) and TCP 853 (DoT); in `closed` nothing else is forwarded, in `open` the PS5 is NATed normally. For forcing all traffic, including what ignores a proxy: Linux/Raspberry Pi with root + nftables only (`platform/linux/gateway/README.md`, `platform/linux/README.md`); on Windows use the PS5 proxy setting above.
+
+### Firmware support
+
+- The embedded HenKatio chain supports **only PS5 14.00, 14.10, 14.20, 14.22 and 14.23** (`SUPPORTED_FIRMWARES` in `JB-Henkatio/src/firmware/supported.js`; offsets and calibration exist only for these). On any other firmware it logs "Firmware X is not supported by HenKatio", sets status "Unsupported firmware" and aborts the chain.
+- **13.60 is not supported by HenKatio.** On 13.60 the rest of Ph5ve still works — DNS hijack, HTTPS host, update firewall, Hive Proxy, OpenNP and LG TV export — and `-jb-dir` can serve an external 13.60 host page.
+- Details: [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 
 ---
 
@@ -51,13 +64,19 @@ Without admin: `ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0` and open
 ```
 ph5ve [-mode offline|firewall] [-ip auto|<IPv4>] [-dns-port 53]
       [-https-port 443] [-http-port 80] [-admin-port 8080]
+      [-proxy-port 8088] [-proxy-mode closed|open] [-proxy-allow host1,host2]
       [-upstream 9.9.9.9:53,1.1.1.1:53] [-block updates,all,lg-tv]
       [-null-ip] [-np=true|false] [-np-guest=true|false]
-      [-np-state dir] [-config file.json] [-version]
+      [-np-state dir] [-jb-dir dir] [-jb-url url] [-config file.json] [-version]
 ```
 
 - `-mode` — `offline` (default) or `firewall`.
 - `-ip auto` — picks the best local IPv4 (hotspot/AP interfaces and `.1` addresses preferred). Use `-ip` to force one.
+- `-proxy-port` — Hive Proxy TCP port (default `8088`; `0` disables it).
+- `-proxy-mode` — `closed` (default: closed hive, only hive/OpenNP + allowlist) or `open` (everything except the blocklists).
+- `-proxy-allow` — comma-separated hosts seeded into the closed-hive allowlist (also editable in the panel).
+- `-jb-dir` — folder with an external jailbreak page (any static site with `index.html`) served on HTTPS instead of the embedded HenKatio site (e.g. a 13.60 host page); empty = embedded HenKatio.
+- `-jb-url` - reverse-proxies an external jailbreak host URL through the hive instead of serving a folder (alternative to `-jb-dir`; e.g. a remote 13.60 host).
 - `-block` — `updates` (default), `all` (every PlayStation/PSN/Sony service), `lg-tv` (LG updates, telemetry and ads), `none`.
 - `-null-ip` — answer `0.0.0.0`/`::` instead of NXDOMAIN for blocked domains.
 - `-np` / `-np-guest` — enable/disable OpenNP at `/np/` (needs `-admin-port` > 0).
@@ -70,7 +89,7 @@ sudo setcap cap_net_bind_service=+ep ./dist/linux-amd64/ph5ve
 ./dist/linux-amd64/ph5ve -mode firewall -block updates,lg-tv -np-state /var/lib/ph5ve
 ```
 
-systemd unit + installer: `platform/linux/`.
+systemd unit + installer: `platform/linux/`. Linux gateway (PS5 router via nftables, root): `platform/linux/gateway/` — see `platform/linux/gateway/README.md` and `platform/linux/README.md`.
 
 ---
 
@@ -103,9 +122,9 @@ What is done and what is missing: [`docs/OPENNP.md`](docs/OPENNP.md).
 ## Brand and logo
 
 - Name: **Ph5ve** in every language and every asset.
-- Logo: **hexagon + 5** (ssets/logo.svg, ssets/logo.png, ssets/lockup.svg) — cyan-to-pink gradient on #070b16. Other emblem options were discarded.
-- Kit: ssets/banner.svg/.png (1280x320), ssets/social.svg/.png (1280x640), ssets/favicon.ico, ssets/favicon.png, ssets/apple-touch-icon.png.
-- Landing page: index.html (GitHub Pages).
+- Logo: **hexagon + 5** (`assets/logo.svg`, `assets/logo.png`, `assets/lockup.svg`) — cyan-to-pink gradient on #070b16.
+- Kit: `assets/banner.svg/.png` (1280x320), `assets/social.svg/.png` (1280x640), `assets/favicon.ico`, `assets/favicon.png`, `assets/apple-touch-icon.png`.
+- Landing page: `index.html` (GitHub Pages).
 - Palette: cyan `#21d9f3`, pink `#ff2d91`, background `#070b16`, text `#eaf3ff`, line `#183449`, muted `#8190aa`.
 
 ## Structure
@@ -122,19 +141,23 @@ Ph5ve/
 │       ├── exports/       dnsmasq, AdGuard Home, hosts, LG TV
 │       ├── logbus/        in-memory logs + stdout
 │       ├── np/            OpenNP mini-hub (accounts, lobbies, WebSocket)
+│       ├── proxy/         Hive Proxy (HTTP/CONNECT/TLS-SNI, closed hive)
 │       ├── web/           HTTPS site + HTTP redirect
 │       └── webroot/       embedded assets (HenKatio site + TLS)
 ├── build/                 build.ps1 (Windows) and build.sh (Linux/macOS)
 ├── dist/                  compiled binaries (not versioned)
-├── assets/                banner, social, logo, favicon, lockup (SVG + PNG)`n├── index.html             landing page (GitHub Pages)`n├── platform/
+├── assets/                banner, social, logo, favicon, lockup (SVG + PNG)
+├── index.html             landing page (GitHub Pages)
+├── platform/
 │   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME.txt
-│   ├── linux/             ph5ve.service + instalar.sh
+│   ├── linux/             ph5ve.service + instalar.sh + gateway/ (nftables)
 │   ├── android/           Android project (APK) + jniLibs per ABI
 │   ├── esp32/             always-on DNS firmware (Arduino/PlatformIO)
 │   └── lgtv/              LG blocking script for rooted webOS
 └── docs/
     ├── OPENNP.md          OpenNP integration: done vs missing (EN/PT/DE)
-    └── IDEAS.md           names, ideas per platform, roadmap (EN/PT/DE)
+    ├── IDEAS.md           names, ideas per platform, roadmap (EN/PT/DE)
+    └── COMPATIBILITY.md   PS5 firmware support (EN/PT/DE)
 ```
 
 ## Build
@@ -159,8 +182,8 @@ The script copies `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/
 
 | Platform | Status | How |
 |---|---|---|
-| Windows | ✅ compiled and smoke-tested | `dist/windows-amd64/` |
-| Linux (x64/arm64/arm) | ✅ build + unit tests + systemd | `build/build.sh`, `platform/linux/` |
+| Windows | ✅ compiled and smoke-tested; Hive Proxy works via the PS5 proxy setting (no gateway script) | `dist/windows-amd64/` |
+| Linux (x64/arm64/arm) | ✅ build + unit tests + systemd; gateway script (nftables, PS5 router) for root + Linux/Raspberry Pi | `build/build.sh`, `platform/linux/`, `platform/linux/gateway/` |
 | macOS (x64/arm64) | ✅ build | `build/build.sh darwin-arm64` |
 | Android | ⚠️ core builds (`linux/arm64` etc.) and full APK project included; **APK not built here** (no SDK) | `platform/android/README.md` |
 | ESP32 | ⚠️ DNS sketch included (**not tested on hardware**) | `platform/esp32/README.md` |
@@ -171,4 +194,5 @@ The script copies `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/
 
 - TLS certificate with embedded private key (same model as `JB-Henkatio/V1.0`): LAN-only, for the self-signed `manuals.playstation.net` certificate.
 - The OpenNP mini-hub uses salted SHA-256 passwords (stdlib) and in-memory tokens: it is a phase 0/1 LAN hub, not a production federated account system.
+- The Hive Proxy does not decrypt HTTPS: it filters and logs by domain/SNI/DNS/IP (metadata + bytes).
 - Nothing here bypasses licensing or DRM or distributes protected content; do not redistribute firmware or Sony keys.

@@ -5,9 +5,13 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
+	"net/http/httputil"
+	"net/url"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -15,11 +19,20 @@ import (
 	"ph5ve/internal/data"
 	"ph5ve/internal/dns"
 	"ph5ve/internal/exports"
+	"ph5ve/internal/fwrouter"
 	"ph5ve/internal/logbus"
 	"ph5ve/internal/np"
+	"ph5ve/internal/proxy"
 	"ph5ve/internal/web"
 	"ph5ve/internal/webroot"
 )
+
+func proxyModeLabel(mode string) string {
+	if mode == "open" {
+		return "aberto, exceto lista de bloqueio"
+	}
+	return "colmeia fechada: bloqueia tudo, permite hive/OpenNP + allowlist"
+}
 
 // ModeLabel is the human-readable mode name shown in the panel and banner.
 func ModeLabel(mode string) string {
@@ -91,10 +104,87 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		bus.Add("DNS", "info", "a escutar em %s (UDP+TCP)", dnsAddr)
 	}
 
+	// --- Hive Proxy -----------------------------------------------------
+	var proxySrv *proxy.Server
+	var err error
+	proxyAddr := ""
+	if cfg.ProxyPort > 0 {
+		proxySrv, err = proxy.New(proxy.Config{
+			Mode:    cfg.ProxyMode,
+			Allow:   cfg.ProxyAllow,
+			Block:   rules.Block,
+			Log:     bus,
+			Timeout: 15 * time.Second,
+			LocalIP: func() []net.IP {
+				ips := []net.IP{net.ParseIP(advertise)}
+				for _, c := range DetectIPs() {
+					if ip := net.ParseIP(c.IP); ip != nil {
+						ips = append(ips, ip)
+					}
+				}
+				return ips
+			},
+		})
+		if err != nil {
+			return err
+		}
+		paddr, perr := proxySrv.Start(runCtx, fmt.Sprintf("0.0.0.0:%d", cfg.ProxyPort))
+		if perr != nil {
+			return fmt.Errorf("não foi possível abrir o Hive Proxy na porta %d: %v", cfg.ProxyPort, perr)
+		}
+		proxyAddr = paddr.String()
+		bus.Add("PROXY", "info", "Hive Proxy a escutar em %s (%s)", proxyAddr, proxyModeLabel(cfg.ProxyMode))
+	}
+
 	// --- HTTPS jailbreak site ------------------------------------------
-	siteFS, err := webroot.JB()
-	if err != nil {
-		return fmt.Errorf("falha ao carregar a página de jailbreak embutida: %w", err)
+	var siteFS fs.FS
+	var siteHandler http.Handler
+	var site *web.Site
+	siteLabel := "HenKatio embutido (PS5 14.00–14.23)"
+	if cfg.JBUrl != "" {
+		u, perr := url.Parse(cfg.JBUrl)
+		if perr != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
+			return fmt.Errorf("URL de jailbreak externa inválida: %q (usa http:// ou https://)", cfg.JBUrl)
+		}
+		rp := httputil.NewSingleHostReverseProxy(u)
+		rp.ErrorHandler = func(w http.ResponseWriter, r *http.Request, e error) {
+			bus.Add("HTTPS", "warn", "host externo %s: %v", cfg.JBUrl, e)
+			http.Error(w, "host de jailbreak externo indisponível", http.StatusBadGateway)
+		}
+		siteHandler = rp
+		siteLabel = "URL externa: " + cfg.JBUrl
+		bus.Add("HTTPS", "info", "a reencaminhar o jailbreak para %s", cfg.JBUrl)
+	} else if cfg.JBDir != "" {
+		info, statErr := os.Stat(cfg.JBDir)
+		if statErr != nil || !info.IsDir() {
+			return fmt.Errorf("pasta de jailbreak externa inválida %q: pasta inexistente", cfg.JBDir)
+		}
+		// Flat folder with index.html = default handler; per-firmware
+		// subfolders (<dir>/<version>/index.html) are picked by fwrouter
+		// from the PS5 User-Agent (14.22, 13.60, ...).
+		var fallback http.Handler
+		if fi, e := os.Stat(filepath.Join(cfg.JBDir, "index.html")); e == nil && !fi.IsDir() {
+			fallback = web.NewSite(os.DirFS(cfg.JBDir), bus).Handler()
+		}
+		rt := fwrouter.New(cfg.JBDir, fallback, bus)
+		versions := rt.Versions()
+		if fallback == nil && len(versions) == 0 {
+			return fmt.Errorf("pasta de jailbreak externa inválida %q: falta index.html ou subpastas <versão>/index.html", cfg.JBDir)
+		}
+		siteHandler = rt
+		if len(versions) > 0 {
+			siteLabel = fmt.Sprintf("pasta externa: %s (por versão: %s)", cfg.JBDir, strings.Join(versions, ", "))
+		} else {
+			siteLabel = "página externa: " + cfg.JBDir
+		}
+		bus.Add("HTTPS", "info", "a servir jailbreak externo de %s (versões: %v)", cfg.JBDir, versions)
+	} else {
+		siteFS, err = webroot.JB()
+		if err != nil {
+			return fmt.Errorf("falha ao carregar a página de jailbreak embutida: %w", err)
+		}
+		site = web.NewSite(siteFS, bus)
+		siteHandler = site.Handler()
 	}
 	certPEM, keyPEM := webroot.CertPEM(), webroot.KeyPEM()
 	if len(certPEM) == 0 || len(keyPEM) == 0 {
@@ -104,8 +194,6 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	if err != nil {
 		return err
 	}
-	site := web.NewSite(siteFS, bus)
-
 	var httpsSrv *http.Server
 	httpsAddr := ""
 	if cfg.HTTPSPort > 0 {
@@ -115,7 +203,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 				"Outro programa pode estar a usar esta porta (ou falta permissão).", cfg.HTTPSPort, err)
 		}
 		httpsSrv = &http.Server{
-			Handler:           site.Handler(),
+			Handler:           siteHandler,
 			ReadHeaderTimeout: 10 * time.Second,
 		}
 		httpsAddr = ln.Addr().String()
@@ -192,6 +280,10 @@ func Run(ctx context.Context, cfg Config, version string) error {
 				Web:        site,
 				Exports:    exports.Default(advertise),
 				NP:         npHub,
+				Proxy:      proxySrv,
+			}
+			if proxySrv != nil {
+				opts.ProxyAddr = fmt.Sprintf("%s:%d", advertise, cfg.ProxyPort)
 			}
 			adminSrv = &http.Server{
 				Handler:           admin.Handler(opts),
@@ -202,7 +294,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		}
 	}
 
-	fmt.Print(banner(cfg, version, advertise, cands, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay))
+	fmt.Print(banner(cfg, version, advertise, cands, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay, proxyAddr, siteLabel))
 
 	<-runCtx.Done()
 
@@ -224,7 +316,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	return nil
 }
 
-func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay string) string {
+func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay, proxyAddr, siteLabel string) string {
 	lines := []string{
 		"",
 		"============================================================",
@@ -252,6 +344,10 @@ func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, h
 	if npDisplay != "" {
 		lines = append(lines, fmt.Sprintf("  OpenNP          : %s", npDisplay))
 	}
+	if proxyAddr != "" {
+		lines = append(lines, fmt.Sprintf("  Hive Proxy      : %s  (%s)", proxyAddr, proxyModeLabel(cfg.ProxyMode)))
+	}
+	lines = append(lines, fmt.Sprintf("  Jailbreak       : %s", siteLabel))
 	if len(cands) > 1 {
 		var other []string
 		for _, c := range cands[1:] {
@@ -269,6 +365,11 @@ func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, h
 		fmt.Sprintf("   2. DNS primário = %s   |   DNS secundário = vazio", advertise),
 		"   3. Guardar e abrir: Definições > Guia do Utilizador",
 		"      (o jailbreak abre automaticamente)",
+	)
+	if proxyAddr != "" {
+		lines = append(lines, fmt.Sprintf("   4. Rede > Avançadas > Servidor proxy = %s : %d  (todo o tráfego passa pelo hive)", advertise, cfg.ProxyPort))
+	}
+	lines = append(lines,
 		"============================================================",
 		"",
 	)

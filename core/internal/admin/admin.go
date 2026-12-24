@@ -14,6 +14,7 @@ import (
 	"ph5ve/internal/exports"
 	"ph5ve/internal/logbus"
 	"ph5ve/internal/np"
+	"ph5ve/internal/proxy"
 	"ph5ve/internal/web"
 )
 
@@ -37,6 +38,10 @@ type Options struct {
 	Exports    exports.Options
 	// NP is the OpenNP mini-hub mounted at /np/ (optional).
 	NP *np.Hub
+	// Proxy is the Hive Proxy (optional).
+	Proxy *proxy.Server
+	// ProxyAddr is the PS5-facing proxy address shown in the panel.
+	ProxyAddr string
 }
 
 // Status is the JSON document returned by /api/status.
@@ -60,6 +65,8 @@ type Status struct {
 	PS5Seen       bool              `json:"ps5_seen"`
 	JBServed      bool              `json:"jb_served"`
 	NP            *np.Stats         `json:"np,omitempty"`
+	Proxy         *proxy.Snapshot   `json:"proxy,omitempty"`
+	ProxyAddr     string            `json:"proxy_addr,omitempty"`
 }
 
 // Snapshot builds the current status document.
@@ -91,6 +98,11 @@ func (o Options) Snapshot() Status {
 	if o.NP != nil {
 		ns := o.NP.Stats()
 		st.NP = &ns
+	}
+	if o.Proxy != nil {
+		ps := o.Proxy.Snapshot(20)
+		st.Proxy = &ps
+		st.ProxyAddr = o.ProxyAddr
 	}
 	return st
 }
@@ -150,12 +162,63 @@ func Handler(o Options) http.Handler {
 	if o.NP != nil {
 		o.NP.Routes(mux, "/np/")
 	}
+	if o.Proxy != nil {
+		mux.HandleFunc("/api/proxy", func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, o.Proxy.Snapshot(80))
+		})
+		mux.HandleFunc("/api/proxy/mode", func(w http.ResponseWriter, r *http.Request) {
+			var in struct {
+				Mode string `json:"mode"`
+			}
+			if r.Method != http.MethodPost || json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in) != nil {
+				writeJSONStatus(w, 400, apiErr("use POST {\"mode\":\"closed|open\"}"))
+				return
+			}
+			if err := o.Proxy.SetMode(in.Mode); err != nil {
+				writeJSONStatus(w, 400, apiErr(err.Error()))
+				return
+			}
+			writeJSONStatus(w, 200, map[string]any{"ok": true, "mode": o.Proxy.Mode()})
+		})
+		mux.HandleFunc("/api/proxy/allow", func(w http.ResponseWriter, r *http.Request) {
+			var in struct {
+				Host string `json:"host"`
+			}
+			if r.Method != http.MethodPost || json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in) != nil {
+				writeJSONStatus(w, 400, apiErr("use POST {\"host\":\"dominio\"}"))
+				return
+			}
+			if err := o.Proxy.AddAllow(in.Host); err != nil {
+				writeJSONStatus(w, 400, apiErr(err.Error()))
+				return
+			}
+			writeJSONStatus(w, 200, map[string]any{"ok": true, "allowlist": o.Proxy.Allowlist()})
+		})
+		mux.HandleFunc("/api/proxy/remove", func(w http.ResponseWriter, r *http.Request) {
+			var in struct {
+				Host string `json:"host"`
+			}
+			if r.Method != http.MethodPost || json.NewDecoder(io.LimitReader(r.Body, 1024)).Decode(&in) != nil {
+				writeJSONStatus(w, 400, apiErr("use POST {\"host\":\"dominio\"}"))
+				return
+			}
+			o.Proxy.RemoveAllow(in.Host)
+			writeJSONStatus(w, 200, map[string]any{"ok": true, "allowlist": o.Proxy.Allowlist()})
+		})
+	}
 	return mux
 }
 
+func apiErr(msg string) map[string]string { return map[string]string{"error": msg} }
+
 func writeJSON(w http.ResponseWriter, v any) {
+	writeJSONStatus(w, http.StatusOK, v)
+}
+
+func writeJSONStatus(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store, max-age=0")
+	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(v)
 }
 
@@ -224,6 +287,21 @@ const dashboardHTML = `<!doctype html>
   .note { color:var(--muted); font-size:12px; line-height:1.55; margin-top:8px; }
   .banner { display:none; padding:10px 12px; border-radius:8px; font-weight:700; font-size:13px; }
   .banner.ok { display:block; background:#0d3a22; border:1px solid #1d7a44; color:var(--green); }
+  .pm-btn { display:inline-block; text-decoration:none; color:var(--text); border:1px solid var(--line);
+            background:var(--panel2); padding:8px 12px; border-radius:8px; font-size:13px; font-weight:700;
+            margin:0 8px 8px 0; }
+  .pm-btn:hover { border-color:var(--cyan); }
+  .pm-btn.on { border-color:var(--cyan); color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) inset; }
+  .chipx { display:inline-flex; align-items:center; gap:6px; background:var(--panel2); border:1px solid var(--line);
+           border-radius:999px; padding:4px 10px; font-size:12px; font-family:ui-monospace, Consolas, monospace;
+           margin:0 6px 6px 0; }
+  .chipx b { color:var(--pink); cursor:pointer; font-size:14px; line-height:1; }
+  table.flows { width:100%; border-collapse:collapse; margin-top:10px; font-size:12px; }
+  table.flows td { padding:4px 6px; border-bottom:1px dashed #12283a; font-family:ui-monospace, Consolas, monospace;
+                   white-space:nowrap; }
+  table.flows td.host { max-width:240px; overflow:hidden; text-overflow:ellipsis; }
+  .okt { color:var(--green); }
+  .blk { color:var(--red); }
 </style>
 </head>
 <body>
@@ -287,6 +365,31 @@ const dashboardHTML = `<!doctype html>
     <div class="note">Contas, presença, lobbies e signaling WebRTC (fase 0/1 do OpenNP). Os pares do jogo falam diretamente entre si; o hub só troca candidatos.</div>
   </section>
 
+  <section class="card" id="proxy-card" style="display:none">
+    <h2>Hive Proxy · tráfego da PS5</h2>
+    <div class="row"><span class="dot ok"></span><span class="k">Política</span><span class="v" id="px-mode">…</span></div>
+    <div style="margin-top:10px">
+      <a class="pm-btn" id="px-closed" href="#">Colmeia fechada</a>
+      <a class="pm-btn" id="px-open" href="#">Abrir tudo (menos bloqueio)</a>
+    </div>
+    <div class="counters" style="grid-template-columns:repeat(4, 1fr)">
+      <div class="counter"><div class="n" id="px-total">0</div><div class="c">Ligações</div></div>
+      <div class="counter"><div class="n" id="px-allowed">0</div><div class="c">Permitidas</div></div>
+      <div class="counter"><div class="n" id="px-blocked">0</div><div class="c">Bloqueadas</div></div>
+      <div class="counter"><div class="n" id="px-active">0</div><div class="c">Ativas</div></div>
+    </div>
+    <div class="note" style="margin-top:12px">Allowlist da colmeia fechada (um domínio cobre também os subdomínios):</div>
+    <div id="px-allow" style="margin-top:6px"></div>
+    <div class="links" style="margin-top:8px">
+      <input id="px-host" placeholder="ex.: accounts.playstation.com" style="flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; font-family:ui-monospace, Consolas, monospace;">
+      <a class="pm-btn" id="px-add" href="#" style="margin:0">Adicionar</a>
+    </div>
+    <div class="note">Na PS5: <b>Definições → Rede → Configurar ligação à Internet → Avançadas → Servidor proxy</b> = <span id="px-addr">IP:8088</span>. O tráfego HTTP/HTTPS da PS5 passa pelo hive; nada é desencriptado.</div>
+    <table class="flows">
+      <tbody id="px-flows"></tbody>
+    </table>
+  </section>
+
   <section class="card">
     <h2>Firewall para router / outros aparelhos</h2>
     <div class="links">
@@ -303,6 +406,11 @@ const dashboardHTML = `<!doctype html>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var lastLogs = "";
+  function esc(v) { return String(v == null ? "" : v).replace(/[<>&"]/g, ""); }
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); });
+  }
   function fmtDuration(sec) {
     sec = Math.floor(sec || 0);
     if (sec < 60) return sec + "s";
@@ -339,6 +447,34 @@ const dashboardHTML = `<!doctype html>
         $("np-online").textContent = s.np.online;
         $("np-rooms").textContent = s.np.rooms;
       }
+      if (s.proxy) {
+        $("proxy-card").style.display = "block";
+        var px = s.proxy.stats || {};
+        $("px-mode").textContent = px.mode === "open"
+          ? "aberto (exceto lista de bloqueio)"
+          : "colmeia fechada (só hive/OpenNP + allowlist)";
+        $("px-closed").className = "pm-btn" + (px.mode !== "open" ? " on" : "");
+        $("px-open").className = "pm-btn" + (px.mode === "open" ? " on" : "");
+        $("px-total").textContent = px.total;
+        $("px-allowed").textContent = px.allowed;
+        $("px-blocked").textContent = px.blocked;
+        $("px-active").textContent = px.active;
+        $("px-addr").textContent = s.proxy_addr || "IP:8088";
+        var al = s.proxy.allowlist || [];
+        $("px-allow").innerHTML = al.length
+          ? al.map(function (h) {
+              return '<span class="chipx">' + esc(h) + '<b data-h="' + esc(h) + '">×</b></span>';
+            }).join("")
+          : '<span class="note">(vazia)</span>';
+        var fl = s.proxy.flows || [];
+        $("px-flows").innerHTML = fl.map(function (f) {
+          var ok = f.verdict === "allowed";
+          return "<tr><td>" + esc(f.start) + "</td><td>" + esc(f.proto) + "</td><td>" +
+            esc(f.host) + ":" + esc(f.port) + "</td><td class=\"" + (ok ? "okt" : "blk") + "\">" +
+            (ok ? "permitido" : "bloqueado") + "</td><td>" + esc(f.reason) + "</td><td>" +
+            esc(f.bytes_down) + "</td></tr>";
+        }).join("") || '<tr><td colspan="6" style="color:var(--muted)">(sem fluxos ainda)</td></tr>';
+      }
       $("sub").textContent = s.mode === "offline"
         ? "Modo offline: a PS5 só fala com este aparelho; não há internet nem atualizações."
         : "Modo firewall: a PS5 mantém internet, mas os servidores de atualização estão bloqueados.";
@@ -354,6 +490,28 @@ const dashboardHTML = `<!doctype html>
     } catch (err) {
       $("sub").textContent = "Sem ligação ao Ph5ve (" + err + ")";
     }
+  }
+  if ($("px-closed") && $("px-open") && $("px-add") && $("px-allow") && $("px-host")) {
+    $("px-closed").addEventListener("click", function (e) {
+      e.preventDefault();
+      post("/api/proxy/mode", { mode: "closed" }).then(tick, function () {});
+    });
+    $("px-open").addEventListener("click", function (e) {
+      e.preventDefault();
+      post("/api/proxy/mode", { mode: "open" }).then(tick, function () {});
+    });
+    $("px-add").addEventListener("click", function (e) {
+      e.preventDefault();
+      var h = ($("px-host").value || "").trim();
+      if (!h) return;
+      post("/api/proxy/allow", { host: h }).then(function () { $("px-host").value = ""; tick(); }, function () {});
+    });
+    $("px-allow").addEventListener("click", function (e) {
+      var t = e.target;
+      if (t && t.tagName === "B" && t.getAttribute("data-h")) {
+        post("/api/proxy/remove", { host: t.getAttribute("data-h") }).then(tick, function () {});
+      }
+    });
   }
   tick();
   setInterval(tick, 2000);

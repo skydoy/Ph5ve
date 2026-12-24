@@ -57,6 +57,7 @@ func TestRunLifecycle(t *testing.T) {
 	dnsPort := freeUDPPort(t)
 	httpsPort := freeTCPPort(t)
 	adminPort := freeTCPPort(t)
+	proxyPort := freeTCPPort(t)
 
 	cfg := DefaultConfig()
 	cfg.Mode = "offline"
@@ -65,6 +66,7 @@ func TestRunLifecycle(t *testing.T) {
 	cfg.HTTPSPort = httpsPort
 	cfg.HTTPPort = 0
 	cfg.AdminPort = adminPort
+	cfg.ProxyPort = proxyPort
 
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
@@ -206,6 +208,52 @@ func TestRunLifecycle(t *testing.T) {
 	}
 	if st.Web.OK < 1 {
 		t.Errorf("web stats inesperadas: %+v", st.Web)
+	}
+
+	// --- Hive Proxy: endpoint + listener + banner ---
+	proxyBase := "http://127.0.0.1:" + itoa(adminPort) + "/api/proxy"
+	hresp, err = client.Get(proxyBase)
+	if err != nil {
+		t.Fatalf("GET /api/proxy: %v", err)
+	}
+	body, _ = io.ReadAll(hresp.Body)
+	hresp.Body.Close()
+	if hresp.StatusCode != 200 || !strings.Contains(string(body), "allowlist") {
+		t.Fatalf("GET /api/proxy = %d %s", hresp.StatusCode, body)
+	}
+	// The proxy listener must be accepting connections.
+	pc, err := net.DialTimeout("tcp", "127.0.0.1:"+itoa(proxyPort), time.Second)
+	if err != nil {
+		t.Fatalf("Hive Proxy não aceita ligações em 127.0.0.1:%d: %v", proxyPort, err)
+	}
+	_ = pc.Close()
+	// /api/status exposes the proxy address advertised to the PS5.
+	hresp, err = client.Get(statusURL)
+	if err != nil {
+		t.Fatalf("GET status (proxy): %v", err)
+	}
+	body, _ = io.ReadAll(hresp.Body)
+	hresp.Body.Close()
+	var pst struct {
+		ProxyAddr string `json:"proxy_addr"`
+		Proxy     *struct {
+			Stats struct {
+				Mode string `json:"mode"`
+			} `json:"stats"`
+		} `json:"proxy"`
+	}
+	if err := json.Unmarshal(body, &pst); err != nil {
+		t.Fatalf("status json (proxy): %v (%s)", err, body)
+	}
+	if pst.ProxyAddr != "10.11.12.13:"+itoa(proxyPort) {
+		t.Errorf("proxy_addr = %q, quero 10.11.12.13:%d", pst.ProxyAddr, proxyPort)
+	}
+	if pst.Proxy == nil || pst.Proxy.Stats.Mode != "closed" {
+		t.Errorf("proxy em falta no status: %+v", pst.Proxy)
+	}
+	// The banner tells the user how to configure the proxy on the PS5.
+	if b := banner(cfg, "test", cfg.IP, nil, "dns", "https", "http", "admin", "", "0.0.0.0:"+itoa(proxyPort), "site"); !strings.Contains(b, "Servidor proxy = 10.11.12.13 : "+itoa(proxyPort)) {
+		t.Errorf("banner sem instrução do proxy:\n%s", b)
 	}
 
 	// --- OpenNP mini-hub mounted on the admin server ---

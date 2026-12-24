@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve · host 13.60</title>
+<meta name="description" content="Ph5ve — slot de jailbreak 13.60 servido pela hive. Não inclui exploit 13.60.">
+<style>
+  :root { --bg:#070b16; --panel:#0b1120; --cyan:#21d9f3; --pink:#ff2d91; --text:#eaf3ff; --muted:#8190aa; --line:#183449; --green:#64f5a6; --amber:#ffc857; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; min-height:100vh; color:var(--text); line-height:1.55; font-family:system-ui,"Segoe UI",Arial,sans-serif; background:
+      radial-gradient(ellipse at 10% 0%, #30102b66, transparent 42%),
+      radial-gradient(ellipse at 92% 8%, #063c4b66, transparent 44%),
+      var(--bg); }
+  body::before { content:""; position:fixed; top:0; right:0; bottom:0; left:0; pointer-events:none; opacity:.5;
+      background-image:linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+      background-size:32px 32px; }
+  .wrap { position:relative; max-width:880px; margin:0 auto; padding:26px 18px 40px; }
+  a { color:var(--cyan); }
+  code { color:var(--cyan); font:12.5px ui-monospace,Consolas,"Courier New",monospace; word-break:break-word; }
+  header.hero { display:flex; align-items:center; gap:16px; margin:0 0 14px; }
+  .mark { flex:0 0 auto; display:block; width:78px; height:78px; filter:drop-shadow(0 0 18px #21d9f344); }
+  h1 { margin:0; font-size:clamp(24px, 4.6vw, 34px); line-height:1.15; font-weight:900; letter-spacing:-.4px; }
+  h1 b { color:var(--cyan); }
+  h1 i { color:var(--pink); font-style:normal; }
+  .sub { margin:5px 0 0; color:var(--muted); font-size:14.5px; }
+  .disclaimer { margin:12px 0 16px; padding:14px 16px; border-radius:14px; border:1px solid #ff2d9180; border-left:5px solid var(--pink);
+      background:linear-gradient(135deg, #2a0f22e6, #150b1ae6); font-size:16px; font-weight:700; }
+  .disclaimer strong { color:var(--pink); }
+  .card { margin:14px 0; padding:18px 20px; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg, #0c1422f2, #080d18f5); }
+  .card h2 { margin:0 0 8px; font-size:19px; letter-spacing:-.2px; }
+  .card h2 span { color:var(--cyan); }
+  p { margin:8px 0; }
+  .muted { color:var(--muted); font-size:13.5px; }
+  b { color:var(--text); }
+  .fw { display:flex; align-items:flex-start; gap:12px; margin:10px 0 6px; padding:12px 16px; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+  .fw .dot { flex:0 0 auto; width:12px; height:12px; margin-top:6px; border-radius:50%; background:linear-gradient(135deg, var(--cyan), var(--pink)); box-shadow:0 0 12px #21d9f399; }
+  .fw .label { font-size:11.5px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted); }
+  .status { font-size:15.5px; font-weight:700; }
+  .status.ok { color:var(--green); }
+  .status.amber { color:var(--amber); }
+  .status.muted { color:var(--muted); }
+  .ua { margin-top:4px; color:var(--muted); font:11.5px/1.45 ui-monospace,Consolas,"Courier New",monospace; word-break:break-all; }
+  .btn { display:inline-block; margin:6px 0 2px; padding:12px 22px; border:0; border-radius:12px; color:#070b16; font-weight:800; font-size:15px; text-decoration:none;
+      background:linear-gradient(90deg, var(--cyan), var(--pink)); box-shadow:0 8px 26px #ff2d9133; }
+  .btn:hover, .btn:focus { text-decoration:none; filter:brightness(1.08); }
+  .warn, .info { margin:12px 0 0; padding:11px 14px; border-radius:12px; font-size:13.5px; }
+  .warn { border:1px solid #ffc85766; background:#ffc85714; color:#ffe1a3; }
+  .warn strong { color:var(--amber); }
+  .info { border:1px solid #21d9f359; background:#21d9f30f; color:#bfeef8; }
+  ul.payloads { list-style:none; margin:10px 0 0; padding:0; }
+  ul.payloads li { margin:8px 0; padding:10px 14px; border:1px solid var(--line); border-radius:12px; background:#080e1a; }
+  ul.payloads a { color:var(--cyan); font-weight:700; font-size:15px; text-decoration:none; word-break:break-word; }
+  ul.payloads a:hover, ul.payloads a:focus { text-decoration:underline; }
+  ul.payloads .note { display:block; margin-top:2px; color:var(--muted); font-size:13px; }
+  .log-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .log-head h2 { margin:0; }
+  .chip { display:inline-block; padding:3px 10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); color:var(--muted);
+      font-size:11.5px; font-weight:800; letter-spacing:.8px; text-transform:uppercase; }
+  .chip.ok { color:var(--green); border-color:#64f5a666; }
+  .chip.amber { color:var(--amber); border-color:#ffc85766; }
+  pre.log { margin:0; min-height:132px; max-height:240px; overflow:auto; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:#050a14;
+      color:#b9c8e2; font:12.5px/1.6 ui-monospace,Consolas,"Courier New",monospace; white-space:pre-wrap; word-break:break-word; -webkit-overflow-scrolling:touch; }
+  footer { margin-top:18px; color:var(--muted); font-size:12.5px; text-align:center; }
+  @media (max-width:560px) { header.hero { gap:12px; } .mark { width:62px; height:62px; } .card { padding:15px 15px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <!-- Marca Ph5ve: hexágono + 5 (inline, sem ficheiros externos) -->
+    <svg class="mark" viewBox="0 0 512 512" width="78" height="78" role="img" aria-label="Ph5ve">
+      <defs>
+        <linearGradient id="ph5ve-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#21d9f3"/>
+          <stop offset="1" stop-color="#ff2d91"/>
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="510" height="510" rx="111" fill="#070b16" stroke="#183449" stroke-width="2"/>
+      <path d="M256 80 L408.4 168 V344 L256 432 L103.6 344 V168 Z" fill="#0b1120" stroke="url(#ph5ve-g)" stroke-width="22" stroke-linejoin="round"/>
+      <text x="256" y="332" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="212" fill="url(#ph5ve-g)">5</text>
+      <path d="M428 46 L452.2 60 V88 L428 102 L403.8 88 V60 Z" fill="#ff2d91"/>
+      <path d="M84 410 L108.2 424 V452 L84 466 L59.8 452 V424 Z" fill="#21d9f3"/>
+    </svg>
+    <div>
+      <h1><b>Ph</b><i>5</i>ve · host 13.60</h1>
+      <p class="sub">Slot de jailbreak servido pela hive em <code>manuals.playstation.net</code> (DNS + HTTPS).</p>
+    </div>
+  </header>
+
+  <div class="disclaimer" role="note"><strong>Não inclui exploit 13.60.</strong> Usa apenas chains/hosts em que confies; só para a tua consola.</div>
+
+  <section class="card" id="firmware" aria-labelledby="firmware-h">
+    <h2 id="firmware-h">Deteção de firmware</h2>
+    <div class="fw">
+      <span class="dot" aria-hidden="true"></span>
+      <div>
+        <div class="label">PlayStation 5 · user-agent</div>
+        <div id="fw-status" class="status muted" role="status" aria-live="polite">A detetar firmware…</div>
+        <div id="fw-ua" class="ua">user-agent: (à espera do JavaScript)</div>
+      </div>
+    </div>
+    <p class="muted">A cadeia <b>HenKatio</b> embutida no Ph5ve só suporta 14.00, 14.10, 14.20, 14.22 e 14.23. Em 13.60 (ou noutro firmware) o resto da hive continua a funcionar: DNS hijack, host HTTPS, firewall de updates, Hive Proxy e OpenNP.</p>
+  </section>
+
+  <section class="card" id="host" aria-labelledby="host-h">
+    <h2 id="host-h"><span>1</span> · O teu host 13.60</h2>
+    <p>Esta página é só a porta de entrada: <b>não traz o exploit 13.60</b>. Coloca a tua página de host 13.60 (um <code>index.html</code> e os restantes ficheiros) dentro da pasta <code>files/</code> desta pasta. O botão abaixo abre <code>./files/index.html</code>.</p>
+    <div id="host-ok">
+      <a class="btn" id="host-link" href="./files/index.html">Abrir host 13.60</a>
+    </div>
+    <!-- Mostrado quando ./files/index.html não existe (verificação HEAD). -->
+    <div id="host-warn" class="warn" role="alert" hidden><strong>Host 13.60 em falta.</strong> <span id="host-warn-text"></span></div>
+    <!-- Mostrado quando não é possível verificar (file://, sem resposta, tempo esgotado). -->
+    <div id="host-info" class="info" hidden></div>
+    <p class="muted">Alternativa: aponta o Ph5ve diretamente para a pasta do teu host com <code>ph5ve -jb-dir C:\caminho\host-1360</code> (aí esta página não é servida) ou usa <code>-jb-url https://…</code> para uma host 13.60 já existente.</p>
+  </section>
+
+  <!--
+    ./payloads.json (opcional) — lista JSON de payloads 13.60, ao lado desta página:
+    [
+      { "name": "Payload de exemplo (ELF)", "file": "exemplo.elf", "note": "envia por porta 9021 ou coloca em files/exemplo.elf" }
+    ]
+    - "name": texto do link
+    - "file": relativo à pasta ./files/ (o link final é ./files/<file>)
+    - "note": texto opcional por baixo do link
+    Vê payloads.example.json nesta pasta para copiar.
+  -->
+  <section class="card" id="payloads" aria-labelledby="payloads-h">
+    <h2 id="payloads-h"><span>2</span> · Payloads</h2>
+    <p class="muted">Lista opcional lida de <code>./payloads.json</code>. Cada entrada liga a <code>./files/&lt;file&gt;</code>.</p>
+    <ul id="payload-list" class="payloads"></ul>
+    <p id="payloads-empty" class="muted">(coloca payloads.json nesta pasta com a lista de payloads 13.60)</p>
+  </section>
+
+  <section class="card" id="log-card" aria-labelledby="log-h">
+    <div class="log-head">
+      <h2 id="log-h">Registo</h2>
+      <span id="state" class="chip" role="status" aria-live="polite">…</span>
+    </div>
+    <pre id="log" class="log" aria-live="polite" aria-label="Registo de estado"></pre>
+  </section>
+
+  <noscript>
+    <p class="warn">JavaScript desativado: a deteção de firmware, a verificação de <code>./files/index.html</code>, a lista de payloads e o registo não funcionam. O link para <code>./files/index.html</code> continua disponível acima.</p>
+  </noscript>
+
+  <footer>Ph5ve · slot 13.60 — sem exploit incluído. O HenKatio embutido só suporta 14.00, 14.10, 14.20, 14.22 e 14.23.</footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // A cadeia HenKatio embutida só suporta estes firmwares 14.x.
+  // PS5 13.60 NÃO está aqui: a chain embutida aborta com "Unsupported firmware".
+  var HENKATIO_14 = ['14.00', '14.10', '14.20', '14.22', '14.23'];
+  var SLOT = '13.60';
+  var TIMEOUT_MS = 5000;
+
+  function $(id) { return document.getElementById(id); }
+
+  var logEl = $('log');
+  var stateEl = $('state');
+  var fwEl = $('fw-status');
+  var uaEl = $('fw-ua');
+  var hostOk = $('host-ok');
+  var hostWarn = $('host-warn');
+  var hostWarnText = $('host-warn-text');
+  var hostInfo = $('host-info');
+  var payloadList = $('payload-list');
+  var payloadsEmpty = $('payloads-empty');
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  function stamp() {
+    var d = new Date();
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function log(msg) {
+    var line = '[' + stamp() + '] ' + msg;
+    logEl.textContent = logEl.textContent ? logEl.textContent + '\n' + line : line;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function setState(text, kind) {
+    stateEl.textContent = text;
+    stateEl.className = 'chip' + (kind ? ' ' + kind : '');
+  }
+
+  // --- HTTP mínimo: fetch com fallback XHR e limite de tempo ----
+  function request(method, url) {
+    return new Promise(function (resolve, reject) {
+      var finished = false;
+      var timer = setTimeout(function () {
+        if (!finished) { finished = true; reject(new Error('tempo esgotado')); }
+      }, TIMEOUT_MS);
+      function finish(err, res) {
+        if (finished) { return; }
+        finished = true;
+        clearTimeout(timer);
+        if (err) { reject(err); } else { resolve(res); }
+      }
+      function wrap(status, body) {
+        return { ok: status >= 200 && status < 300, status: status, text: body || '' };
+      }
+      try {
+        if (typeof fetch === 'function') {
+          fetch(url, { method: method, cache: 'no-store' }).then(function (r) {
+            if (method === 'HEAD') { finish(null, wrap(r.status, '')); return; }
+            return r.text().then(function (t) { finish(null, wrap(r.status, t)); });
+          }).catch(function (e) { finish(e || new Error('erro de rede')); });
+        } else if (typeof XMLHttpRequest !== 'undefined') {
+          var xhr = new XMLHttpRequest();
+          xhr.open(method, url, true);
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState !== 4) { return; }
+            if (xhr.status === 0) { finish(new Error('sem resposta')); return; }
+            finish(null, wrap(xhr.status, method === 'HEAD' ? '' : xhr.responseText));
+          };
+          xhr.onerror = function () { finish(new Error('erro de rede')); };
+          xhr.send();
+        } else {
+          finish(new Error('sem fetch/XHR neste browser'));
+        }
+      } catch (e) { finish(e); }
+    });
+  }
+
+  // --- Deteção de firmware --------------------------------------
+  function detectFirmware() {
+    var ua = '';
+    try { ua = (navigator && navigator.userAgent) ? String(navigator.userAgent) : ''; } catch (e) { ua = ''; }
+    // A UA da PS5 inclui "... PlayStation 5/14.22". Preferimos esse token;
+    // se não existir, usamos o primeiro (\d+\.\d+) do user-agent.
+    var m = ua.match(/PlayStation\s*5\/(\d+\.\d+)/i) || ua.match(/(\d+\.\d+)/);
+    return { ua: ua, version: m ? m[1] : null };
+  }
+
+  function firmwareVerdict(version) {
+    if (!version) {
+      return { kind: 'muted', text: 'Firmware não detetado neste browser. Abre esta página na PS5 para a deteção automática.' };
+    }
+    if (HENKATIO_14.indexOf(version) !== -1) {
+      return { kind: 'amber', text: 'PS5 ' + version + ' detetada. Esta página é o slot 13.60; para 14.x usa o Ph5ve sem -jb-dir (HenKatio embutido).' };
+    }
+    if (version === SLOT) {
+      return { kind: 'ok', text: 'PS5 13.60 detetada — abre o teu host 13.60 em ./files/.' };
+    }
+    return { kind: 'amber', text: 'PS5 ' + version + ' detetada — não está na lista do HenKatio embutido (14.00, 14.10, 14.20, 14.22, 14.23). Usa o teu próprio host em ./files/.' };
+  }
+
+  // --- 1 · Host 13.60 (./files/index.html) ----------------------
+  function showHostOk() {
+    hostOk.hidden = false;
+    hostWarn.hidden = true;
+    hostInfo.hidden = true;
+  }
+
+  function unknownHost() {
+    // file://, sem resposta ou tempo esgotado: mantém o link e avisa.
+    log('AVISO: não foi possível verificar ./files/index.html.');
+    hostWarn.hidden = true;
+    hostInfo.hidden = false;
+    hostInfo.textContent = 'Não foi possível verificar ./files/index.html agora. Se ainda não colocaste o teu host 13.60 em files/, o botão acima não vai abrir. Servida pelo Ph5ve (https://…), a verificação é automática.';
+    return 'unknown';
+  }
+
+  function judgeHost(res) {
+    if (res.ok) {
+      showHostOk();
+      log('Host encontrado: ./files/index.html (HTTP ' + res.status + ').');
+      return 'ok';
+    }
+    hostOk.hidden = true;
+    hostInfo.hidden = true;
+    hostWarn.hidden = false;
+    hostWarnText.textContent = 'Não encontrei ./files/index.html (' + (res.status === 404 ? '404' : 'HTTP ' + res.status) + '). Coloca o teu host 13.60 em files/ (com index.html) ou usa ph5ve -jb-dir na pasta do teu host. Esta página não inclui exploit 13.60.';
+    log('AVISO: ./files/index.html não existe (HTTP ' + res.status + ').');
+    return 'missing';
+  }
+
+  function checkHost() {
+    if (location.protocol === 'file:') {
+      log('file:// — não dá para verificar ./files/index.html; o link fica disponível.');
+      hostInfo.hidden = false;
+      hostInfo.textContent = 'Página aberta localmente (file://): não foi possível verificar ./files/index.html. O botão acima só funciona se o teu host estiver mesmo em files/index.html.';
+      return Promise.resolve('unknown');
+    }
+    log('A verificar ./files/index.html …');
+    return request('HEAD', './files/index.html').then(function (res) {
+      if (res.status === 405 || res.status === 501) {
+        // Servidor sem HEAD: tenta com GET.
+        return request('GET', './files/index.html').then(judgeHost, function () { return unknownHost(); });
+      }
+      return judgeHost(res);
+    }, function () { return unknownHost(); });
+  }
+
+  // --- 2 · Payloads (./payloads.json) ---------------------------
+  function fileUrl(file) {
+    var clean = String(file).replace(/^[\/\\]+/, '');
+    return './files/' + clean.split(/[\/\\]+/).map(encodeURIComponent).join('/');
+  }
+
+  function hasDotDot(file) {
+    var parts = String(file).split(/[\/\\]+/);
+    for (var i = 0; i < parts.length; i++) {
+      if (parts[i] === '..') { return true; }
+    }
+    return false;
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) { node.removeChild(node.firstChild); }
+  }
+
+  function renderPayloads(items) {
+    clearNode(payloadList);
+    var shown = 0, skipped = 0;
+    for (var i = 0; i < items.length; i++) {
+      var p = items[i];
+      if (!p || typeof p !== 'object' || typeof p.file !== 'string' || !p.file || hasDotDot(p.file)) { skipped++; continue; }
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = fileUrl(p.file);
+      a.textContent = (typeof p.name === 'string' && p.name) ? p.name : p.file;
+      li.appendChild(a);
+      if (typeof p.note === 'string' && p.note) {
+        var note = document.createElement('span');
+        note.className = 'note';
+        note.textContent = p.note;
+        li.appendChild(note);
+      }
+      payloadList.appendChild(li);
+      shown++;
+    }
+    payloadsEmpty.hidden = shown > 0;
+    return { shown: shown, skipped: skipped };
+  }
+
+  function loadPayloads() {
+    log('A carregar ./payloads.json …');
+    return request('GET', './payloads.json').then(function (res) {
+      if (!res.ok) {
+        payloadsEmpty.hidden = false;
+        log('payloads.json ausente (HTTP ' + res.status + ') — sem lista de payloads.');
+        return 'missing';
+      }
+      var data;
+      try { data = JSON.parse(res.text); } catch (e) { data = null; }
+      if (Object.prototype.toString.call(data) !== '[object Array]') {
+        payloadsEmpty.hidden = false;
+        log('AVISO: payloads.json não é uma lista JSON válida — ignorado.');
+        return 'invalid';
+      }
+      var r = renderPayloads(data);
+      if (r.skipped > 0) { log('payloads.json: ' + r.skipped + ' entrada(s) ignorada(s) (sem "file" válido).'); }
+      log('payloads.json: ' + r.shown + ' payload(s) listado(s).');
+      return r.shown > 0 ? 'ok' : 'empty';
+    }, function (err) {
+      payloadsEmpty.hidden = false;
+      log('payloads.json não carregou (' + (err && err.message ? err.message : 'erro') + ') — sem lista de payloads.');
+      return 'missing';
+    });
+  }
+
+  // --- Arranque --------------------------------------------------
+  function boot() {
+    setState('a verificar…', '');
+    log('Ph5ve · host 13.60 — a iniciar.');
+
+    var fw = detectFirmware();
+    var verdict = firmwareVerdict(fw.version);
+    fwEl.textContent = verdict.text;
+    fwEl.className = 'status ' + verdict.kind;
+    uaEl.textContent = 'user-agent: ' + (fw.ua || '(vazio)');
+    log(fw.version ? 'Firmware detetado no user-agent: ' + fw.version + '.' : 'Firmware não detetado no user-agent.');
+    log(verdict.text);
+
+    Promise.all([checkHost(), loadPayloads()]).then(function (results) {
+      var host = results[0], payloads = results[1];
+      var hostTxt = host === 'ok' ? 'host ./files/index.html presente' : (host === 'missing' ? 'host ./files/index.html EM FALTA' : 'host ./files/index.html não verificado');
+      var payloadTxt = payloads === 'ok' ? 'payloads listados' : (payloads === 'empty' ? 'payloads.json vazio' : (payloads === 'invalid' ? 'payloads.json inválido' : 'payloads.json ausente'));
+      log('FIM — ' + hostTxt + '; ' + payloadTxt + '.');
+      setState('FIM', (host === 'ok' && payloads === 'ok') ? 'ok' : 'amber');
+    }).catch(function (err) {
+      log('FIM — terminado com erro inesperado: ' + (err && err.message ? err.message : 'erro') + '.');
+      setState('FIM', 'amber');
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

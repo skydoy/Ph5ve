@@ -1,3 +1,10 @@
+![Ph5ve - o hive da PS5 - instalador offline + firewall](assets/banner.svg)
+
+![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
+![executável único](https://img.shields.io/badge/execut%C3%A1vel-%C3%BAnico-ff2d91?style=for-the-badge&labelColor=070b16)
+![offline + firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
+![OpenNP integrado](https://img.shields.io/badge/OpenNP-integrado-ff2d91?style=for-the-badge&labelColor=070b16)
+
 [English](README.md) · **Português** · [Deutsch](README.de.md)
 
 # Ph5ve
@@ -88,6 +95,12 @@ A ideia do `Docs/OpenNP` (brand `Brand/OpenNP`, paleta ciano `#21d9f3` / rosa `#
 - Diário `federation.jsonl` (`-np-state <pasta>`) com todos os eventos (registo, login, salas, ws) para federação/relay futura.
 
 Detalhe do que está e do que falta: [`docs/OPENNP.pt.md`](docs/OPENNP.pt.md).
+
+## Marca e logo
+
+- Nome: **Ph5ve** em todas as línguas e ficheiros.
+- Logo: **hexágono + 5** (`assets/logo.svg`, `assets/logo.png`, `assets/lockup.svg`) — gradiente ciano→rosa sobre `#070b16`. As outras opções foram descartadas.
+- Kit: `assets/banner.svg/.png`, `assets/social.svg/.png`, `assets/favicon.ico`, `assets/favicon.png`, `assets/apple-touch-icon.png`; página `index.html`.
 
 ## Estrutura
 

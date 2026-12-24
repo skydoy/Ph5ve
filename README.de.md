@@ -1,3 +1,10 @@
+![Ph5ve - o hive da PS5 - Offline-Installer + Firewall](assets/banner.svg)
+
+![PS5-Firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
+![einzelne Datei](https://img.shields.io/badge/Datei-einzelne-ff2d91?style=for-the-badge&labelColor=070b16)
+![Offline + Firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
+![OpenNP integriert](https://img.shields.io/badge/OpenNP-integriert-ff2d91?style=for-the-badge&labelColor=070b16)
+
 # Ph5ve
 
 [English](README.md) · [Português](README.pt.md) · **Deutsch**
@@ -6,7 +13,7 @@
 
 > **Geltungsbereich:** PS5-Firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (HenKatio-Kette, `JB-Henkatio/V1.0`, im Binary eingebettet). Nur für Konsolen in deinem Besitz. Aktualisiere die PS5-Firmware nicht.
 
-Repo: **https://github.com/skydoy/Ph5ve** · Lizenz: MIT · Team: Skydoy & KernelKatio.
+Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.github.io/Ph5ve/** · Lizenz: MIT · Team: Skydoy & KernelKatio.
 
 ---
 
@@ -95,9 +102,10 @@ Was fertig ist und was fehlt: [`docs/OPENNP.de.md`](docs/OPENNP.de.md).
 
 ## Marke und Logo
 
-- Der Name ist **Ph5ve** in jeder Sprache und jedem Asset.
-- Aktuelles Zeichen: der **Schild** (`brand/ph5ve-shield.svg`, `brand/ph5ve-lockup.svg`) — gültig.
-- Ein neues Emblem wählen: `brand/options/options.html` (oder `options-preview.png`) — 8 Optionen, alle als Ph5ve gebrandet (#0 Schild, #1 Hexagon, #2 Wabe, #3 PS5-Kachel, #4 Nest, #5 Honigtropfen, #6 Kit-Box, #7 Schwarm).
+- Name: **Ph5ve** in jeder Sprache und jedem Asset.
+- Logo: **Hexagon + 5** (`assets/logo.svg`, `assets/logo.png`, `assets/lockup.svg`) — Cyan-zu-Pink-Verlauf auf `#070b16`. Andere Emblem-Optionen wurden verworfen.
+- Kit: `assets/banner.svg/.png` (1280x320), `assets/social.svg/.png` (1280x640), `assets/favicon.ico`, `assets/favicon.png`, `assets/apple-touch-icon.png`.
+- Landing-Page: `index.html` (GitHub Pages).
 - Palette: Cyan `#21d9f3`, Pink `#ff2d91`, Hintergrund `#070b16`, Text `#eaf3ff`, Linie `#183449`, gedämpft `#8190aa`.
 
 ## Struktur
@@ -118,8 +126,7 @@ Ph5ve/
 │       └── webroot/       eingebettete Assets (HenKatio-Seite + TLS)
 ├── build/                 build.ps1 (Windows) und build.sh (Linux/macOS)
 ├── dist/                  kompilierte Binaries (nicht versioniert)
-├── brand/                 Schild, Lockup, Options-Galerie
-├── platform/
+├── assets/                Banner, Social, Logo, Favicon, Lockup (SVG + PNG)`n├── index.html             Landing-Page (GitHub Pages)`n├── platform/
 │   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME.txt
 │   ├── linux/             ph5ve.service + instalar.sh
 │   ├── android/           Android-Projekt (APK) + jniLibs pro ABI

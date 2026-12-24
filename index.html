@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve — the PS5 hive · offline installer + firewall</title>
+<meta name="description" content="Ph5ve is the PS5 hive: offline jailbreak installer, firmware-update firewall, local DNS/HTTPS host, OpenNP community hub and router/TV LG exports. Windows, Linux, macOS, Android, ESP32.">
+<meta property="og:title" content="Ph5ve — o hive da PS5">
+<meta property="og:description" content="Instalador offline + firewall para PS5 · OpenNP integrado">
+<meta property="og:image" content="assets/social.png">
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+  :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --panel:#0b1120; --line:#183449; --text:#eaf3ff; --muted:#8190aa; --green:#64f5a6; --amber:#ffc857; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:
+      radial-gradient(ellipse at 10% 0%, #30102b66, transparent 42%),
+      radial-gradient(ellipse at 92% 8%, #063c4b66, transparent 44%),
+      var(--bg);
+      color:var(--text); font-family:system-ui,"Segoe UI",Arial,sans-serif; line-height:1.55; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.5;
+      background-image:linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px);
+      background-size:32px 32px; }
+  a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:1060px; margin:0 auto; padding:0 18px; position:relative; }
+  header.top { position:sticky; top:0; z-index:5; backdrop-filter:blur(8px); background:#070b16d9; border-bottom:1px solid var(--line); }
+  header.top .wrap { display:flex; align-items:center; justify-content:space-between; gap:14px; height:62px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:21px; letter-spacing:.2px; }
+  .brand img { width:34px; height:34px; border-radius:9px; }
+  .brand b { color:var(--cyan); } .brand i { color:var(--pink); font-style:normal; }
+  nav { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; font-weight:600; }
+  nav a { color:var(--muted); } nav a:hover { color:var(--cyan); text-decoration:none; }
+  .langs { display:flex; gap:6px; font-size:12px; }
+  .langs a { border:1px solid var(--line); border-radius:999px; padding:3px 9px; color:var(--muted); }
+  .langs a.on { color:var(--cyan); border-color:var(--cyan); }
+  .hero { padding:38px 0 10px; text-align:center; }
+  .hero img.ban { width:100%; height:auto; border:1px solid var(--line); border-radius:16px; box-shadow:0 20px 70px #00000080; display:block; }
+  .hero h1 { font-size:clamp(30px, 5vw, 46px); margin:26px 0 8px; letter-spacing:-.5px; }
+  .hero h1 b { color:var(--cyan); } .hero h1 i { color:var(--pink); font-style:normal; }
+  .hero p { color:var(--muted); max-width:760px; margin:0 auto; font-size:17px; }
+  .cta { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:22px 0 8px; }
+  .btn { display:inline-block; padding:11px 20px; border-radius:11px; font-weight:800; font-size:14px; border:1px solid var(--line); background:#102438; color:var(--cyan); }
+  .btn:hover { border-color:var(--cyan); text-decoration:none; }
+  .btn.pink { color:#070b16; background:linear-gradient(90deg, var(--cyan), var(--pink)); border:0; }
+  section { padding:26px 0 6px; }
+  h2 { font-size:22px; margin:0 0 14px; }
+  h2 span { color:var(--cyan); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+  .chip { font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; padding:5px 11px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--muted); }
+  .chip.c { color:var(--cyan); } .chip.p { color:var(--pink); } .chip.g { color:var(--green); } .chip.a { color:var(--amber); }
+  .grid { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  .grid.two { grid-template-columns:repeat(2, 1fr); }
+  @media (max-width:840px) { .grid, .grid.two { grid-template-columns:1fr; } }
+  .card { border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg, #0c1422f2, #080d18f5); padding:16px 18px; }
+  .card h3 { margin:0 0 6px; font-size:15px; color:var(--text); }
+  .card p { margin:0; color:var(--muted); font-size:13.5px; }
+  .card ul { margin:6px 0 0; padding-left:18px; color:var(--muted); font-size:13.5px; }
+  .card code, p code, li code { color:var(--cyan); font:12.5px ui-monospace, Consolas, monospace; }
+  pre { margin:0; background:#050a14; border:1px solid var(--line); border-radius:10px; padding:12px 14px; overflow:auto; font:12.5px/1.55 ui-monospace, Consolas, monospace; color:#b9c8e2; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.8px; }
+  td:first-child { color:var(--text); font-weight:600; white-space:nowrap; }
+  footer { margin-top:34px; border-top:1px solid var(--line); padding:20px 0 34px; color:var(--muted); font-size:13px; }
+  footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.svg" alt=""> <span><b>Ph</b><i>5</i>ve</span></a>
+    <nav>
+      <a href="#features">Features</a><a href="#quickstart">Quick start</a><a href="#firewall">Firewall</a><a href="#opennp">OpenNP</a><a href="#platforms">Platforms</a><a href="#build">Build</a>
+    </nav>
+    <div class="langs"><a class="on" href="README.md">EN</a><a href="README.pt.md">PT</a><a href="README.de.md">DE</a></div>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <img class="ban" src="assets/banner.svg" alt="Ph5ve — o hive da PS5 · instalador offline + firewall">
+  <h1><b>Ph</b><i>5</i>ve — the PS5 hive</h1>
+  <p>Offline jailbreak installer + firmware-update firewall for PS5 in a single executable (Go). DNS hijack of the User's Guide, HTTPS jailbreak page, local panel with router exports, and the <b>OpenNP (Play-Mesh)</b> community hub built in.</p>
+  <div class="cta">
+    <a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest">Download (Releases)</a>
+    <a class="btn" href="https://github.com/skydoy/Ph5ve">GitHub repository</a>
+    <a class="btn" href="README.md">Read the docs</a>
+  </div>
+  <div class="chips">
+    <span class="chip c">PS5 14.00 · 14.10 · 14.20 · 14.22 · 14.23</span>
+    <span class="chip p">Single executable</span>
+    <span class="chip c">Offline + Firewall</span>
+    <span class="chip a">MIT license</span>
+    <span class="chip g">OpenNP built in</span>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2><span>What</span> it does</h2>
+  <div class="grid">
+    <div class="card"><h3>DNS (53, UDP+TCP)</h3><p><code>manuals.playstation.net</code> → this machine (User's Guide opens the jailbreak). PS5/PS4 update download servers → NXDOMAIN. In <code>firewall</code> mode everything else goes to the upstream.</p></div>
+    <div class="card"><h3>HTTPS (443)</h3><p>Serves the HenKatio page with <code>elfldr.elf</code> and all assets embedded, certificate for <code>manuals.playstation.net</code>. <code>/document/...</code> redirects to <code>/</code>; keys are never served.</p></div>
+    <div class="card"><h3>Local panel (8080)</h3><p>Live status, counters, logs, the IP to type on the PS5, and ready exports: <code>dnsmasq.conf</code>, <code>adguard-home.txt</code>, <code>hosts.txt</code>, <code>lg-tv-hosts.txt</code>.</p></div>
+    <div class="card"><h3>OpenNP (Play-Mesh)</h3><p>Community mini-hub at <code>/np/</code>: accounts, presence, lobbies and WebSocket signaling for WebRTC between peers. Federation journal optional.</p></div>
+    <div class="card"><h3>Two modes</h3><p><code>offline</code> (default): PS5 only talks to this device. <code>firewall</code>: PS5 keeps internet (PSN, store, games) while firmware updates are blocked.</p></div>
+    <div class="card"><h3>Router + TV LG</h3><p>Paste the exported lists into dnsmasq, AdGuard Home, Pi-hole or hosts. Keeps the PS5 (and an LG webOS TV) protected even with the PC off.</p></div>
+  </div>
+</div></section>
+
+<section id="quickstart"><div class="wrap">
+  <h2><span>Quick</span> start (Windows)</h2>
+  <div class="grid two">
+    <div class="card"><h3>1 · Run the installer</h3><ul><li>Double-click <code>INICIAR-Ph5ve.bat</code> and accept the administrator prompt (ports 53 and 443).</li><li>The window shows the PC's IP; the panel opens at <code>http://localhost:8080/</code>.</li></ul></div>
+    <div class="card"><h3>2 · On the PS5</h3><ul><li><b>Settings → Network → Set Up Internet Connection</b> → edit the connection.</li><li><b>Primary DNS</b> = the PC IP, <b>Secondary DNS</b> = empty.</li><li>Open <b>Settings → User's Guide</b> — the jailbreak starts by itself.</li></ul></div>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">No admin? <code>ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0</code> and open <code>https://IP:8443/</code> on the PS5; keep update blocking on the router.</p>
+</div></section>
+
+<section id="firewall"><div class="wrap">
+  <h2><span>Router</span> firewall (always on)</h2>
+  <table>
+    <tr><th>File</th><th>Where to use</th></tr>
+    <tr><td>dnsmasq.conf</td><td>OpenWrt, Pi-hole (dnsmasq), routers with dnsmasq</td></tr>
+    <tr><td>adguard-home.txt</td><td>AdGuard Home (User's Guide rewrite created in the UI)</td></tr>
+    <tr><td>hosts.txt</td><td>Hosts files, Pi-hole as adlist</td></tr>
+    <tr><td>lg-tv-hosts.txt</td><td>LG webOS TV protection without root</td></tr>
+  </table>
+</div></section>
+
+<section id="opennp"><div class="wrap">
+  <h2><span>OpenNP</span> · Play-Mesh</h2>
+  <div class="grid">
+    <div class="card"><h3>Accounts &amp; presence</h3><p><code>POST /np/api/register</code>, <code>/login</code>, <code>/heartbeat</code>, <code>GET /np/api/users</code></p></div>
+    <div class="card"><h3>Lobbies</h3><p><code>GET|POST /np/api/rooms</code>, <code>/join</code>, <code>/leave</code>, <code>/kick</code></p></div>
+    <div class="card"><h3>Signaling</h3><p><code>GET /np/ws?room=&lt;id&gt;&amp;token=&lt;token&gt;</code> — relays offer/answer/ICE inside the room; game traffic stays P2P.</p></div>
+  </div>
+</div></section>
+
+<section id="platforms"><div class="wrap">
+  <h2><span>Platforms</span></h2>
+  <table>
+    <tr><th>Platform</th><th>Status</th><th>How</th></tr>
+    <tr><td>Windows</td><td>Compiled + smoke-tested</td><td><code>dist/windows-amd64/</code></td></tr>
+    <tr><td>Linux (x64/arm64/arm)</td><td>Build + tests + systemd</td><td><code>build/build.sh</code>, <code>platform/linux/</code></td></tr>
+    <tr><td>macOS (x64/arm64)</td><td>Build</td><td><code>build/build.sh darwin-arm64</code></td></tr>
+    <tr><td>Android</td><td>Core builds; APK project included (APK not built here)</td><td><code>platform/android/README.md</code></td></tr>
+    <tr><td>ESP32</td><td>DNS sketch included (not tested on hardware)</td><td><code>platform/esp32/README.md</code></td></tr>
+    <tr><td>LG webOS TV</td><td>Hosts export + script for rooted TVs</td><td><code>platform/lgtv/README.md</code></td></tr>
+    <tr><td>iOS</td><td>Not a viable host; use PC/Android as host</td><td><code>docs/IDEAS.md</code></td></tr>
+  </table>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <h2><span>Build</span> from source</h2>
+  <div class="grid two">
+    <div class="card"><h3>Windows (PowerShell)</h3><pre>.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64
+.\build\build.ps1 -Targets all</pre></div>
+    <div class="card"><h3>Linux / macOS</h3><pre>./build/build.sh all
+cd core &amp;&amp; go test ./...</pre></div>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">Requires Go 1.22+ (tested with 1.27.5). No CGO. The site + TLS material from <code>JB-Henkatio/V1.0</code> are embedded into the binary.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div>Ph5ve — Skydoy &amp; KernelKatio · MIT · <a href="https://github.com/skydoy/Ph5ve">github.com/skydoy/Ph5ve</a></div>
+  <div>Only for consoles you own · Do not update your PS5 firmware · <a href="#features">Back to top</a></div>
+</div></footer>
+</body>
+</html>

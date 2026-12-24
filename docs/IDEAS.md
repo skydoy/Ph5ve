@@ -4,10 +4,9 @@
 
 ## 1. Name and logo
 
-- **Name: Ph5ve** — fixed, in every language and asset. No other names.
-- **Emblem:** the shield (`brand/ph5ve-shield.svg`) is valid; the others are in `brand/options/` (gallery: `options.html`) for choosing one:
-  #0 shield · #1 hexagon + 5 · #2 honeycomb · #3 PS5 tile · #4 nest · #5 honey drop · #6 kit box · #7 swarm.
-- After choosing: banner + `social` + favicon + landing page (same layout as `skydoy/ps5-1422-pup-decrypt-unpack`).
+- **Name: Ph5ve** - fixed, in every language and asset.
+- **Logo: hexagon + 5** (`assets/logo.svg`, `assets/lockup.svg`) - chosen; the other emblem options were discarded.
+- Kit in `assets/`: `banner.svg/.png` (1280x320), `social.svg/.png` (1280x640), `favicon.ico/png`, `apple-touch-icon.png`; landing page `index.html` (GitHub Pages, same layout as `skydoy/ps5-1422-pup-decrypt-unpack`).
 
 ## 2. OpenNP (Play-Mesh) as a Ph5ve feature
 

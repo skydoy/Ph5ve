@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Ph5ve">
+  <title>Ph5ve — hexágono + 5</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#070b16"/>
+  <path d="M256 80 L408.4 168 V344 L256 432 L103.6 344 V168 Z" fill="#0b1120" stroke="url(#g)" stroke-width="22" stroke-linejoin="round"/>
+  <text x="256" y="332" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="212" fill="url(#g)">5</text>
+  <path d="M428 46 L452.2 60 V88 L428 102 L403.8 88 V60 Z" fill="#ff2d91"/>
+  <path d="M84 410 L108.2 424 V452 L84 466 L59.8 452 V424 Z" fill="#21d9f3"/>
+</svg>

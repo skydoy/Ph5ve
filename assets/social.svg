@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-label="Ph5ve — o hive da PS5 · instalador offline + firewall">
+  <title>Ph5ve — social card</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#050711"/><stop offset="0.55" stop-color="#070b16"/><stop offset="1" stop-color="#0b0a18"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient>
+    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient>
+    <radialGradient id="glowP" cx="0" cy="0" r="1"><stop offset="0" stop-color="#ff2d91" stop-opacity="0.26"/><stop offset="1" stop-color="#ff2d91" stop-opacity="0"/></radialGradient>
+    <radialGradient id="glowC" cx="1" cy="1" r="1"><stop offset="0" stop-color="#21d9f3" stop-opacity="0.22"/><stop offset="1" stop-color="#21d9f3" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.05"/></pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#grid)"/>
+  <ellipse cx="160" cy="40" rx="520" ry="320" fill="url(#glowP)"/>
+  <ellipse cx="1160" cy="620" rx="560" ry="340" fill="url(#glowC)"/>
+
+  <!-- emblema grande -->
+  <g transform="translate(540 46)">
+    <rect width="200" height="200" rx="46" fill="#070b16" stroke="#183449" stroke-width="2"/>
+    <path d="M100 24 L160.4 59 V129 L100 164 L39.6 129 V59 Z" fill="#0b1120" stroke="url(#g)" stroke-width="10" stroke-linejoin="round"/>
+    <text x="100" y="124" text-anchor="middle" font-family="'Arial Black','Segoe UI Black',Arial,sans-serif" font-weight="900" font-size="82" fill="url(#g)">5</text>
+    <path d="M168 44 L177 49 V60 L168 65 L159 60 V49 Z" fill="#ff2d91"/>
+    <path d="M32 146 L41 151 V162 L32 167 L23 162 V151 Z" fill="#21d9f3"/>
+  </g>
+
+  <text x="640" y="332" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="900" font-size="118" letter-spacing="-1" fill="#eaf3ff"><tspan fill="#21d9f3">Ph</tspan><tspan fill="url(#g)">5</tspan><tspan>ve</tspan></text>
+  <text x="640" y="392" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="32" fill="#8190aa">O hive da PS5 · instalador offline + firewall</text>
+
+  <g font-family="'Segoe UI',Arial,sans-serif" font-weight="700" font-size="20">
+    <rect x="250" y="436" width="220" height="42" rx="21" fill="#102438" stroke="#21d9f3" stroke-opacity="0.65"/>
+    <text x="360" y="463" text-anchor="middle" fill="#21d9f3">PS5 14.00–14.23</text>
+    <rect x="486" y="436" width="150" height="42" rx="21" fill="#102438" stroke="#21d9f3" stroke-opacity="0.65"/>
+    <text x="561" y="463" text-anchor="middle" fill="#21d9f3">OFFLINE</text>
+    <rect x="652" y="436" width="150" height="42" rx="21" fill="#2a0d1c" stroke="#ff2d91" stroke-opacity="0.65"/>
+    <text x="727" y="463" text-anchor="middle" fill="#ff2d91">FIREWALL</text>
+    <rect x="818" y="436" width="150" height="42" rx="21" fill="#102438" stroke="#21d9f3" stroke-opacity="0.65"/>
+    <text x="893" y="463" text-anchor="middle" fill="#21d9f3">OPENNP</text>
+  </g>
+
+  <text x="640" y="548" text-anchor="middle" font-family="Consolas,'Courier New',monospace" font-size="24" fill="#eaf3ff">github.com/skydoy/Ph5ve</text>
+  <text x="640" y="592" text-anchor="middle" font-family="'Segoe UI',Arial,sans-serif" font-weight="600" font-size="20" fill="#8190aa">Skydoy &amp; KernelKatio · Windows · Linux · macOS · Android · ESP32 · TV LG</text>
+  <rect x="0" y="634" width="1280" height="6" fill="url(#bar)"/>
+</svg>

@@ -1,20 +1,10 @@
 # Ph5ve — nomes e ideias
 
-## 1. Nomes sugeridos para o projeto (instalador)
+## 1. Nome e logo
 
-O nome atual do repositório é **Ph5ve**. Alternativas, por tom:
-
-| Nome | Ideia por trás | Quando preferir |
-|---|---|---|
-| **Ph5ve** (atual) | "Open + PS5 + hive" (colmeia/casa): instalador + nuvem comunitária OpenNP | manter como marca principal |
-| **PS5Hive Installer** | colmeia de consolas ligadas (OpenNP) e "instalador" explícito | público mais técnico |
-| **OnePS5** | "um ficheiro, uma PS5, zero configuração" | marketing mais simples |
-| **PS5Kit** / **PS5 Offline Kit** | sublinha o pacote tudo-em-um offline (DNS+HTTPS+firewall) | quem procura "offline" |
-| **HenKatio Installer** | alinha com a cadeia HenKatio (Skydoy & KernelKatio) já embutida | dentro da cena de jailbreak |
-| **PlayMesh Installer** | alinha com a marca OpenNP · Play-Mesh | se o OpenNP for o produto principal |
-| **BunkerPS5** | "bunker": protege a PS5 de atualizações e aloja o jailbreak | foco no firewall |
-
-Recomendação: manter **Ph5ve** como nome, com o subtítulo **"Instalador offline e firewall para PS5 · por Skydoy & KernelKatio"**; dentro do instalador, a secção comunitária chama-se **OpenNP (Play-Mesh)**.
+- **Nome: Ph5ve** - fixo, em todas as línguas e ficheiros.
+- **Logo: hexágono + 5** (`assets/logo.svg`, `assets/lockup.svg`) - escolhido; as outras opções foram descartadas.
+- Kit em `assets/`: `banner.svg/.png` (1280x320), `social.svg/.png` (1280x640), `favicon.ico/png`, `apple-touch-icon.png`; página `index.html` (GitHub Pages, mesmo layout do `skydoy/ps5-1422-pup-decrypt-unpack`).
 
 ## 2. Como as ideias do OpenNP entraram aqui
 

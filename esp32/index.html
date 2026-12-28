@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve — ESP32 DNS Installer</title>
+<meta name="description" content="Online installer for Ph5ve DNS on ESP32. Flash the DNS guard for PS5 with one click.">
+<link rel="icon" href="../assets/favicon.png">
+<style>
+  :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --panel:#0b1120; --line:#183449; --text:#eaf3ff; --muted:#8190aa; --green:#64f5a6; --amber:#ffc857; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at 10% 0%, #30102b66, transparent 42%), radial-gradient(ellipse at 92% 8%, #063c4b66, transparent 44%), var(--bg); color:var(--text); font-family:system-ui,"Segoe UI",Arial,sans-serif; line-height:1.55; }
+  body::before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.5; background-image:linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg, #ffffff06 1px, transparent 1px); background-size:32px 32px; }
+  a { color:var(--cyan); text-decoration:none; } a:hover { text-decoration:underline; }
+  .wrap { max-width:920px; margin:0 auto; padding:0 18px 40px; position:relative; }
+  header { padding:22px 0 10px; display:flex; align-items:center; gap:12px; }
+  header img { width:40px; height:40px; border-radius:10px; }
+  header .brand { font-weight:900; font-size:24px; } header .brand b{color:var(--cyan)} header .brand i{color:var(--pink); font-style:normal;}
+  .card { border:1px solid var(--line); border-radius:14px; background:linear-gradient(145deg,#0c1422f2,#080d18f5); padding:18px 20px; margin-top:16px; }
+  h1 { font-size:clamp(28px,5vw,42px); margin:10px 0 6px; } h1 b{color:var(--cyan)} h1 i{color:var(--pink); font-style:normal;}
+  h2 { font-size:20px; margin:0 0 10px; color:var(--text); } h2 span{color:var(--cyan);}
+  p, li { color:var(--muted); }
+  code { color:var(--cyan); font:12.5px ui-monospace,Consolas,monospace; }
+  .btn { display:inline-block; padding:11px 20px; border-radius:11px; font-weight:800; font-size:14px; border:1px solid var(--line); background:#102438; color:var(--cyan); margin:4px 6px 4px 0; }
+  .btn:hover { border-color:var(--cyan); text-decoration:none; }
+  .btn.pink { color:#070b16; background:linear-gradient(90deg, var(--cyan), var(--pink)); border:0; }
+  .note { font-size:13px; color:var(--muted); }
+  .warn { border-left:3px solid var(--amber); padding-left:12px; }
+  .ok { border-left:3px solid var(--green); padding-left:12px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:800px){ .grid{grid-template-columns:1fr;} }
+  esp-web-install-button button { font:inherit; font-weight:800; font-size:15px; padding:12px 22px; border-radius:11px; border:0; cursor:pointer; color:#070b16; background:linear-gradient(90deg, var(--cyan), var(--pink)); }
+  .mutedbox { background:#050a14; border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+</style>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="../index.html"><img src="../assets/logo.svg" alt="Ph5ve"></a>
+    <div class="brand"><b>Ph</b><i>5</i>ve</div>
+  </header>
+
+  <h1><b>ESP32</b> <i>DNS</i> Installer</h1>
+  <p>Flash the Ph5ve DNS guard to an ESP32 from your browser (Chrome/Edge). This turns the ESP32 into an always-on DNS box for your PS5 network.</p>
+
+  <div class="card">
+    <h2><span>Recommended board (one pick)</span></h2>
+    <p><b>ESP32-WROOM-32 DevKitC (generic <code>esp32dev</code>)</b> — the cheapest widely available ESP32 board that does the job well and has long-term support/ecosystem.</p>
+    <ul>
+      <li>Cheap and easy to buy everywhere (ESP32-DevKitC / ESP32-WROOM-32).</li>
+      <li>Wi-Fi built in, enough RAM/flash for the DNS guard.</li>
+      <li>Mature Espressif support and Arduino/PlatformIO support (long-term, stable).</li>
+      <li>USB flash/install with no extra hardware.</li>
+    </ul>
+    <p class="note">Other ESP32 boards may work, but this page/firmware target is tested for <code>esp32dev</code> first. If you need another board, build from source (instructions below).</p>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2><span>Online install (Web)</span></h2>
+      <p>Connect the ESP32 by USB, then click Install. Use Chrome or Edge (Web Serial required).</p>
+      <p>
+        <esp-web-install-button manifest="manifest.json">
+          <button slot="activate">Install Ph5ve DNS to ESP32</button>
+          <span slot="unsupported">Your browser does not support Web Serial. Use Chrome/Edge on desktop.</span>
+          <span slot="not-allowed">Web Serial is not allowed here (HTTPS required).</span>
+        </esp-web-install-button>
+      </p>
+      <p class="note warn">The online flash needs the compiled firmware binary published in Releases (<code>Ph5ve-ESP32-DNS-esp32dev.bin</code>). If the install button reports a missing file, use the "Build from source" option below or download the package.</p>
+    </div>
+
+    <div class="card">
+      <h2><span>What it does</span></h2>
+      <ul>
+        <li>Redirects <code>manuals.playstation.net</code> to your Ph5ve host (<code>HIJACK_IP</code>).</li>
+        <li>Blocks PS5/PS4 update download servers (NXDOMAIN).</li>
+        <li>Forwards other DNS to your upstream (internet keeps working).</li>
+        <li>Emergency fallback AP: <code>Ph5ve</code> / <code>192.168.4.1</code>.</li>
+      </ul>
+      <p class="note warn">It does <b>not</b> serve the jailbreak page. Run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device's IP.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>After flashing (setup)</span></h2>
+    <ol>
+      <li>Set Wi-Fi and IPs in <code>config.h</code> before building (or rebuild with your values): <code>WIFI_SSID</code>, <code>WIFI_PASSWORD</code>, <code>HIJACK_IP</code> (PC/phone running Ph5ve), <code>UPSTREAM_DNS</code>.</li>
+      <li>Power the ESP32 on your network.</li>
+      <li>On PS5: <b>Settings → Network → Set Up Internet Connection → Advanced → DNS</b> → Primary = ESP32 IP, Secondary empty.</li>
+      <li>Open <b>User's Guide</b> on the PS5 (with Ph5ve core running on <code>HIJACK_IP</code>).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2><span>Build from source (if online flash binary is unavailable)</span></h2>
+    <p>Source package (sketch + config + PlatformIO):</p>
+    <p>
+      <a class="btn pink" href="../downloads/Ph5ve-ESP32-DNS-installer.zip">Download ESP32 package</a>
+      <a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/esp32">View source on GitHub</a>
+    </p>
+    <div class="mutedbox"><pre style="margin:0; white-space:pre-wrap"># PlatformIO (recommended)
+cp platform/esp32/Ph5veDns/config.example.h platform/esp32/Ph5veDns/config.h
+# edit config.h (WIFI_SSID, WIFI_PASSWORD, HIJACK_IP, UPSTREAM_DNS)
+pio run -d platform/esp32 -t upload</pre></div>
+    <p class="note">You can also use Arduino IDE (ESP32 board support) and open <code>platform/esp32/Ph5veDns/Ph5veDns.ino</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2><span>Honest status</span></h2>
+    <p class="note">The ESP32 DNS sketch is included in the repo but was <b>not tested on real hardware</b> in this environment. The recommended board is <b>ESP32-WROOM-32 DevKitC (esp32dev)</b> because it is cheap, common, and long-term supported. Use it as a DNS guard alongside the Ph5ve core.</p>
+  </div>
+
+  <p style="margin-top:18px"><a href="../index.html">← Back to Ph5ve</a></p>
+</div>
+</body>
+</html>

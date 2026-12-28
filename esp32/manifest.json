@@ -1,0 +1,14 @@
+{
+  "name": "Ph5ve DNS (ESP32)",
+  "version": "0.1.0",
+  "funding_url": "https://github.com/skydoy/Ph5ve",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32",
+      "parts": [
+        { "path": "https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-ESP32-DNS-esp32dev.bin", "offset": 0 }
+      ]
+    }
+  ]
+}

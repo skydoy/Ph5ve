@@ -1,0 +1,49 @@
+name: Build ESP32 DNS firmware
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-esp32:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Prepare config
+        run: cp platform/esp32/Ph5veDns/config.example.h platform/esp32/Ph5veDns/config.h
+
+      - name: Build (esp32dev)
+        run: pio run -d platform/esp32
+
+      - name: Create merged firmware binary
+        run: |
+          python -m esptool --chip esp32 merge_bin -o Ph5ve-ESP32-DNS-esp32dev.bin \
+            --flash_mode dio --flash_freq 40m --flash_size 4MB \
+            0x1000 platform/esp32/.pio/build/esp32dev/bootloader.bin \
+            0x8000 platform/esp32/.pio/build/esp32dev/partitions.bin \
+            0x10000 platform/esp32/.pio/build/esp32dev/firmware.bin
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ph5ve-ESP32-DNS-esp32dev
+          path: Ph5ve-ESP32-DNS-esp32dev.bin
+
+      - name: Upload to release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Ph5ve-ESP32-DNS-esp32dev.bin
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

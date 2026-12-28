@@ -331,7 +331,7 @@ const dashboardHTML = `<!doctype html>
 </header>
 <main>
   <section class="card hero">
-    <div class="label">IP for PS5 · DNS primário</div>
+    <div class="label">IP for PS5 · Primary DNS</div>
     <div class="ip" id="ip">…</div>
     <div class="sub" id="sub">A abrir a configuração…</div>
   </section>
@@ -475,7 +475,7 @@ const dashboardHTML = `<!doctype html>
       $("dot-https").className = "dot ok";
       $("dot-ps5").className = "dot " + (s.ps5_seen ? "ok" : "warn");
       $("dot-jb").className = "dot " + (s.jb_served ? "ok" : "warn");
-      $("ps5-state").textContent = s.ps5_seen ? "detected (" + s.dns.queries + " pedidos DNS)" : "à espera da PS5…";
+      $("ps5-state").textContent = s.ps5_seen ? "detected (" + s.dns.queries + " DNS requests)" : "waiting for PS5...";
       $("jb-state").textContent = s.jb_served ? "served (" + s.web.ok + " files)" : "waiting…";
       $("banner").style.display = s.jb_served ? "block" : "none";
       $("c-queries").textContent = s.dns.queries;
@@ -519,7 +519,7 @@ const dashboardHTML = `<!doctype html>
           var ok = f.verdict === "allowed";
           return "<tr><td>" + esc(f.start) + "</td><td>" + esc(f.proto) + "</td><td>" +
             esc(f.host) + ":" + esc(f.port) + "</td><td class=\"" + (ok ? "okt" : "blk") + "\">" +
-            (ok ? "permitido" : "bloqueado") + "</td><td>" + esc(f.reason) + "</td><td>" +
+            (ok ? "allowed" : "blocked") + "</td><td>" + esc(f.reason) + "</td><td>" +
             esc(f.bytes_down) + "</td></tr>";
         }).join("") || '<tr><td colspan="6" style="color:var(--muted)">(no flows yet)</td></tr>';
       }
@@ -622,7 +622,7 @@ const dashboardHTML = `<!doctype html>
       var del = btn.getAttribute('data-name');
       var sendName = btn.getAttribute('data-send');
       if (del) {
-        if (!confirm('"Remove "' + del + '"?')) return;
+        if (!confirm('Remove "' + del + '"?')) return;
         fetch('/api/payloads?name=' + encodeURIComponent(del), { method: 'DELETE' })
           .then(function(r) { return r.json(); })
           .then(function(data) { if (data.ok) { payloadMsg('Removed: ' + del); loadPayloads(); } else { payloadMsg('Error: ' + (data.error || 'error')); } })

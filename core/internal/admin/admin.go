@@ -318,7 +318,15 @@ const dashboardHTML = `<!doctype html>
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark">◈</span> Ph5ve <small id="version">v…</small></div>
+  <div class="brand" style="display:flex;align-items:center;gap:10px">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="34" height="34" role="img" aria-label="Ph5ve" style="flex:0 0 34px;border-radius:8px;display:block">
+          <defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient></defs>
+          <rect width="512" height="512" rx="112" fill="#070b16"/>
+          <path d="M256 80 L408.4 168 V344 L256 432 L103.6 344 V168 Z" fill="#0b1120" stroke="url(#pg)" stroke-width="22" stroke-linejoin="round"/>
+          <text x="256" y="332" text-anchor="middle" font-family="Arial Black,Segoe UI Black,Arial,sans-serif" font-weight="900" font-size="212" fill="url(#pg)">5</text>
+        </svg>
+        <span><span style="color:var(--cyan);font-weight:800">Ph</span><span style="color:var(--pink);font-weight:800">5</span><span style="color:var(--cyan);font-weight:800">ve</span> <small id="version" style="color:var(--muted);font-weight:600;font-size:12px;margin-left:6px">v...</small></span>
+      </div>
   <div class="pill" id="mode-pill">a ligar…</div>
 </header>
 <main>

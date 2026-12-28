@@ -6,6 +6,7 @@
 <title>Ph5ve — ESP32 DNS Installer</title>
 <meta name="description" content="Online installer for Ph5ve DNS on ESP32. Flash the DNS guard for PS5 with one click.">
 <link rel="icon" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <style>
   :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --panel:#0b1120; --line:#183449; --text:#eaf3ff; --muted:#8190aa; --green:#64f5a6; --amber:#ffc857; }
   * { box-sizing:border-box; }
@@ -36,10 +37,15 @@
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <a href="../index.html"><img src="../assets/logo.svg" alt="Ph5ve"></a>
-    <div class="brand"><b>Ph</b><i>5</i>ve</div>
+  <header style="justify-content:space-between;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:12px"><a href="../index.html"><img src="../assets/logo.svg" alt="Ph5ve logo" style="width:40px;height:40px;border-radius:10px"></a><div class="brand"><b>Ph</b><i>5</i>ve</div></div>
+    <div style="display:flex;gap:6px;font-size:12px;align-items:center">
+      <a data-langbtn="en" href="#" onclick="setLang('en');return false;" style="border:1px solid var(--cyan);border-radius:999px;padding:3px 9px;color:var(--cyan)">EN</a>
+      <a data-langbtn="pt" href="#" onclick="setLang('pt');return false;" style="border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)">PT</a>
+      <a data-langbtn="de" href="#" onclick="setLang('de');return false;" style="border:1px solid var(--line);border-radius:999px;padding:3px 9px;color:var(--muted)">DE</a>
+    </div>
   </header>
+  <div id="lang-note" class="note" style="margin-top:-4px">Language: English (default).</div>
 
   <h1><b>ESP32</b> <i>DNS</i> Installer</h1>
   <p>Flash the Ph5ve DNS guard to an ESP32 from your browser (Chrome/Edge). This turns the ESP32 into an always-on DNS box for your PS5 network.</p>
@@ -113,5 +119,15 @@ pio run -d platform/esp32 -t upload</pre></div>
 
   <p style="margin-top:18px"><a href="../index.html">← Back to Ph5ve</a></p>
 </div>
+
+<script>
+function setLang(l){
+  document.querySelectorAll('[data-langbtn]').forEach(a=>{var on=a.dataset.langbtn===l; a.style.borderColor=on?'var(--cyan)':'var(--line)'; a.style.color=on?'var(--cyan)':'var(--muted)';});
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.style.display=(el.dataset.i18n===l?'':'none');});
+  var n=document.getElementById('lang-note');
+  if(n) n.textContent = l==='pt' ? 'Idioma: Portugu?s.' : l==='de' ? 'Sprache: Deutsch.' : 'Language: English (default).';
+}
+document.addEventListener('DOMContentLoaded',function(){ setLang('en'); });
+</script>
 </body>
 </html>

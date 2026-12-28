@@ -331,7 +331,7 @@ const dashboardHTML = `<!doctype html>
 </header>
 <main>
   <section class="card hero">
-    <div class="label">IP para a PS5 · DNS primário</div>
+    <div class="label">IP for PS5 · DNS primário</div>
     <div class="ip" id="ip">…</div>
     <div class="sub" id="sub">A abrir a configuração…</div>
   </section>

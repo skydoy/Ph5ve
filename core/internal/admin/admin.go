@@ -384,7 +384,7 @@ const dashboardHTML = `<!doctype html>
 
   <section class="card" id="np-card" style="display:none">
     <h2>OpenNP · Play-Mesh (community network)</h2>
-    <div class="row"><span class="dot ok"></span><span class="k">Mini-hub</span><span class="v" id="np-state">a iniciar…</span></div>
+    <div class="row"><span class="dot ok"></span><span class="k">Mini-hub</span><span class="v" id="np-state">starting...</span></div>
     <div class="counters">
       <div class="counter"><div class="n" id="np-users">0</div><div class="c">Contas</div></div>
       <div class="counter"><div class="n" id="np-online">0</div><div class="c">Online</div></div>
@@ -476,34 +476,19 @@ const dashboardHTML = `<!doctype html>
       ps5Detected:'detected', dnsReq:'DNS requests', modeClosed:'hive closed (only hive/OpenNP + allowlist)', modeOpen:'open (except blocklist)', no:'Remove', confirmRemove:'Remove "'
     },
     pt: {
-      starting:'a iniciar...', ipLabel:'IP para a PS5 ? DNS primario', connected:'PS5 ligada. Segue os passos abaixo.', waiting:'A espera da ligacao da PS5.',
-      step1:'<b>Definicoes -> Rede -> Configurar ligacao a Internet</b> -> edita a tua ligacao.', step2:'<b>DNS primario</b> = o IP acima. <b>DNS secundario</b> = vazio.', step3:'Guarda e vai a <b>Definicoes -> Guia do Utilizador</b>.',
-      note1:'Apenas para consolas que sao tuas. Nao atualizes o firmware da PS5.', status:'Estado', ps5:'PS5', jailbreak:'Jailbreak', logsRecent:'Logs recentes',
-      dns:'DNS', guideJb:'Guia -> JB', blocked:'Bloqueados', forwarded:'Reencaminhados', httpsReq:'Pedidos HTTPS', uptime:'Ligado ha',
-      openNp:'Abrir OpenNP', npTitle:'OpenNP - Play-Mesh (rede comunitaria)', npNote:'Contas, presenca, lobbies e signaling WebRTC (fase 0/1 do OpenNP). Os pares ligam-se diretamente; o hub so troca candidatos.',
-      payloadsLoaded:'Payloads carregados', sendToPs5:'Enviar para a PS5 (porta 9021)', uploadNew:'Upload de novo payload', upload:'Upload', sendBtn:'Enviar para PS5', remove:'Remover', open:'Abrir',
-      sendNote:'Envia o ELF para o loader da consola (TCP 9021). So funciona quando a PS5 esta a espera de payload.',
-      noPayloads:'(nenhum payload carregado)', errLoadPayloads:'Erro ao carregar payloads', selectFile:'Seleciona um ficheiro.', uploading:'A carregar...', uploaded:'Carregado: ', error:'Erro: ', netErr:'Erro de rede: ', removed:'Removido: ', enterIp:'Indica o IP da PS5 antes de enviar.', sending:'A enviar "', sent:'Enviado: ',
-      hiveClosed:'Colmeia fechada', openAll:'Abrir tudo (menos bloqueio)', allowlistNote:'Allowlist da colmeia fechada (um dominio cobre tambem subdominios):', proxyNote:'Na PS5: <b>Definicoes -> Rede -> Configurar ligacao a Internet -> Avancadas -> Servidor proxy</b> = <span id="px-addr">IP:8088</span>. O trafego HTTP/HTTPS da PS5 passa pelo hive; nada e desencriptado.',
-      exportTitle:'Exportar regras de bloqueio', exportNote:'Ficheiros prontos a colar no router ou bloqueador de DNS, para manter a PS5 (e TV LG) protegida mesmo quando este dispositivo esta desligado.',
-      noLogs:'(sem registos ainda)', waitingPs5:'a espera da PS5.', served:'servido', files:'ficheiros', noConn:'Sem ligacao ao Ph5ve', allowed:'permitido', blockedWord:'bloqueado', noFlows:'(sem fluxos ainda)',
-      offline:'Modo offline: a PS5 so fala com este aparelho; nao ha internet nem atualizacoes.', firewall:'Modo firewall: a PS5 mantem internet, mas os servidores de atualizacao estao bloqueados.',
-      ps5Detected:'detetada', dnsReq:'pedidos DNS', modeClosed:'colmeia fechada (so hive/OpenNP + allowlist)', modeOpen:'aberto (exceto lista de bloqueio)', no:'Remover', confirmRemove:'Remover "'
-    },
-    de: {
-      starting:'Startet...', ipLabel:'IP f?r PS5 ? Prim?rer DNS', connected:'PS5 verbunden. Folge den Schritten unten.', waiting:'Warte auf PS5-Verbindung.',
-      step1:'<b>Einstellungen ? Netzwerk ? Internetverbindung einrichten</b> ? Verbindung bearbeiten.', step2:'<b>Prim?rer DNS</b> = obige IP. <b>Sekund?rer DNS</b> = leer.', step3:'Speichern und zu <b>Einstellungen ? Benutzerhandbuch</b> gehen.',
-      note1:'Nur f?r Konsolen, die dir geh?ren. PS5-Firmware nicht aktualisieren.', status:'Status', ps5:'PS5', jailbreak:'Jailbreak', logsRecent:'Letzte Logs',
-      dns:'DNS', guideJb:'Guide ? JB', blocked:'Blockiert', forwarded:'Weitergeleitet', httpsReq:'HTTPS-Anfragen', uptime:'Laufzeit',
-      openNp:'OpenNP ?ffnen', npTitle:'OpenNP ? Play-Mesh (Community-Netzwerk)', npNote:'Konten, Pr?senz, Lobbys und WebRTC-Signaling (OpenNP Phase 0/1). Spiel-Peers verbinden sich direkt; der Hub tauscht nur Kandidaten aus.',
-      payloadsLoaded:'Geladene Payloads', sendToPs5:'An PS5 senden (Port 9021)', uploadNew:'Neuen Payload hochladen', upload:'Hochladen', sendBtn:'An PS5 senden', remove:'Entfernen', open:'?ffnen',
-      sendNote:'Sendet die ELF-Datei an den Konsolen-Loader (TCP 9021). Funktioniert nur, wenn die PS5 auf Payload wartet.',
-      noPayloads:'(keine Payloads geladen)', errLoadPayloads:'Fehler beim Laden der Payloads', selectFile:'Datei ausw?hlen.', uploading:'Wird hochgeladen?', uploaded:'Hochgeladen: ', error:'Fehler: ', netErr:'Netzwerkfehler: ', removed:'Entfernt: ', enterIp:'PS5-IP vor dem Senden eingeben.', sending:'Sende "', sent:'Gesendet: ',
-      hiveClosed:'Hive geschlossen', openAll:'Alles ?ffnen (au?er Blockliste)', allowlistNote:'Allowlist f?r geschlossenen Hive (Domain deckt Subdomains ab):', proxyNote:'Auf PS5: <b>Einstellungen ? Netzwerk ? Internetverbindung einrichten ? Erweitert ? Proxy-Server</b> = <span id="px-addr">IP:8088</span>. HTTP/HTTPS-Verkehr der PS5 l?uft ?ber den Hive; nichts wird entschl?sselt.',
-      exportTitle:'Blockierregeln exportieren', exportNote:'Dateien zum Einf?gen in Router/DNS-Blocker, damit PS5 (und LG TV) auch gesch?tzt sind, wenn dieses Ger?t aus ist.',
-      noLogs:'(noch keine Logs)', waitingPs5:'warte auf PS5.', served:'ausgeliefert', files:'Dateien', noConn:'Keine Verbindung zu Ph5ve', allowed:'erlaubt', blockedWord:'blockiert', noFlows:'(noch keine Flows)',
-      offline:'Offline-Modus: Die PS5 spricht nur mit diesem Ger?t; kein Internet, keine Updates.', firewall:'Firewall-Modus: Die PS5 beh?lt Internet, aber Update-Server sind blockiert.',
-      ps5Detected:'erkannt', dnsReq:'DNS-Anfragen', modeClosed:'Hive geschlossen (nur Hive/OpenNP + Allowlist)', modeOpen:'offen (au?er Blockliste)', no:'Entfernen', confirmRemove:'Entfernen "'
+      starting: 'a iniciar...', ipLabel: 'IP para a PS5 · DNS primário', connected: 'PS5 ligada. Siga os passos abaixo.', waiting: 'Aguardando a ligação da PS5.',
+      step1: '<b>Definições → Rede → Configurar ligação a Internet</b> → edite a sua ligação.', step2: '<b>DNS primário</b> = o IP acima. <b>DNS secundário</b> = vazio.', step3: 'Guarde e vá a <b>Definições → Guia do Utilizador</b>.',
+      note1: 'Apenas para consolas que são tuas. Não atualizes o firmware da PS5.', status: 'Estado', ps5: 'PS5', jailbreak: 'Jailbreak', logsRecent: 'Logs recentes',
+      dns: 'DNS', guideJb: 'Guia → JB', blocked: 'Bloqueados', forwarded: 'Reencaminhados', httpsReq: 'Pedidos HTTPS', uptime: 'Ligado há',
+      openNp: 'Abrir OpenNP', npTitle: 'OpenNP · Play-Mesh (rede comunitária)', npNote: 'Contas, presença, lobbies e signaling WebRTC (fase 0/1 do OpenNP). Os pares ligam-se diretamente; o hub só troca candidatos.',
+      payloadsLoaded: 'Payloads carregados', sendToPs5: 'Enviar para a PS5 (porta 9021)', uploadNew: 'Upload de novo payload', upload: 'Upload', sendBtn: 'Enviar para PS5', remove: 'Remover', open: 'Abrir',
+      sendNote: 'Envia o ELF para o loader da consola (TCP 9021). Só funciona quando a PS5 está à espera de payload.',
+      noPayloads: '(nenhum payload carregado)', errLoadPayloads: 'Erro ao carregar payloads', selectFile: 'Seleciona um ficheiro.', uploading: 'A carregar...', uploaded: 'Carregado: ', error: 'Erro: ', netErr: 'Erro de rede: ', removed: 'Removido: ', enterIp: 'Indica o IP da PS5 antes de enviar.', sending: 'A enviar "', sent: 'Enviado: ',
+      hiveClosed: 'Colmeia fechada', openAll: 'Abrir tudo (menos bloqueio)', allowlistNote: 'Allowlist da colmeia fechada (um domínio cobre também subdomínios):', proxyNote: 'Na PS5: <b>Definições → Rede → Configurar ligação a Internet → Avançadas → Servidor proxy</b> = <span id="px-addr">IP:8088</span>. O tráfego HTTP/HTTPS da PS5 passa pelo hive; nada é desencriptado.',
+      exportTitle: 'Exportar regras de bloqueio', exportNote: 'Ficheiros prontos a colar no router ou bloqueador de DNS, para manter a PS5 (e TV LG) protegida mesmo quando este dispositivo está desligado.',
+      noLogs: '(sem registos ainda)', waitingPs5: 'Aguardando a PS5.', served: 'servido', files: 'ficheiros', noConn: 'Sem ligação ao Ph5ve', allowed: 'permitido', blockedWord: 'bloqueado', noFlows: '(sem fluxos ainda)',
+      offline: 'Modo offline: a PS5 só fala com este aparelho; não há internet nem atualizações.', firewall: 'Modo firewall: a PS5 mantém internet, mas os servidores de atualização estão bloqueados.',
+      ps5Detected: 'detetada', dnsReq: 'pedidos DNS', modeClosed: 'Colmeia fechada (só hive/OpenNP + allowlist)', modeOpen: 'aberto (exceto lista de bloqueio)', no: 'Remover', confirmRemove: 'Remover "'
     }
   };
   function tr(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }

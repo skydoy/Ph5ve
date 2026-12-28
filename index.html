@@ -71,7 +71,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/logo.svg" alt=""> <span><b>Ph</b><i>5</i>ve</span></a>
     <nav>
-      <a href="#features">Features</a><a href="#quickstart">Quick start</a><a href="#firewall">Firewall</a><a href="#opennp">OpenNP</a><a href="#platforms">Platforms</a><a href="#build">Build</a>
+      <a href="#features">Features</a><a href="#quickstart">Quick start</a><a href="#firewall">Firewall</a><a href="#opennp">OpenNP</a><a href="#downloads">Downloads</a><a href="#platforms">Platforms</a><a href="#build">Build</a>
     </nav>
     <div class="langs"><a class="on" href="README.md">EN</a><a href="README.pt.md">PT</a><a href="README.de.md">DE</a></div>
   </div>
@@ -136,15 +136,34 @@
   </div>
 </div></section>
 
+<section id="downloads"><div class="wrap">
+  <h2><span>Choose your flavor</span></h2>
+  <p style="color:var(--muted); margin:0 0 14px">Download the latest Ph5ve package for your platform. After downloading, follow the quick start below.</p>
+  <div class="grid">
+    <div class="card"><h3>Windows (x64)</h3><p>Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.</p><p style="margin-top:10px"><a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-windows-amd64.zip">Download latest</a></p></div>
+    <div class="card"><h3>Linux (x64)</h3><p>For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-amd64.zip">Download latest</a></p></div>
+    <div class="card"><h3>Linux (arm64) / Raspberry Pi</h3><p>For Raspberry Pi 64-bit and arm64 devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm64.zip">Download latest</a></p></div>
+    <div class="card"><h3>Linux (arm)</h3><p>For 32-bit ARM devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm.zip">Download latest</a></p></div>
+    <div class="card"><h3>macOS (Apple Silicon)</h3><p>For M1/M2/M3/M4 Macs.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-arm64.zip">Download latest</a></p></div>
+    <div class="card"><h3>macOS (Intel)</h3><p>For Intel Macs.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-amd64.zip">Download latest</a></p></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h3>Android (Termux)</h3><p>Advanced: run the Linux arm64 binary inside Termux. APK source project is in <code>platform/android/</code> (build with Android Studio).</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/android">Android project</a></p></div>
+    <div class="card"><h3>ESP32 (DNS installer/helper)</h3><p>ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device.</p><p style="margin-top:10px"><a class="btn pink" href="downloads/Ph5ve-ESP32-DNS-installer.zip">Download ESP32 installer</a> <a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-ESP32-DNS-installer.zip" style="margin-left:6px">Release asset</a> <a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/esp32" style="margin-left:6px">ESP32 source</a></p></div>
+  </div>
+  <p style="color:var(--muted); font-size:13px; margin-top:12px">All releases: <a href="https://github.com/skydoy/Ph5ve/releases">github.com/skydoy/Ph5ve/releases</a>. Embedded jailbreak supports PS5 <b>14.00?14.23</b> only. Other versions (1.00?13.60, 14.24?14.42) can use an external host via <code>-jb-dir</code>/<code>-jb-url</code>.</p>
+</div></section>
+
 <section id="platforms"><div class="wrap">
-  <h2><span>Platforms</span></h2>
+  <h2><span>Platform status</span></h2>
   <table>
     <tr><th>Platform</th><th>Status</th><th>How</th></tr>
-    <tr><td>Windows</td><td>Compiled + smoke-tested</td><td><code>dist/windows-amd64/</code></td></tr>
-    <tr><td>Linux (x64/arm64/arm)</td><td>Build + tests + systemd</td><td><code>build/build.sh</code>, <code>platform/linux/</code></td></tr>
-    <tr><td>macOS (x64/arm64)</td><td>Build</td><td><code>build/build.sh darwin-arm64</code></td></tr>
-    <tr><td>Android</td><td>Core builds; APK project included (APK not built here)</td><td><code>platform/android/README.md</code></td></tr>
-    <tr><td>ESP32</td><td>DNS sketch included (not tested on hardware)</td><td><code>platform/esp32/README.md</code></td></tr>
+    <tr><td>Windows (x64)</td><td>Official build target / smoke-tested</td><td><code>dist/windows-amd64/</code> ? <code>INICIAR-Ph5ve.bat</code></td></tr>
+    <tr><td>Linux (x64/arm64/arm)</td><td>Official build target + systemd</td><td><code>build/build.sh</code>, <code>platform/linux/</code></td></tr>
+    <tr><td>macOS (x64/arm64)</td><td>Official build target</td><td><code>build/build.sh darwin-arm64</code></td></tr>
+    <tr><td>Android (Termux)</td><td>Official build target (advanced)</td><td>Run Linux arm64 binary in Termux</td></tr>
+    <tr><td>Android (APK)</td><td>Source project included (build with Android Studio)</td><td><code>platform/android/</code></td></tr>
+    <tr><td>ESP32</td><td>DNS helper sketch included (not tested on hardware)</td><td><code>platform/esp32/</code> (set PS5 DNS to ESP32)</td></tr>
     <tr><td>LG webOS TV</td><td>Hosts export + script for rooted TVs</td><td><code>platform/lgtv/README.md</code></td></tr>
     <tr><td>iOS</td><td>Not a viable host; use PC/Android as host</td><td><code>docs/IDEAS.md</code></td></tr>
   </table>

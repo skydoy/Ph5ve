@@ -327,7 +327,16 @@ const dashboardHTML = `<!doctype html>
         </svg>
         <span><span style="color:var(--cyan);font-weight:800">Ph</span><span style="color:var(--pink);font-weight:800">5</span><span style="color:var(--cyan);font-weight:800">ve</span> <small id="version" style="color:var(--muted);font-weight:600;font-size:12px;margin-left:6px">v...</small></span>
       </div>
-  <div class="pill" id="mode-pill">a ligar…</div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="pill" id="mode-pill">starting...</div>
+        <div class="pill" style="gap:4px">
+          <a href="#" data-langbtn="en" onclick="setLang('en');return false;" style="color:var(--cyan);text-decoration:none;font-weight:700">EN</a>
+          <span style="color:var(--muted)">|</span>
+          <a href="#" data-langbtn="pt" onclick="setLang('pt');return false;" style="color:var(--muted);text-decoration:none;font-weight:700">PT</a>
+          <span style="color:var(--muted)">|</span>
+          <a href="#" data-langbtn="de" onclick="setLang('de');return false;" style="color:var(--muted);text-decoration:none;font-weight:700">DE</a>
+        </div>
+      </div>
 </header>
 <main>
   <section class="card hero">
@@ -343,7 +352,7 @@ const dashboardHTML = `<!doctype html>
       <h2>Na PS5</h2>
       <ol>
         <li><b>Settings → Network → Set Up Internet Connection</b> → edit your connection.</li>
-        <li><b>Primary DNS</b> = the IP above. <b>Secondary DNS</b> = empty.</li>
+        <li id="step2"><b>Primary DNS</b> = the IP above. <b>Secondary DNS</b> = empty.</li>
         <li>Save and go to <b>Settings → User's Guide</b>.</li>
         <li>O jailbreak abre sozinho. Espera pelo painel de Logs da PS5.</li>
       </ol>
@@ -351,19 +360,19 @@ const dashboardHTML = `<!doctype html>
     </div>
 
     <div class="card">
-      <h2>Status</h2>
+      <h2 id="h-status">Status</h2>
       <div class="row"><span class="dot" id="dot-dns"></span><span class="k">DNS</span><span class="v" id="dns-addr">…</span></div>
       <div class="row"><span class="dot" id="dot-https"></span><span class="k">HTTPS (JB)</span><span class="v" id="https-addr">…</span></div>
-      <div class="row"><span class="dot" id="dot-ps5"></span><span class="k">PS5</span><span class="v" id="ps5-state">à espera…</span></div>
-      <div class="row"><span class="dot" id="dot-jb"></span><span class="k">Jailbreak</span><span class="v" id="jb-state">à espera…</span></div>
+      <div class="row"><span class="dot" id="dot-ps5"></span><span class="k" id="k-ps5">PS5</span><span class="v" id="ps5-state">à espera…</span></div>
+      <div class="row"><span class="dot" id="dot-jb"></span><span class="k" id="k-jb">Jailbreak</span><span class="v" id="jb-state">à espera…</span></div>
       <div class="row"><span class="dot ok"></span><span class="k">Painel</span><span class="v" id="admin-addr">…</span></div>
       <div class="counters">
-        <div class="counter"><div class="n" id="c-queries">0</div><div class="c">DNS</div></div>
+        <div class="counter"><div class="n" id="c-queries">0</div><div class="c" id="c-dns">DNS</div></div>
         <div class="counter"><div class="n" id="c-hijacked">0</div><div class="c">Guide → JB</div></div>
-        <div class="counter"><div class="n" id="c-blocked">0</div><div class="c">Blocked</div></div>
-        <div class="counter"><div class="n" id="c-forwarded">0</div><div class="c">Forwarded</div></div>
-        <div class="counter"><div class="n" id="c-requests">0</div><div class="c">HTTPS requests</div></div>
-        <div class="counter"><div class="n" id="c-up">0s</div><div class="c">Uptime</div></div>
+        <div class="counter"><div class="n" id="c-blocked">0</div><div class="c" id="c-blocked-lbl">Blocked</div></div>
+        <div class="counter"><div class="n" id="c-forwarded">0</div><div class="c" id="c-fwd">Forwarded</div></div>
+        <div class="counter"><div class="n" id="c-requests">0</div><div class="c" id="c-https">HTTPS requests</div></div>
+        <div class="counter"><div class="n" id="c-up">0s</div><div class="c" id="c-up-lbl">Uptime</div></div>
       </div>
     </div>
   </section>
@@ -381,30 +390,30 @@ const dashboardHTML = `<!doctype html>
       <div class="counter"><div class="n" id="np-online">0</div><div class="c">Online</div></div>
       <div class="counter"><div class="n" id="np-rooms">0</div><div class="c">Lobbies</div></div>
     </div>
-    <div class="links" style="margin-top:10px"><a href="/np/" target="_blank" rel="noopener">Open OpenNP</a></div>
-    <div class="note">Accounts, presence, lobbies and WebRTC signaling (OpenNP phase 0/1). Game peers connect directly to each other; the hub only exchanges candidates.</div>
+    <div class="links" style="margin-top:10px"><a id="np-link" href="/np/" target="_blank" rel="noopener">Open OpenNP</a></div>
+    <div class="note" id="np-note">Accounts, presence, lobbies and WebRTC signaling (OpenNP phase 0/1). Game peers connect directly to each other; the hub only exchanges candidates.</div>
   </section>
 
   <section class="card" id="payload-card" style="display:none">
     <h2>Payload Manager</h2>
     <div class="row">
-      <div class="k">Loaded payloads</div>
+      <div class="k" id="pm-loaded">Loaded payloads</div>
       <div class="v" id="payload-count">0</div>
     </div>
     <div id="payload-list" style="margin-top:10px"></div>
     <div class="row" style="margin-top:15px">
-      <div class="k">Send to PS5 (port 9021)</div>
+      <div class="k" id="pm-send-title">Send to PS5 (port 9021)</div>
     </div>
     <div class="links" style="margin-top:8px">
       <input id="payload-ip" placeholder="IP da PS5 (ex.: 192.168.1.50)" style="flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; font-family:ui-monospace, Consolas, monospace;">
     </div>
-    <div class="note">Sends the ELF to the console loader (TCP 9021), payload-sender style. This only works when the PS5 is listening for a payload.</div>
+    <div class="note" id="pm-note">Sends the ELF to the console loader (TCP 9021), payload-sender style. This only works when the PS5 is listening for a payload.</div>
     <div class="row" style="margin-top:15px">
-      <div class="k">Upload new payload</div>
+      <div class="k" id="pm-upload-title">Upload new payload</div>
     </div>
     <div id="payload-upload" style="margin-top:10px">
       <input type="file" id="payload-file" accept=".elf,.bin,.dat,.txt,.json,.png,.jpg,.jpeg,.svg,.css,.js,.mjs">
-      <button class="pm-btn" id="payload-upload-btn" style="margin-top:8px">Upload</button>
+      <button class="pm-btn" id="payload-upload-btn" style="margin-top:8px" id="payload-upload-btn-label">Upload</button>
       <span id="payload-msg" class="note" style="margin-left:8px"></span>
     </div>
   </section>
@@ -422,7 +431,7 @@ const dashboardHTML = `<!doctype html>
       <div class="counter"><div class="n" id="px-blocked">0</div><div class="c">Bloqueadas</div></div>
       <div class="counter"><div class="n" id="px-active">0</div><div class="c">Ativas</div></div>
     </div>
-    <div class="note" style="margin-top:12px">Hive-closed allowlist (a domain also covers its subdomains):</div>
+    <div class="note" id="px-allow-note" style="margin-top:12px">Hive-closed allowlist (a domain also covers its subdomains):</div>
     <div id="px-allow" style="margin-top:6px"></div>
     <div class="links" style="margin-top:8px">
       <input id="px-host" placeholder="ex.: accounts.playstation.com" style="flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; font-family:ui-monospace, Consolas, monospace;">
@@ -442,12 +451,78 @@ const dashboardHTML = `<!doctype html>
       <a href="/api/export/hosts.txt" download>hosts / Pi-hole</a>
       <a href="/api/export/lg-tv-hosts.txt" download>TV LG (hosts)</a>
     </div>
-    <div class="note">Files ready to paste into your router or DNS blocker, to keep the PS5 (and LG TV) protected even when this device is off.</div>
+    <div class="note" id="export-note">Files ready to paste into your router or DNS blocker, to keep the PS5 (and LG TV) protected even when this device is off.</div>
   </section>
 </main>
 
 <script>
 (function () {
+
+  var LANG = localStorage.getItem('ph5ve_lang') || 'en';
+  var I18N = {
+    en: {
+      starting:'starting...', ipLabel:'IP for PS5 ? Primary DNS', connected:'PS5 connected. Follow the steps below.', waiting:'Waiting for PS5 connection.',
+      step1:'<b>Settings ? Network ? Set Up Internet Connection</b> ? edit your connection.', step2:'<b>Primary DNS</b> = the IP above. <b>Secondary DNS</b> = empty.', step3:'Save and go to <b>Settings ? User's Guide</b>.',
+      note1:'Only for consoles you own. Do not update the PS5 firmware.', status:'Status', ps5:'PS5', jailbreak:'Jailbreak', logsRecent:'Recent logs',
+      dns:'DNS', guideJb:'Guide ? JB', blocked:'Blocked', forwarded:'Forwarded', httpsReq:'HTTPS requests', uptime:'Uptime',
+      openNp:'Open OpenNP', npTitle:'OpenNP ? Play-Mesh (community network)', npNote:'Accounts, presence, lobbies and WebRTC signaling (OpenNP phase 0/1). Game peers connect directly to each other; the hub only exchanges candidates.',
+      payloadsLoaded:'Loaded payloads', sendToPs5:'Send to PS5 (port 9021)', uploadNew:'Upload new payload', upload:'Upload', sendBtn:'Send to PS5', remove:'Remove', open:'Open',
+      sendNote:'Sends the ELF to the console loader (TCP 9021), payload-sender style. This only works when the PS5 is listening for a payload.',
+      noPayloads:'(no payloads loaded)', errLoadPayloads:'Error loading payloads', selectFile:'Select a file.', uploading:'Uploading...', uploaded:'Uploaded: ', error:'Error: ', netErr:'Network error: ', removed:'Removed: ', enterIp:'Enter the PS5 IP before sending.', sending:'Sending "', sent:'Sent: ',
+      hiveClosed:'Hive closed', openAll:'Open all (except blocklist)', allowlistNote:'Hive-closed allowlist (a domain also covers its subdomains):', proxyNote:'On PS5: <b>Settings ? Network ? Set Up Internet Connection ? Advanced ? Proxy Server</b> = <span id="px-addr">IP:8088</span>. PS5 HTTP/HTTPS traffic goes through the hive; nothing is decrypted.',
+      exportTitle:'Export blocking rules', exportNote:'Files ready to paste into your router or DNS blocker, to keep the PS5 (and LG TV) protected even when this device is off.',
+      noLogs:'(no logs yet)', waitingPs5:'waiting for PS5.', served:'served', files:'files', noConn:'No connection to Ph5ve', allowed:'allowed', blockedWord:'blocked', noFlows:'(no flows yet)',
+      offline:'Offline mode: the PS5 only talks to this device; no internet and no updates.', firewall:'Firewall mode: the PS5 keeps internet access, but update servers are blocked.',
+      ps5Detected:'detected', dnsReq:'DNS requests', modeClosed:'hive closed (only hive/OpenNP + allowlist)', modeOpen:'open (except blocklist)', no:'Remove', confirmRemove:'Remove "'
+    },
+    pt: {
+      starting:'a iniciar...', ipLabel:'IP para a PS5 ? DNS prim?rio', connected:'PS5 ligada. Segue os passos abaixo.', waiting:'? espera da liga??o da PS5.',
+      step1:'<b>Defini??es ? Rede ? Configurar liga??o ? Internet</b> ? edita a tua liga??o.', step2:'<b>DNS prim?rio</b> = o IP acima. <b>DNS secund?rio</b> = vazio.', step3:'Guarda e vai a <b>Defini??es ? Guia do Utilizador</b>.',
+      note1:'Apenas para consolas que s?o tuas. N?o atualizes o firmware da PS5.', status:'Estado', ps5:'PS5', jailbreak:'Jailbreak', logsRecent:'Logs recentes',
+      dns:'DNS', guideJb:'Guia ? JB', blocked:'Bloqueados', forwarded:'Reencaminhados', httpsReq:'Pedidos HTTPS', uptime:'Ligado h?',
+      openNp:'Abrir OpenNP', npTitle:'OpenNP ? Play-Mesh (rede comunit?ria)', npNote:'Contas, presen?a, lobbies e signaling WebRTC (fase 0/1 do OpenNP). Os pares ligam-se diretamente; o hub s? troca candidatos.',
+      payloadsLoaded:'Payloads carregados', sendToPs5:'Enviar para a PS5 (porta 9021)', uploadNew:'Upload de novo payload', upload:'Upload', sendBtn:'Enviar para PS5', remove:'Remover', open:'Abrir',
+      sendNote:'Envia o ELF para o loader da consola (TCP 9021). S? funciona quando a PS5 est? ? espera de payload.',
+      noPayloads:'(nenhum payload carregado)', errLoadPayloads:'Erro ao carregar payloads', selectFile:'Seleciona um ficheiro.', uploading:'A carregar?', uploaded:'Carregado: ', error:'Erro: ', netErr:'Erro de rede: ', removed:'Removido: ', enterIp:'Indica o IP da PS5 antes de enviar.', sending:'A enviar "', sent:'Enviado: ',
+      hiveClosed:'Colmeia fechada', openAll:'Abrir tudo (menos bloqueio)', allowlistNote:'Allowlist da colmeia fechada (um dom?nio cobre tamb?m subdom?nios):', proxyNote:'Na PS5: <b>Defini??es ? Rede ? Configurar liga??o ? Internet ? Avan?adas ? Servidor proxy</b> = <span id="px-addr">IP:8088</span>. O tr?fego HTTP/HTTPS da PS5 passa pelo hive; nada ? desencriptado.',
+      exportTitle:'Exportar regras de bloqueio', exportNote:'Ficheiros prontos a colar no router ou bloqueador de DNS, para manter a PS5 (e TV LG) protegida mesmo quando este dispositivo est? desligado.',
+      noLogs:'(sem registos ainda)', waitingPs5:'? espera da PS5.', served:'servido', files:'ficheiros', noConn:'Sem liga??o ao Ph5ve', allowed:'permitido', blockedWord:'bloqueado', noFlows:'(sem fluxos ainda)',
+      offline:'Modo offline: a PS5 s? fala com este aparelho; n?o h? internet nem atualiza??es.', firewall:'Modo firewall: a PS5 mant?m internet, mas os servidores de atualiza??o est?o bloqueados.',
+      ps5Detected:'detetada', dnsReq:'pedidos DNS', modeClosed:'colmeia fechada (s? hive/OpenNP + allowlist)', modeOpen:'aberto (exceto lista de bloqueio)', no:'Remover', confirmRemove:'Remover "'
+    },
+    de: {
+      starting:'Startet...', ipLabel:'IP f?r PS5 ? Prim?rer DNS', connected:'PS5 verbunden. Folge den Schritten unten.', waiting:'Warte auf PS5-Verbindung.',
+      step1:'<b>Einstellungen ? Netzwerk ? Internetverbindung einrichten</b> ? Verbindung bearbeiten.', step2:'<b>Prim?rer DNS</b> = obige IP. <b>Sekund?rer DNS</b> = leer.', step3:'Speichern und zu <b>Einstellungen ? Benutzerhandbuch</b> gehen.',
+      note1:'Nur f?r Konsolen, die dir geh?ren. PS5-Firmware nicht aktualisieren.', status:'Status', ps5:'PS5', jailbreak:'Jailbreak', logsRecent:'Letzte Logs',
+      dns:'DNS', guideJb:'Guide ? JB', blocked:'Blockiert', forwarded:'Weitergeleitet', httpsReq:'HTTPS-Anfragen', uptime:'Laufzeit',
+      openNp:'OpenNP ?ffnen', npTitle:'OpenNP ? Play-Mesh (Community-Netzwerk)', npNote:'Konten, Pr?senz, Lobbys und WebRTC-Signaling (OpenNP Phase 0/1). Spiel-Peers verbinden sich direkt; der Hub tauscht nur Kandidaten aus.',
+      payloadsLoaded:'Geladene Payloads', sendToPs5:'An PS5 senden (Port 9021)', uploadNew:'Neuen Payload hochladen', upload:'Hochladen', sendBtn:'An PS5 senden', remove:'Entfernen', open:'?ffnen',
+      sendNote:'Sendet die ELF-Datei an den Konsolen-Loader (TCP 9021). Funktioniert nur, wenn die PS5 auf Payload wartet.',
+      noPayloads:'(keine Payloads geladen)', errLoadPayloads:'Fehler beim Laden der Payloads', selectFile:'Datei ausw?hlen.', uploading:'Wird hochgeladen?', uploaded:'Hochgeladen: ', error:'Fehler: ', netErr:'Netzwerkfehler: ', removed:'Entfernt: ', enterIp:'PS5-IP vor dem Senden eingeben.', sending:'Sende "', sent:'Gesendet: ',
+      hiveClosed:'Hive geschlossen', openAll:'Alles ?ffnen (au?er Blockliste)', allowlistNote:'Allowlist f?r geschlossenen Hive (Domain deckt Subdomains ab):', proxyNote:'Auf PS5: <b>Einstellungen ? Netzwerk ? Internetverbindung einrichten ? Erweitert ? Proxy-Server</b> = <span id="px-addr">IP:8088</span>. HTTP/HTTPS-Verkehr der PS5 l?uft ?ber den Hive; nichts wird entschl?sselt.',
+      exportTitle:'Blockierregeln exportieren', exportNote:'Dateien zum Einf?gen in Router/DNS-Blocker, damit PS5 (und LG TV) auch gesch?tzt sind, wenn dieses Ger?t aus ist.',
+      noLogs:'(noch keine Logs)', waitingPs5:'warte auf PS5.', served:'ausgeliefert', files:'Dateien', noConn:'Keine Verbindung zu Ph5ve', allowed:'erlaubt', blockedWord:'blockiert', noFlows:'(noch keine Flows)',
+      offline:'Offline-Modus: Die PS5 spricht nur mit diesem Ger?t; kein Internet, keine Updates.', firewall:'Firewall-Modus: Die PS5 beh?lt Internet, aber Update-Server sind blockiert.',
+      ps5Detected:'erkannt', dnsReq:'DNS-Anfragen', modeClosed:'Hive geschlossen (nur Hive/OpenNP + Allowlist)', modeOpen:'offen (au?er Blockliste)', no:'Entfernen', confirmRemove:'Entfernen "'
+    }
+  };
+  function tr(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
+  function setLang(l){
+    LANG = l; localStorage.setItem('ph5ve_lang', l);
+    document.querySelectorAll('[data-langbtn]').forEach(a=>{ var on=a.dataset.langbtn===l; a.style.color=on?'var(--cyan)':'var(--muted)'; });
+    document.documentElement.lang = l;
+    var map = {
+      'ip-label':'ipLabel','sub':'waiting','step1':'step1','step2':'step2','step3':'step3','note1':'note1',
+      'h-status':'status','k-ps5':'ps5','k-jb':'jailbreak','h-logs':'logsRecent','c-dns':'dns','c-guide':'guideJb','c-blocked':'blocked','c-fwd':'forwarded','c-https':'httpsReq','c-up':'uptime',
+      'np-title':'npTitle','np-note':'npNote','np-link':'openNp',
+      'pm-loaded':'payloadsLoaded','pm-send-title':'sendToPs5','pm-upload-title':'uploadNew','payload-upload-btn':'upload','pm-note':'sendNote',
+      'px-closed':'hiveClosed','px-open':'openAll','px-allow-note':'allowlistNote','px-note':'proxyNote','export-title':'exportTitle','export-note':'exportNote'
+    };
+    Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(!el) return; var v=tr(map[id]); if(v.indexOf('<')>=0) el.innerHTML=v; else el.textContent=v; });
+    var mp=document.getElementById('mode-pill'); if(mp && mp.textContent==='starting...') mp.textContent=tr('starting');
+    if (typeof window.__lastStatus !== 'undefined') { try { renderStatus(window.__lastStatus); } catch(e){} }
+  }
+
   var $ = function (id) { return document.getElementById(id); };
   var lastLogs = "";
   function esc(v) { return String(v == null ? "" : v).replace(/[<>&"]/g, ""); }
@@ -475,7 +550,7 @@ const dashboardHTML = `<!doctype html>
       $("dot-https").className = "dot ok";
       $("dot-ps5").className = "dot " + (s.ps5_seen ? "ok" : "warn");
       $("dot-jb").className = "dot " + (s.jb_served ? "ok" : "warn");
-      $("ps5-state").textContent = s.ps5_seen ? "detected (" + s.dns.queries + " DNS requests)" : "waiting for PS5...";
+      $("ps5-state").textContent = s.ps5_seen ? tr('ps5Detected') + " (" + s.dns.queries + " " + tr('dnsReq') + ")" : tr('waitingPs5');
       $("jb-state").textContent = s.jb_served ? "served (" + s.web.ok + " files)" : "waiting…";
       $("banner").style.display = s.jb_served ? "block" : "none";
       $("c-queries").textContent = s.dns.queries;
@@ -499,8 +574,8 @@ const dashboardHTML = `<!doctype html>
         $("proxy-card").style.display = "block";
         var px = s.proxy.stats || {};
         $("px-mode").textContent = px.mode === "open"
-          ? "open (except blocklist)"
-          : "hive closed (only hive/OpenNP + allowlist)";
+          ? tr('modeOpen')
+          : tr('modeClosed');
         $("px-closed").className = "pm-btn" + (px.mode !== "open" ? " on" : "");
         $("px-open").className = "pm-btn" + (px.mode === "open" ? " on" : "");
         $("px-total").textContent = px.total;
@@ -519,9 +594,9 @@ const dashboardHTML = `<!doctype html>
           var ok = f.verdict === "allowed";
           return "<tr><td>" + esc(f.start) + "</td><td>" + esc(f.proto) + "</td><td>" +
             esc(f.host) + ":" + esc(f.port) + "</td><td class=\"" + (ok ? "okt" : "blk") + "\">" +
-            (ok ? "allowed" : "blocked") + "</td><td>" + esc(f.reason) + "</td><td>" +
+            (ok ? tr('allowed') : tr('blockedWord')) + "</td><td>" + esc(f.reason) + "</td><td>" +
             esc(f.bytes_down) + "</td></tr>";
-        }).join("") || '<tr><td colspan="6" style="color:var(--muted)">(no flows yet)</td></tr>';
+        }).join("") || '<tr><td colspan="6" style="color:var(--muted)">' + tr('noFlows') + '</td></tr>';
       }
       $("sub").textContent = s.mode === "offline"
         ? "Offline mode: the PS5 only talks to this device; no internet and no updates."
@@ -536,7 +611,7 @@ const dashboardHTML = `<!doctype html>
         $("logs").scrollTop = $("logs").scrollHeight;
       }
     } catch (err) {
-      $("sub").textContent = "No connection to Ph5ve (" + err + ")";
+      $("sub").textContent = tr('noConn') + " (" + err + ")";
     }
   }
   if ($("px-closed") && $("px-open") && $("px-add") && $("px-allow") && $("px-host")) {
@@ -576,11 +651,11 @@ const dashboardHTML = `<!doctype html>
         listHtml += '<div style="color:var(--muted); font-size:12px">File: ' + esc(p.file) + (p.size > 0 ? ' · ' + (p.size / 1024 | 0) + ' KB' : '') + '</div>';
         listHtml += '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap">';
         listHtml += '<a class="pm-btn" style="margin:0" href="/api/payloads/' + encodeURIComponent(p.file) + '" target="_blank" rel="noopener">Abrir</a>';
-        listHtml += '<button class="pm-btn" style="margin:0" data-send="' + esc(p.name) + '">Send to PS5</button>';
-        listHtml += '<button class="pm-btn" style="margin:0; border-color:#5a1d2a; color:#ffb3c2" data-name="' + esc(p.name) + '">Remove</button>';
+        listHtml += '<button class="pm-btn" style="margin:0" data-send="' + esc(p.name) + '">' + tr('sendBtn') + '</button>';
+        listHtml += '<button class="pm-btn" style="margin:0; border-color:#5a1d2a; color:#ffb3c2" data-name="' + esc(p.name) + '">' + tr('remove') + '</button>';
         listHtml += '</div></div>';
       }
-      $('payload-list').innerHTML = payloads.length > 0 ? listHtml : '<span class="note">(no payloads loaded)</span>';
+      $('payload-list').innerHTML = payloads.length > 0 ? listHtml : '<span class="note">' + tr('noPayloads') + '</span>';
       $('payload-list').dataset.loaded = '1';
     }
     async function loadPayloads() {
@@ -589,7 +664,7 @@ const dashboardHTML = `<!doctype html>
         renderPayloads(s.payloads || []);
       } catch (err) {
         if (!$('payload-list').dataset.loaded) {
-          $('payload-list').innerHTML = '<span class="note">Error loading payloads</span>';
+          $('payload-list').innerHTML = '<span class="note">' + tr('errLoadPayloads') + '</span>';
         }
       }
     }
@@ -597,7 +672,7 @@ const dashboardHTML = `<!doctype html>
 
     $('payload-upload-btn').addEventListener('click', function() {
       var file = $('payload-file').files[0];
-      if (!file) { payloadMsg('Select a file.'); return; }
+      if (!file) { payloadMsg(tr('selectFile')); return; }
       var formData = new FormData();
       formData.append('payload', file);
       payloadMsg('Uploading…');
@@ -606,13 +681,13 @@ const dashboardHTML = `<!doctype html>
         .then(function(data) {
           if (data.ok) {
             $('payload-file').value = '';
-            payloadMsg('Uploaded: ' + (data.name || 'ok'));
+            payloadMsg(tr('uploaded') + (data.name || 'ok'));
             loadPayloads();
           } else {
-            payloadMsg('Error: ' + (data.error || 'unknown error'));
+            payloadMsg(tr('error') + (data.error || 'unknown error'));
           }
         })
-        .catch(function(err) { payloadMsg('Network error: ' + err.message); });
+        .catch(function(err) { payloadMsg(tr('netErr') + err.message); });
     });
 
     // Handle remove/send buttons (DELETE ?name= ; POST /api/payloads/send {name,ip})
@@ -622,20 +697,20 @@ const dashboardHTML = `<!doctype html>
       var del = btn.getAttribute('data-name');
       var sendName = btn.getAttribute('data-send');
       if (del) {
-        if (!confirm('Remove "' + del + '"?')) return;
+        if (!confirm(tr('confirmRemove') + del + '"?')) return;
         fetch('/api/payloads?name=' + encodeURIComponent(del), { method: 'DELETE' })
           .then(function(r) { return r.json(); })
-          .then(function(data) { if (data.ok) { payloadMsg('Removed: ' + del); loadPayloads(); } else { payloadMsg('Error: ' + (data.error || 'error')); } })
+          .then(function(data) { if (data.ok) { payloadMsg(tr('removed') + del); loadPayloads(); } else { payloadMsg('Error: ' + (data.error || 'error')); } })
           .catch(function(err) { payloadMsg('Network error: ' + err.message); });
         return;
       }
       if (sendName) {
         var ip = ($('payload-ip') && $('payload-ip').value || '').trim();
-        if (!ip) { payloadMsg('Enter the PS5 IP before sending.'); return; }
+        if (!ip) { payloadMsg(tr('enterIp')); return; }
         payloadMsg('Sending "' + sendName + '" to ' + ip + ':9021…');
         post('/api/payloads/send', { name: sendName, ip: ip })
           .then(function(data) {
-            if (data && data.ok) payloadMsg('Sent: ' + data.bytes + ' bytes to ' + ip + ':9021');
+            if (data && data.ok) payloadMsg(tr('sent') + data.bytes + ' bytes -> ' + ip + ':9021');
             else payloadMsg('Erro: ' + ((data && data.error) || 'send failed'));
           })
           .catch(function(err) { payloadMsg('Erro: ' + err.message); });
@@ -643,6 +718,7 @@ const dashboardHTML = `<!doctype html>
     });
   }
 
+  setLang(LANG);
   tick();
   setInterval(tick, 2000);
 })();

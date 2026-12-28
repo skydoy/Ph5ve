@@ -14,6 +14,7 @@ import (
 	"ph5ve/internal/exports"
 	"ph5ve/internal/logbus"
 	"ph5ve/internal/np"
+	"ph5ve/internal/payloadmanager"
 	"ph5ve/internal/proxy"
 	"ph5ve/internal/web"
 )
@@ -42,6 +43,10 @@ type Options struct {
 	Proxy *proxy.Server
 	// ProxyAddr is the PS5-facing proxy address shown in the panel.
 	ProxyAddr string
+	// PayloadManager is the payload manager (optional).
+	PayloadManager *payloadmanager.PayloadManager
+	// PayloadDir is the directory containing payload files (relative to CWD).
+	PayloadDir string
 }
 
 // Status is the JSON document returned by /api/status.
@@ -67,6 +72,7 @@ type Status struct {
 	NP            *np.Stats         `json:"np,omitempty"`
 	Proxy         *proxy.Snapshot   `json:"proxy,omitempty"`
 	ProxyAddr     string            `json:"proxy_addr,omitempty"`
+	Payload       map[string]any    `json:"payload,omitempty"`
 }
 
 // Snapshot builds the current status document.
@@ -103,6 +109,9 @@ func (o Options) Snapshot() Status {
 		ps := o.Proxy.Snapshot(20)
 		st.Proxy = &ps
 		st.ProxyAddr = o.ProxyAddr
+	}
+	if o.PayloadManager != nil {
+		st.Payload = o.PayloadManager.Snapshot()
 	}
 	return st
 }
@@ -205,6 +214,9 @@ func Handler(o Options) http.Handler {
 			o.Proxy.RemoveAllow(in.Host)
 			writeJSONStatus(w, 200, map[string]any{"ok": true, "allowlist": o.Proxy.Allowlist()})
 		})
+	}
+	if o.PayloadManager != nil {
+		o.PayloadManager.Handler(mux)
 	}
 	return mux
 }
@@ -365,6 +377,30 @@ const dashboardHTML = `<!doctype html>
     <div class="note">Contas, presença, lobbies e signaling WebRTC (fase 0/1 do OpenNP). Os pares do jogo falam diretamente entre si; o hub só troca candidatos.</div>
   </section>
 
+  <section class="card" id="payload-card" style="display:none">
+    <h2>Payload Manager</h2>
+    <div class="row">
+      <div class="k">Payloads carregados</div>
+      <div class="v" id="payload-count">0</div>
+    </div>
+    <div id="payload-list" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:15px">
+      <div class="k">Enviar para a PS5 (porta 9021)</div>
+    </div>
+    <div class="links" style="margin-top:8px">
+      <input id="payload-ip" placeholder="IP da PS5 (ex.: 192.168.1.50)" style="flex:1; min-width:180px; background:var(--panel2); border:1px solid var(--line); color:var(--text); border-radius:8px; padding:8px 10px; font-size:13px; font-family:ui-monospace, Consolas, monospace;">
+    </div>
+    <div class="note">Envia o ELF para o loader da consola (TCP 9021), estilo payload sender. O envio só funciona quando a PS5 está à espera de payload.</div>
+    <div class="row" style="margin-top:15px">
+      <div class="k">Upload de novo payload</div>
+    </div>
+    <div id="payload-upload" style="margin-top:10px">
+      <input type="file" id="payload-file" accept=".elf,.bin,.dat,.txt,.json,.png,.jpg,.jpeg,.svg,.css,.js,.mjs">
+      <button class="pm-btn" id="payload-upload-btn" style="margin-top:8px">Upload</button>
+      <span id="payload-msg" class="note" style="margin-left:8px"></span>
+    </div>
+  </section>
+
   <section class="card" id="proxy-card" style="display:none">
     <h2>Hive Proxy · tráfego da PS5</h2>
     <div class="row"><span class="dot ok"></span><span class="k">Política</span><span class="v" id="px-mode">…</span></div>
@@ -440,6 +476,9 @@ const dashboardHTML = `<!doctype html>
       $("c-forwarded").textContent = s.dns.forwarded;
       $("c-requests").textContent = s.web.requests;
       $("c-up").textContent = fmtDuration(s.uptime_seconds);
+      if (s.payload) {
+        $("payload-card").style.display = "block";
+      }
       if (s.np) {
         $("np-card").style.display = "block";
         $("np-state").textContent = "OpenNP " + s.np.version + " ativo em /np/";
@@ -513,6 +552,83 @@ const dashboardHTML = `<!doctype html>
       }
     });
   }
+
+  // Payload Manager UI
+  if ($("payload-card") && $("payload-list") && $("payload-upload") && $("payload-file") && $("payload-upload-btn")) {
+    var payloadMsg = function (t) { var el = $("payload-msg"); if (el) el.textContent = t || ""; };
+    async function loadPayloads() {
+      try {
+        var s = await (await fetch("/api/payloads", { cache: "no-store" })).json();
+        var payloads = s.payloads || [];
+        if ($("payload-count")) $("payload-count").textContent = String(payloads.length);
+        var listHtml = '';
+        for (var i = 0; i < payloads.length; i++) {
+          var p = payloads[i];
+          listHtml += '<div style="background:var(--panel2); border:1px solid var(--line); border-radius:8px; padding:12px; margin-bottom:10px">';
+          listHtml += '<div style="font-weight:700; color:var(--text); margin-bottom:6px">' + esc(p.name) + '</div>';
+          listHtml += '<div style="color:var(--muted); font-size:12px">Ficheiro: ' + esc(p.file) + (p.size > 0 ? ' · ' + (p.size / 1024 | 0) + ' KB' : '') + '</div>';
+          listHtml += '<div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap">';
+          listHtml += '<a class="pm-btn" style="margin:0" href="/api/payloads/' + encodeURIComponent(p.file) + '" target="_blank" rel="noopener">Abrir</a>';
+          listHtml += '<button class="pm-btn" style="margin:0" data-send="' + esc(p.name) + '">Enviar p/ PS5</button>';
+          listHtml += '<button class="pm-btn" style="margin:0; border-color:#5a1d2a; color:#ffb3c2" data-name="' + esc(p.name) + '">Remover</button>';
+          listHtml += '</div></div>';
+        }
+        $('payload-list').innerHTML = payloads.length > 0 ? listHtml : '<span class="note">(nenhum payload carregado)</span>';
+      } catch (err) {
+        $('payload-list').innerHTML = '<span class="note">Erro ao carregar payloads</span>';
+      }
+    }
+
+    $('payload-upload-btn').addEventListener('click', function() {
+      var file = $('payload-file').files[0];
+      if (!file) { payloadMsg('Seleciona um ficheiro.'); return; }
+      var formData = new FormData();
+      formData.append('payload', file);
+      payloadMsg('A carregar…');
+      fetch('/api/payloads', { method: 'POST', body: formData })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (data.ok) {
+            $('payload-file').value = '';
+            payloadMsg('Carregado: ' + (data.name || 'ok'));
+            loadPayloads();
+          } else {
+            payloadMsg('Erro: ' + (data.error || 'unknown error'));
+          }
+        })
+        .catch(function(err) { payloadMsg('Erro de rede: ' + err.message); });
+    });
+
+    // Handle remove/send buttons (DELETE ?name= ; POST /api/payloads/send {name,ip})
+    $('payload-list').addEventListener('click', function(e) {
+      var btn = (e.target && e.target.closest) ? e.target.closest('[data-name],[data-send]') : null;
+      if (!btn) return;
+      var del = btn.getAttribute('data-name');
+      var sendName = btn.getAttribute('data-send');
+      if (del) {
+        if (!confirm('Remover "' + del + '"?')) return;
+        fetch('/api/payloads?name=' + encodeURIComponent(del), { method: 'DELETE' })
+          .then(function(r) { return r.json(); })
+          .then(function(data) { if (data.ok) { payloadMsg('Removido: ' + del); loadPayloads(); } else { payloadMsg('Erro: ' + (data.error || 'erro')); } })
+          .catch(function(err) { payloadMsg('Erro de rede: ' + err.message); });
+        return;
+      }
+      if (sendName) {
+        var ip = ($('payload-ip') && $('payload-ip').value || '').trim();
+        if (!ip) { payloadMsg('Indica o IP da PS5 antes de enviar.'); return; }
+        payloadMsg('A enviar "' + sendName + '" para ' + ip + ':9021…');
+        post('/api/payloads/send', { name: sendName, ip: ip })
+          .then(function(data) {
+            if (data && data.ok) payloadMsg('Enviado: ' + data.bytes + ' bytes para ' + ip + ':9021');
+            else payloadMsg('Erro: ' + ((data && data.error) || 'falha no envio'));
+          })
+          .catch(function(err) { payloadMsg('Erro: ' + err.message); });
+      }
+    });
+
+    loadPayloads();
+  }
+
   tick();
   setInterval(tick, 2000);
 })();

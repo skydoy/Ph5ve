@@ -1,5 +1,6 @@
 # Build outputs
 dist/
+*.exe
 core/internal/webroot/assets/jb/
 core/internal/webroot/assets/tls/
 

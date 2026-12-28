@@ -329,7 +329,8 @@ func TestProxyPlainHTTP(t *testing.T) {
 		t.Fatalf("GET via proxy = %d %q", resp.StatusCode, body)
 	}
 	f := waitFlow(t, srv, "http permitido", func(f Flow) bool {
-		return f.Proto == "http" && f.Verdict == "allowed" && f.Host == "127.0.0.1"
+		return f.Proto == "http" && f.Verdict == "allowed" && f.Host == "127.0.0.1" &&
+			f.State == "done" && f.BytesDown >= int64(len("ola-hive"))
 	})
 	if f.State != "done" || f.BytesDown < int64(len("ola-hive")) {
 		t.Errorf("fluxo http inesperado: %+v", f)

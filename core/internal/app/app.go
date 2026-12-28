@@ -22,6 +22,7 @@ import (
 	"ph5ve/internal/fwrouter"
 	"ph5ve/internal/logbus"
 	"ph5ve/internal/np"
+	"ph5ve/internal/payloadmanager"
 	"ph5ve/internal/proxy"
 	"ph5ve/internal/web"
 	"ph5ve/internal/webroot"
@@ -262,25 +263,34 @@ func Run(ctx context.Context, cfg Config, version string) error {
 					bus.Add("NP", "info", "OpenNP %s em %s (convidados: %v)", np.Version, npDisplay, cfg.NPAllowGuest)
 				}
 			}
+			// --- Payload Manager -------------------------------------------------
+			filesDir := "files"
+			if cfg.JBDir != "" {
+				filesDir = cfg.JBDir
+			}
+			pm := payloadmanager.New(filesDir)
+			bus.Add("PAYLOAD", "info", "Payload Manager ativado em pasta %s", filesDir)
 			opts := admin.Options{
-				Version:    version,
-				Mode:       cfg.Mode,
-				ModeLabel:  ModeLabel(cfg.Mode),
-				IP:         advertise,
-				IPs:        ips,
-				Started:    time.Now(),
-				DNSAddr:    dnsAddr,
-				HTTPSAddr:  httpsAddr,
-				HTTPAddr:   httpAddr,
-				AdminAddr:  adminDisplay,
-				Upstream:   cfg.Upstream,
-				Blocklists: lists,
-				Bus:        bus,
-				DNS:        dnsSrv,
-				Web:        site,
-				Exports:    exports.Default(advertise),
-				NP:         npHub,
-				Proxy:      proxySrv,
+				Version:        version,
+				Mode:           cfg.Mode,
+				ModeLabel:      ModeLabel(cfg.Mode),
+				IP:             advertise,
+				IPs:            ips,
+				Started:        time.Now(),
+				DNSAddr:        dnsAddr,
+				HTTPSAddr:      httpsAddr,
+				HTTPAddr:       httpAddr,
+				AdminAddr:      adminDisplay,
+				Upstream:       cfg.Upstream,
+				Blocklists:     lists,
+				Bus:            bus,
+				DNS:            dnsSrv,
+				Web:            site,
+				Exports:        exports.Default(advertise),
+				NP:             npHub,
+				Proxy:          proxySrv,
+				PayloadManager: pm,
+				PayloadDir:     filesDir,
 			}
 			if proxySrv != nil {
 				opts.ProxyAddr = fmt.Sprintf("%s:%d", advertise, cfg.ProxyPort)

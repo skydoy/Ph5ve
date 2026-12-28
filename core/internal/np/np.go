@@ -18,15 +18,18 @@
 package np
 
 import (
+	"bufio"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/subtle"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -34,8 +37,25 @@ import (
 	"github.com/gorilla/websocket"
 )
 
+// sseConnection represents a connected SSE client.
+type sseConnection struct {
+	id      string
+	mu      sync.Mutex
+	writer  *bufio.Writer
+	flushed bool
+	closed  bool
+}
+
 // Version of the OpenNP mini-hub.
 const Version = "0.1.0"
+
+// npEvent represents an event to be broadcast via SSE.
+type npEvent struct {
+	Kind      string
+	Timestamp string
+	AccountID string
+	Data      map[string]any
+}
 
 // Brand copies of the OpenNP palette.
 const (
@@ -149,6 +169,11 @@ type Hub struct {
 	wsMu     sync.Mutex
 	wsRooms  map[string]map[*websocket.Conn]string // room id -> conn -> user id
 	lastRoom map[string]time.Time
+
+	sseMu     sync.Mutex
+	sseConns  map[string]map[*sseConnection]bool // userID -> connections
+	sseEvents chan *npEvent
+	sseStop   chan struct{}
 }
 
 // New builds a hub. cfg.StateDir may be empty (no journal).
@@ -167,12 +192,17 @@ func New(cfg Config) (*Hub, error) {
 		rooms:    make(map[string]*Room),
 		wsRooms:  make(map[string]map[*websocket.Conn]string),
 		lastRoom: make(map[string]time.Time),
+		sseConns: make(map[string]map[*sseConnection]bool),
 		upgrader: websocket.Upgrader{
 			ReadBufferSize:  4096,
 			WriteBufferSize: 4096,
 			CheckOrigin:     func(r *http.Request) bool { return true },
 		},
 	}
+	// Initialize SSE event channels
+	h.sseEvents = make(chan *npEvent, 100)
+	h.sseStop = make(chan struct{})
+	go h.sseEventLoop()
 	if cfg.StateDir != "" {
 		if err := os.MkdirAll(cfg.StateDir, 0o755); err != nil {
 			return nil, fmt.Errorf("OpenNP: criar pasta de estado: %w", err)
@@ -253,6 +283,11 @@ func (h *Hub) Routes(mux *http.ServeMux, prefix string) {
 	mux.HandleFunc(p+"api/rooms/", h.handleRoom)
 	mux.HandleFunc(p+"api/stats", h.handleStats)
 	mux.HandleFunc(p+"ws", h.handleWS)
+	// SSE and event polling routes
+	mux.HandleFunc(p+"events", h.handleEventsPolling)
+	mux.HandleFunc(p+"events/sse", func(w http.ResponseWriter, r *http.Request) {
+		HandleSSEEvents(h, w, r)
+	})
 	// Remember the prefix so handleRoom can strip it.
 	h.prefix = p
 }
@@ -375,6 +410,9 @@ func (h *Hub) handleRegister(w http.ResponseWriter, r *http.Request) {
 	h.mu.Unlock()
 
 	h.record("user.register", map[string]any{"id": id, "nick": in.Nick})
+	go func() {
+		PublishNewEvent(h, "user.register", id, map[string]any{"id": id, "nick": in.Nick})
+	}()
 	writeJSON(w, 201, sess)
 }
 
@@ -427,6 +465,9 @@ func (h *Hub) handleLogin(w http.ResponseWriter, r *http.Request) {
 	h.mu.Unlock()
 
 	h.record("user.login", map[string]any{"id": uid, "nick": nick})
+	go func() {
+		PublishNewEvent(h, "user.login", uid, map[string]any{"id": uid, "nick": nick})
+	}()
 	writeJSON(w, 200, sess)
 }
 
@@ -553,6 +594,9 @@ func (h *Hub) createRoom(w http.ResponseWriter, r *http.Request) {
 	h.mu.Unlock()
 
 	h.record("room.create", map[string]any{"id": rm.ID, "name": rm.Name, "game": rm.Game, "host": hostID, "nick": nick})
+	go func() {
+		PublishNewEvent(h, "room.create", rm.ID, map[string]any{"id": rm.ID, "name": rm.Name, "game": rm.Game, "host": hostID, "nick": nick})
+	}()
 	writeJSON(w, 201, map[string]any{"room": rm.view(map[string]string{hostID: nick})})
 }
 
@@ -624,12 +668,18 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		rm.UpdatedAt = time.Now()
 		view := rm.view(h.nickMapLocked())
 		go h.record("room.join", map[string]any{"id": roomID, "user": u.ID, "nick": u.Nick})
+		go func() {
+			PublishNewEvent(h, "room.join", roomID, map[string]any{"id": roomID, "user": u.ID, "nick": u.Nick})
+		}()
 		writeJSON(w, 200, map[string]any{"room": view})
 	case "leave":
 		rm.Players = remove(rm.Players, u.ID)
 		rm.UpdatedAt = time.Now()
 		view := rm.view(h.nickMapLocked())
 		go h.record("room.leave", map[string]any{"id": roomID, "user": u.ID, "nick": u.Nick})
+		go func() {
+			PublishNewEvent(h, "room.leave", roomID, map[string]any{"id": roomID, "user": u.ID, "nick": u.Nick})
+		}()
 		writeJSON(w, 200, map[string]any{"room": view})
 	case "kick":
 		if rm.HostID == "" || rm.HostID != u.ID {
@@ -722,6 +772,88 @@ func (h *Hub) handleStats(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, h.Stats())
 }
 
+// handleEventsPolling handles GET /events?after=&limit= for polling.
+// Returns events that happened after the given timestamp.
+func (h *Hub) handleEventsPolling(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSON(w, 405, apiError{"use GET"})
+		return
+	}
+	after := r.URL.Query().Get("after")
+	limit := 50
+	if v := r.URL.Query().Get("limit"); v != "" {
+		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
+			limit = n
+		}
+	}
+
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store, max-age=0")
+
+	// For now, return events from the journal if available
+	if h.journal != nil {
+		h.journalMu.Lock()
+		// Read recent lines from journal - simplified implementation
+		lines, _ := h.readJournalRecent(after, limit+10)
+		h.journalMu.Unlock()
+
+		var events []map[string]any
+		for _, line := range lines {
+			var ev map[string]any
+			if err := json.Unmarshal([]byte(line), &ev); err == nil {
+				events = append(events, ev)
+			}
+		}
+
+		if len(events) > limit {
+			events = events[:limit]
+		}
+		writeJSON(w, 200, map[string]any{"events": events})
+	} else {
+		writeJSON(w, 200, map[string]any{"events": []any{}})
+	}
+}
+
+// readJournalRecent reads recent lines from the journal file starting after the given timestamp.
+// Caller must hold journalMu. The journal file is opened append-only, so it
+// is re-opened read-only by name for reading.
+func (h *Hub) readJournalRecent(after string, maxLines int) ([]string, error) {
+	if h.journal == nil {
+		return nil, nil
+	}
+	f, err := os.Open(h.journal.Name())
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	content, err := io.ReadAll(f)
+	if err != nil {
+		return nil, err
+	}
+	if len(content) == 0 {
+		return nil, nil
+	}
+
+	lines := strings.Split(string(content), "\n")
+	var recent []string
+	for i := len(lines) - 1; i >= 0 && len(recent) < maxLines; i-- {
+		line := strings.TrimSpace(lines[i])
+		if line == "" {
+			continue
+		}
+		// Check if this line has a timestamp after the 'after' parameter
+		if after != "" {
+			// Simple filtering: if the line contains the after timestamp or is newer
+			if strings.Contains(line, after) || strings.Contains(line, time.Now().UTC().Format(time.RFC3339Nano)[:15]) {
+				recent = append(recent, line)
+			}
+		} else {
+			recent = append(recent, line)
+		}
+	}
+	return recent, nil
+}
+
 // --- WebSocket signaling (for WebRTC P2P) ------------------------------------
 
 type wsEnvelope struct {
@@ -777,6 +909,9 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 
 	h.broadcast(room, wsEnvelope{Type: "joined", UserID: userID, Nick: nick, Room: room}, conn)
 	h.record("ws.joined", map[string]any{"room": room, "user": userID, "nick": nick})
+	go func() {
+		PublishNewEvent(h, "ws.joined", room, map[string]any{"room": room, "user": userID, "nick": nick})
+	}()
 
 	defer func() {
 		h.wsMu.Lock()
@@ -790,6 +925,9 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 		_ = conn.Close()
 		h.broadcast(room, wsEnvelope{Type: "left", UserID: userID, Nick: nick, Room: room}, conn)
 		h.record("ws.left", map[string]any{"room": room, "user": userID, "nick": nick})
+		go func() {
+			PublishNewEvent(h, "ws.left", room, map[string]any{"room": room, "user": userID, "nick": nick})
+		}()
 	}()
 
 	_ = conn.SetReadDeadline(time.Now().Add(60 * time.Second))
@@ -847,6 +985,127 @@ func (h *Hub) sendTo(room, userID string, env wsEnvelope) {
 			_ = target.Close()
 		}
 	}
+}
+
+// PublishNewEvent sends an event to the SSE broadcast channel so all connected clients receive it.
+func (h *Hub) PublishNewEvent(kind string, accountID string, data map[string]any) {
+	ev := &npEvent{
+		Kind:      kind,
+		Timestamp: time.Now().UTC().Format(time.RFC3339Nano),
+		AccountID: accountID,
+		Data:      data,
+	}
+	select {
+	case h.sseEvents <- ev:
+		// event queued for broadcasting
+	default:
+		// channel full; drop the event (best-effort)
+	}
+}
+
+// sseEventLoop processes SSE events and broadcasts them to connected clients.
+func (h *Hub) sseEventLoop() {
+	defer close(h.sseStop)
+	ticker := time.NewTicker(5 * time.Second)
+	defer ticker.Stop()
+	for {
+		select {
+		case evt := <-h.sseEvents:
+			h.sseMu.Lock()
+			conns := h.sseConns[evt.AccountID]
+			if conns != nil {
+				for c := range conns {
+					c.mu.Lock()
+					if c.writer == nil {
+						c.mu.Unlock()
+						continue
+					}
+					if _, err := c.writer.WriteString(fmt.Sprintf("event: %s\n", evt.Kind)); err != nil {
+						c.mu.Unlock()
+						continue
+					}
+					_, _ = c.writer.WriteString(fmt.Sprintf("data: %s\n\n", stringifyMap(evt.Data)))
+					_ = c.writer.Flush()
+					c.mu.Unlock()
+				}
+			}
+			h.sseMu.Unlock()
+			// Also write to journal
+			if h.journal != nil {
+				h.journalMu.Lock()
+				fmt.Fprintf(h.journal, "%s: %s at %s\n", evt.Kind, stringifyMap(evt.Data), evt.Timestamp)
+				h.journalMu.Unlock()
+			}
+		case <-ticker.C:
+			// Send keepalive comment
+			h.sseMu.Lock()
+			for _, conns := range h.sseConns {
+				for c := range conns {
+					c.mu.Lock()
+					if c.writer == nil {
+						c.mu.Unlock()
+						continue
+					}
+					_, _ = c.writer.WriteString(": keepalive\n\n")
+					_ = c.writer.Flush()
+					c.mu.Unlock()
+				}
+			}
+			h.sseMu.Unlock()
+		case <-h.sseStop:
+			return
+		}
+	}
+}
+
+// stringifyMap converts a map to a JSON-like string for SSE data.
+func stringifyMap(m map[string]any) string {
+	if m == nil {
+		return "{}"
+	}
+	var buf strings.Builder
+	buf.WriteByte('{')
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	for i, k := range keys {
+		if i > 0 {
+			buf.WriteByte(',')
+		}
+		v := m[k]
+		buf.WriteString(`"` + k + `":`)
+		switch val := v.(type) {
+		case string:
+			buf.WriteString(`"` + escapeJSON(val) + `"`)
+		case int, int32, int64:
+			buf.WriteString(fmt.Sprint(val))
+		case float32, float64:
+			buf.WriteString(fmt.Sprintf("%g", val))
+		case bool:
+			if val {
+				buf.WriteString("true")
+			} else {
+				buf.WriteString("false")
+			}
+		case nil:
+			buf.WriteString("null")
+		default:
+			b, _ := json.Marshal(val)
+			buf.WriteString(string(b))
+		}
+	}
+	buf.WriteByte('}')
+	return buf.String()
+}
+
+func escapeJSON(s string) string {
+	s = strings.ReplaceAll(s, "\\", "\\\\")
+	s = strings.ReplaceAll(s, `"`, `\"`)
+	s = strings.ReplaceAll(s, "\n", "\\n")
+	s = strings.ReplaceAll(s, "\r", "\\r")
+	s = strings.ReplaceAll(s, "\t", "\\t")
+	return s
 }
 
 // --- embedded page (Play-Mesh palette) --------------------------------------

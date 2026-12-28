@@ -338,3 +338,56 @@ func TestServingPathTraversalRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestUploadEmptyNameUsesFilenameAndAcceptsNote(t *testing.T) {
+	_, mux, _ := newTestManager(t)
+
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	fw, err := mw.CreateFormFile("payload", "hello.elf")
+	if err != nil {
+		t.Fatalf("CreateFormFile: %v", err)
+	}
+	if _, err := fw.Write(testPayload); err != nil {
+		t.Fatalf("write: %v", err)
+	}
+	// name vazio -> deve cair para o nome do ficheiro; note é aceite.
+	if err := mw.WriteField("name", "   "); err != nil {
+		t.Fatalf("write name: %v", err)
+	}
+	if err := mw.WriteField("note", "nota de teste"); err != nil {
+		t.Fatalf("write note: %v", err)
+	}
+	if err := mw.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+
+	req := httptest.NewRequest(http.MethodPost, "/api/payloads", &buf)
+	req.Header.Set("Content-Type", mw.FormDataContentType())
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("upload status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var resp struct {
+		OK   bool   `json:"ok"`
+		Name string `json:"name"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if !resp.OK || resp.Name != "hello" {
+		t.Fatalf("unexpected response: %+v (want name=hello)", resp)
+	}
+}
+
+func TestSendRejectsInvalidIPDirect(t *testing.T) {
+	pm, mux, _ := newTestManager(t)
+	uploadViaHTTP(t, mux, "test.elf", testPayload)
+
+	if _, err := pm.SendWithPort("test", "999.999.999.999", 1); err == nil {
+		t.Fatal("expected error for invalid IP")
+	} else if !strings.Contains(err.Error(), "invalid console IP") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}

@@ -1,14 +1,14 @@
 #requires -Version 5.1
 <#
-  Ph5ve - script de build (Windows PowerShell 5.1+)
+  Ph5ve - build script (Windows PowerShell 5.1+)
   -----------------------------------------------------------------------------
-  1. Copia o site HenKatio (..\JB-Henkatio\V1.0) e o certificado TLS para
+  1. Copies the HenKatio site (..\JB-Henkatio\V1.0) e the TLS certificate to
      core\internal\webroot\assets (embutido no binário com go:embed).
-  2. Compila o core (Go) para os alvos pedidos.
+  2. Builds the core (Go) para os requested targets.
 
   Uso:
     .\build\build.ps1                       # Windows amd64
-    .\build\build.ps1 -Targets all         # todas as plataformas
+    .\build\build.ps1 -Targets all         # all platforms
     .\build\build.ps1 -Version 0.1.0 -Targets windows-amd64,linux-amd64
 
   O Go pode ser indicado com -Go ou com a variável GO (caminho completo do go.exe);
@@ -39,7 +39,7 @@ if (-not $goExe) {
     if ($cmd) { $goExe = $cmd.Source }
 }
 if (-not $goExe -or -not (Test-Path $goExe)) {
-    throw 'Go não encontrado. Instala o Go (https://go.dev/dl/) ou indica o caminho com -Go C:\caminho\go.exe'
+    throw 'Go não encontrado. Install Go (https://go.dev/dl/) ou indica o caminho com -Go C:\caminho\go.exe'
 }
 Write-Host "[*] Go: $goExe"
 
@@ -72,7 +72,7 @@ Get-ChildItem -Path $jbSrc -Recurse -File | ForEach-Object {
 }
 Copy-Item -LiteralPath (Join-Path $jbSrc 'cert.pem') -Destination (Join-Path $tlsDest 'cert.pem') -Force
 Copy-Item -LiteralPath (Join-Path $jbSrc 'key.pem')  -Destination (Join-Path $tlsDest 'key.pem')  -Force
-Write-Host "[*] Assets copiados: $copied ficheiros do site + cert.pem/key.pem"
+Write-Host "[*] Assets copied: $copied ficheiros do site + cert.pem/key.pem"
 
 foreach ($required in @('index.html', 'styles.css', 'elfldr.elf', 'src\main.js')) {
     if (-not (Test-Path (Join-Path $jbDest $required))) {
@@ -113,7 +113,7 @@ try {
         $env:GOOS = $t.GOOS
         $env:GOARCH = $t.GOARCH
         $ldflags = "-s -w -X main.version=$Version"
-        Write-Host "[*] A compilar $name -> $($t.Out)"
+        Write-Host "[*] Building $name -> $($t.Out)"
         & $goExe build -trimpath -ldflags $ldflags -o $out .
         if ($LASTEXITCODE -ne 0) { throw "go build falhou para $name" }
         $size = (Get-Item $out).Length

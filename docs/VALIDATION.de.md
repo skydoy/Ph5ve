@@ -7,7 +7,7 @@ Manuelle/Hardware-Checklisten. In dieser Windows/CI-Umgebung nicht vollständig 
 ## Fakten (nicht raten)
 
 - Eingebettete HenKatio-Chain: **nur PS5 14.00, 14.10, 14.20, 14.22, 14.23**. 13.60/andere: `-jb-dir` oder `-jb-url` mit eigenem Host (Ph5ve liefert aus, kein Exploit enthalten). Siehe [COMPATIBILITY.de.md](COMPATIBILITY.de.md) und [FIRMWARE-MATRIX.de.md](FIRMWARE-MATRIX.de.md).
-- Panel: `http://<PC-IP>:8080/`. Hive Proxy: `<PC-IP>:8088` (standardmäßig geschlossen). OpenNP: `/np/`. Payload-API: `/api/payloads`.
+- Panel: `http://<PC-IP>:8080/`. Hive Proxy: `<PC-IP>:8088` (standardmäßig geschlossen). OpenNP: `/np/`. Payloads: `/api/payloads` (Upload/Liste/Download/Entfernen); an PS5 senden: `POST /api/payloads/send` `{"name","ip"}` → TCP 9021 (PS5 muss lauschen).
 - Smoke (ohne PS5): `.\scripts\smoke-local.ps1 -Exe .\dist\windows-amd64\ph5ve.exe`.
 
 ## 1. PS5 14.22 / 14.23 (Windows, echte Konsole)
@@ -30,8 +30,8 @@ Voraussetzung: PS5 auf 14.22 oder 14.23, gleiches LAN wie PC, PC-Firewall erlaub
 |---|---|---|---|
 | 2.1 | Panel öffnen, Karte Payload Manager sichtbar. | Karte zeigt Anzahl/Dateien. | Karte fehlt/versteckt. |
 | 2.2 | Kleine `.elf` (oder erlaubte Datei) hochladen. | Datei erscheint; `GET /api/payloads` listet sie. | Fehler / nicht gelistet. |
-| 2.3 | "Öffnen" / `/api/payloads/<datei>` abrufen. | Download mit korrekten Bytes. | 404 / falscher Inhalt. |
-| 2.4 | PS5-IP setzen, "Senden an PS5" während Listener auf PS5:9021 läuft (z. B. elfldr bereit). | UI zeigt "Enviado: N bytes"; PS5 empfängt. | Verweigert/Timeout (PS5 muss lauschen). |
+| 2.3 | "Abrir" / `/api/payloads/<datei>` abrufen. | Download mit korrekten Bytes. | 404 / falscher Inhalt. |
+| 2.4 | PS5-IP setzen, "Enviar p/ PS5" klicken, während ein Payload-Listener auf PS5:9021 läuft (z. B. elfldr bereit). | UI zeigt "Enviado: N bytes"; PS5 empfängt. | Verweigert/Timeout (PS5 muss lauschen). |
 | 2.5 | Payload entfernen. | Aus Liste und `files/` (oder `-jb-dir`) entfernt. | Noch vorhanden. |
 | 2.6 | Path-Traversal: `GET /api/payloads/../app.go`. | 403/404, kein Leak. | Dateiinhalt geliefert. |
 

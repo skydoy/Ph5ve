@@ -3,7 +3,7 @@ setlocal
 cd /d "%~dp0"
 
 if not exist "ph5ve.exe" (
-  echo [erro] ph5ve.exe nao esta nesta pasta.
+  echo [error] ph5ve.exe was not found in this folder.
   pause
   exit /b 1
 )
@@ -15,14 +15,14 @@ if %errorlevel%==0 (
   exit /b %errorlevel%
 )
 
-echo A pedir permissoes de administrador para usar as portas 53 e 443...
+echo Requesting administrator permissions for ports 53 and 443...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath '%cd%\ph5ve.exe' -ArgumentList '%*' -Verb RunAs"
 if errorlevel 1 (
   echo.
-  echo Nao foi possivel abrir como administrador.
-  echo Clica com o botao direito neste ficheiro e escolhe "Executar como administrador".
+  echo Could not start as administrator.
+  echo Right-click this file and choose "Run as administrator".
   echo.
-  echo Alternativa sem administrador ^(usa a PS5 em https://IP:8443 e exporta o firewall para o router^):
+  echo Alternative without admin (use PS5 at https://IP:8443 and export firewall rules for the router):
   echo   ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0
   pause
   exit /b 1

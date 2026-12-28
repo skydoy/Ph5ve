@@ -7,7 +7,7 @@ Checklists manuais/de hardware. Nada disto pode ser totalmente provado neste amb
 ## Factos (não adivinhar)
 
 - Cadeia HenKatio embutida: **apenas PS5 14.00, 14.10, 14.20, 14.22, 14.23**. 13.60/outras: `-jb-dir` ou `-jb-url` com host próprio (o Ph5ve serve; não traz exploit). Ver [COMPATIBILITY.pt.md](COMPATIBILITY.pt.md) e [FIRMWARE-MATRIX.pt.md](FIRMWARE-MATRIX.pt.md).
-- Painel: `http://<IP-PC>:8080/`. Hive Proxy: `<IP-PC>:8088` (fechado por omissão). OpenNP: `/np/`. API payloads: `/api/payloads`.
+- Painel: `http://<IP-PC>:8080/`. Hive Proxy: `<IP-PC>:8088` (fechado por omissão). OpenNP: `/np/`. Payloads: `/api/payloads` (upload/listar/servir/remover); enviar p/ PS5: `POST /api/payloads/send` `{"name","ip"}` → TCP 9021 (PS5 tem de estar à escuta).
 - Smoke (sem PS5): `.\scripts\smoke-local.ps1 -Exe .\dist\windows-amd64\ph5ve.exe`.
 
 ## 1. PS5 14.22 / 14.23 (Windows, consola real)

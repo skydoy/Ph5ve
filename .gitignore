@@ -21,6 +21,11 @@ platform/esp32/sdkconfig
 Thumbs.db
 *.log
 
-# Binarios gerados pelo build (nao versionar)
+# Build-generated binaries (do not version)
 platform/android/app/src/main/jniLibs/
 
+
+dist/Ph5ve-TEAM-TEST/
+dist/Ph5ve-TEAM-TEST.zip
+dist/windows-amd64/README.txt
+dist/windows-amd64/ph5ve.exe~

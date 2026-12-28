@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Ph5ve - script de build (Linux / macOS)
+# Ph5ve - build script (Linux / macOS)
 # -----------------------------------------------------------------------------
-# 1. Copia o site HenKatio (../JB-Henkatio/V1.0) e o certificado TLS para
+# 1. Copies the HenKatio site (../JB-Henkatio/V1.0) and TLS certificate to
 #    core/internal/webroot/assets (embutido no binário com go:embed).
-# 2. Compila o core (Go) para os alvos pedidos.
+# 2. Builds the core (Go) for the requested targets.
 #
-# Uso:
+# Usage:
 #   ./build/build.sh                         # linux-amd64
-#   ./build/build.sh all                     # todas as plataformas
+#   ./build/build.sh all                     # all platforms
 #   VERSION=0.1.0 ./build/build.sh linux-amd64,linux-arm64,android-arm64
 set -euo pipefail
 
@@ -33,7 +33,7 @@ echo "[*] Go: $GO_BIN"
 # --- 1. Assets -------------------------------------------------------------
 for f in index.html elfldr.elf cert.pem key.pem; do
   if [ ! -f "$JB_SRC/$f" ]; then
-    echo "Erro: falta $JB_SRC/$f" >&2
+    echo "Error: missing $JB_SRC/$f" >&2
     exit 1
   fi
 done
@@ -41,7 +41,7 @@ done
 rm -rf "$JB_DEST" "$TLS_DEST"
 mkdir -p "$JB_DEST" "$TLS_DEST"
 
-# Copia tudo excepto *.pem, *.zip, logs/ e ficheiros de desenvolvimento.
+# Copy everything except *.pem, *.zip, logs/ and development files.
 (cd "$JB_SRC" && tar -cf - \
     --exclude='*.pem' --exclude='*.zip' --exclude='logs' \
     --exclude='README.md' --exclude='serve.py' --exclude='install-service.ps1' \
@@ -56,7 +56,7 @@ for f in index.html styles.css elfldr.elf src/main.js; do
     exit 1
   fi
 done
-echo "[*] Assets copiados para $JB_DEST"
+echo "[*] Assets copied to $JB_DEST"
 
 # --- 2. Build --------------------------------------------------------------
 if [ "$TARGETS" = "all" ]; then
@@ -66,7 +66,7 @@ fi
 build_one() {
   local name="$1" goos="$2" goarch="$3" out="$4"
   mkdir -p "$(dirname "$out")"
-  echo "[*] A compilar $name -> $out"
+  echo "[*] Building $name -> $out"
   (cd "$CORE" && CGO_ENABLED=0 GOOS="$goos" GOARCH="$goarch" \
     "$GO_BIN" build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$out" .)
 }
@@ -84,7 +84,7 @@ for name in "${LIST[@]}"; do
     android-arm64) build_one "$name" linux   arm64 "$ROOT/platform/android/app/src/main/jniLibs/arm64-v8a/libph5ve.so" ;;
     android-arm)   build_one "$name" linux   arm   "$ROOT/platform/android/app/src/main/jniLibs/armeabi-v7a/libph5ve.so" ;;
     android-amd64) build_one "$name" linux   amd64 "$ROOT/platform/android/app/src/main/jniLibs/x86_64/libph5ve.so" ;;
-    *) echo "Erro: alvo desconhecido: $name" >&2; exit 1 ;;
+    *) echo "Erro: unknown target: $name" >&2; exit 1 ;;
   esac
 done
 

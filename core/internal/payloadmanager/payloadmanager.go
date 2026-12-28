@@ -166,7 +166,8 @@ func (pm *PayloadManager) Get(name string) *Payload {
 }
 
 // Upload recebe um corpo multipart/form-data com o ficheiro e opcionalmente
-// campos "name" e "note". Retorna o nome pelo qual o payload ficou conhecido.
+// campos "name" e "note". Se "name" vier vazio, usa o nome do ficheiro.
+// "note" é aceite (persistido se fornecido). Retorna o nome lógico do payload.
 func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -183,37 +184,55 @@ func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 	}
 	defer file.Close()
 
-	name := strings.TrimSuffix(handler.Filename, filepath.Ext(handler.Filename))
-	if r.FormValue("name") != "" {
-		name = r.FormValue("name")
+	uploadName := filepath.Base(handler.Filename)
+	base := strings.TrimSpace(strings.TrimSuffix(uploadName, filepath.Ext(uploadName)))
+	if v := strings.TrimSpace(r.FormValue("name")); v != "" {
+		base = v
 	}
+	note := strings.TrimSpace(r.FormValue("note"))
 
-	// Safe filename: remove path separators, limit chars
-	safeName := sanitizeFilename(name) + filepath.Ext(handler.Filename)
+	// Safe filename: remove path separators, limit chars. Logical name usa a
+	// mesma base saneada para não guardar chaves com traversal/caracteres fora
+	// do esperado (expostos em List/Snapshot/Delete/Send).
+	safeBase := sanitizeFilename(base)
+	if safeBase == "" {
+		safeBase = "payload"
+	}
+	ext := filepath.Ext(handler.Filename)
+	safeName := sanitizeFilename(safeBase + ext)
+	if safeName == "" || safeName == "." {
+		safeName = "payload.bin"
+	}
 	dstPath := filepath.Join(pm.filesDir, safeName)
 
 	out, err := os.Create(dstPath)
 	if err != nil {
 		return "", fmt.Errorf("error creating file %s: %w", dstPath, err)
 	}
-	defer out.Close()
 
-	if _, err := io.Copy(out, file); err != nil {
-		out.Close()
-		return "", fmt.Errorf("error writing file: %w", err)
+	n, copyErr := io.Copy(out, file)
+	closeErr := out.Close()
+	if copyErr != nil {
+		_ = os.Remove(dstPath)
+		return "", fmt.Errorf("error writing file: %w", copyErr)
+	}
+	if closeErr != nil {
+		_ = os.Remove(dstPath)
+		return "", fmt.Errorf("error closing file: %w", closeErr)
 	}
 
 	// Update info
 	p := &Payload{
-		Name:    name,
+		Name:    safeBase,
 		File:    safeName,
-		Size:    handler.Size,
+		Note:    note,
+		Size:    n,
 		Created: time.Now().Format("2006-01-02 15:04:05"),
 	}
-	pm.payloads[name] = p
+	pm.payloads[safeBase] = p
 
-	pm.log.Add("PAYLOAD", "info", "payload uploaded: %s (%d bytes) -> %s", name, handler.Size, safeName)
-	return name, nil
+	pm.log.Add("PAYLOAD", "info", "payload uploaded: %s (%d bytes) -> %s", safeBase, n, safeName)
+	return safeBase, nil
 }
 
 // Remove remove um payload pelo nome.
@@ -441,7 +460,7 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 
 	mux.HandleFunc("/api/payloads/", func(w http.ResponseWriter, r *http.Request) {
 		filename := strings.TrimPrefix(r.URL.Path, "/api/payloads/")
-		if filename == "." || filename == "/" {
+		if filename == "" || filename == "." || filename == "/" {
 			http.NotFound(w, r)
 			return
 		}
@@ -451,6 +470,11 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 			return
 		}
 		fullPath := filepath.Join(pm.filesDir, filename)
+		rel, err := filepath.Rel(pm.filesDir, fullPath)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			http.Error(w, "path traversal denied", http.StatusForbidden)
+			return
+		}
 		data, err := os.ReadFile(fullPath)
 		if err != nil {
 			http.NotFound(w, r)

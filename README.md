@@ -49,6 +49,20 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 
 ---
 
+## Official ways to run Ph5ve
+
+| Method | Status | How |
+|---|---|---|
+| **Windows (x64)** | Official / tested build target | Run `dist\windows-amd64\INICIAR-Ph5ve.bat` as admin (or `ph5ve.exe`). Build: `build/build.ps1 -Targets windows-amd64`. |
+| **Linux (x64 / arm64 / arm, including Raspberry Pi)** | Official build target | Build/run the binary for your arch (`linux-amd64`, `linux-arm64`, `linux-arm`). Use `setcap cap_net_bind_service=+ep` or systemd (`platform/linux/`). |
+| **macOS (Intel / Apple Silicon)** | Official build target | Build/run `darwin-amd64` or `darwin-arm64`. Run with sudo for ports 53/443, or use `-dns-port 5353 -https-port 8443 -http-port 0`. |
+| **Android (Termux, arm64)** | Official build target (advanced) | Use the `android-arm64`/Linux arm64 binary inside Termux; run with alternate ports if needed. |
+| **Android (APK)** | Project available (build with Android Studio) | Source project in `platform/android/` (requires Android Studio/SDK to build the APK). |
+| **From source (Go, any supported OS)** | Official | `cd core && go run .` or build with `build/build.ps1` / `build/build.sh`. |
+| **Linux gateway (nftables, companion)** | Official (Linux root) | Forces PS5 traffic through Hive Proxy: `platform/linux/gateway/ph5ve-gateway.sh` (see gateway README). |
+
+Notes: for ports 53/80/443 you need admin/root/capabilities. On devices where privileged ports are not available, use alternate ports (`-dns-port 5353 -https-port 8443 -http-port 0`) and point the PS5 to the HTTPS port / export firewall rules.
+
 ## Quick start (Windows)
 
 1. Double-click `dist\windows-amd64\INICIAR-Ph5ve.bat` (accept the administrator prompt: it needs ports 53 and 443).

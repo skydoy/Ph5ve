@@ -4,6 +4,7 @@
 ![einzelne Datei](https://img.shields.io/badge/Datei-einzelne-ff2d91?style=for-the-badge&labelColor=070b16)
 ![Offline + Firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
 ![OpenNP integriert](https://img.shields.io/badge/OpenNP-integriert-ff2d91?style=for-the-badge&labelColor=070b16)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff9a3c?style=for-the-badge&labelColor=070b16)](https://ko-fi.com/skydoy)
 
 # Ph5ve
 
@@ -15,7 +16,7 @@
 
 Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.github.io/Ph5ve/** · Lizenz: MIT · Team: Skydoy & KernelKatio.
 
-**Projekt unterstützen:** Wenn dir Ph5ve oder OpenNP nützt, kannst du auf [buymeacoffee.com/ph5ve](https://buymeacoffee.com/ph5ve) helfen, Server und Testhardware zu bezahlen.
+**Projekt unterstützen:** Wenn dir Ph5ve oder OpenNP nützt, kannst du auf [ko-fi.com/skydoy](https://ko-fi.com/skydoy) helfen, Server und Testhardware zu bezahlen.
 
 ---
 

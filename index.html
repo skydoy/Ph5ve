@@ -44,6 +44,8 @@
   .btn:hover { border-color:var(--cyan); text-decoration:none; }
   .btn.pink { color:#070b16; background:linear-gradient(90deg, var(--cyan), var(--pink)); border:0; }
   .btn.support { color:#070b16; background:#ff9a3c; border-color:#ff9a3c; }
+  .btn.discord { color:#fff; background:#5865f2; border-color:#5865f2; }
+  .btn.discord::before { content:""; display:inline-block; width:18px; height:18px; margin-right:8px; vertical-align:-4px; background:url(assets/discord.svg) center/contain no-repeat; }
   section { padding:26px 0 6px; }
   h2 { font-size:22px; margin:0 0 14px; }
   h2 span { color:var(--cyan); }
@@ -91,7 +93,7 @@
     <a class="btn" href="https://github.com/skydoy/Ph5ve">GitHub repository</a>
     <a class="btn" href="README.md">Read the docs</a>
     <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="cta_support">Support the project</a>
-    <a class="btn" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
+    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
   </div>
   <div class="chips">
     <span class="chip c">PS5 14.00 · 14.10 · 14.20 · 14.22 · 14.23</span>

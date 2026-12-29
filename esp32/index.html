@@ -125,7 +125,7 @@ function setLang(l){
   document.querySelectorAll('[data-langbtn]').forEach(a=>{var on=a.dataset.langbtn===l; a.style.borderColor=on?'var(--cyan)':'var(--line)'; a.style.color=on?'var(--cyan)':'var(--muted)';});
   document.querySelectorAll('[data-i18n]').forEach(el=>{el.style.display=(el.dataset.i18n===l?'':'none');});
   var n=document.getElementById('lang-note');
-  if(n) n.textContent = l==='pt' ? 'Idioma: Portugu?s.' : l==='de' ? 'Sprache: Deutsch.' : 'Language: English (default).';
+  if(n) n.textContent = l==='pt' ? 'Idioma: Português.' : l==='de' ? 'Sprache: Deutsch.' : 'Language: English (default).';
 }
 document.addEventListener('DOMContentLoaded',function(){ setLang('en'); });
 </script>

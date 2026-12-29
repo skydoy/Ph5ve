@@ -213,3 +213,9 @@ The script copies `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/
 - The OpenNP mini-hub uses salted SHA-256 passwords (stdlib) and in-memory tokens: it is a phase 0/1 LAN hub, not a production federated account system.
 - The Hive Proxy does not decrypt HTTPS: it filters and logs by domain/SNI/DNS/IP (metadata + bytes).
 - Nothing here bypasses licensing or DRM or distributes protected content; do not redistribute firmware or Sony keys.
+
+## Supporters
+
+Thank you to everyone who helps keep the test hubs online. Monthly supporters on [Ko-fi](https://ko-fi.com/skydoy) can have their name here, and Patrons can add a link.
+
+_No names yet. Yours can be the first._

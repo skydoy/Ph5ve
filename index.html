@@ -81,7 +81,7 @@
   </div>
   <div class="grid two" style="margin-top:14px">
     <div class="card"><h3 data-i18n="c_and_t">Android (Termux)</h3><p data-i18n="c_and_d" data-html>Advanced: run the Linux arm64 binary inside Termux. APK source project is in <code>platform/android/</code> (build with Android Studio).</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/android" data-i18n="android_proj">Android project</a></p></div>
-    <div class="card"><h3 data-i18n="c_esp_t">ESP32 (DNS installer/helper)</h3><p data-i18n="c_esp_d" data-html>ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device.</p><p style="margin-top:10px"><a class="btn pink" href="esp32/" data-i18n="esp32_online">Open ESP32 online installer</a> <a class="btn" href="downloads/Ph5ve-ESP32-DNS-installer.zip" style="margin-left:6px" data-i18n="dl_pkg">Download package</a> <a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/esp32" style="margin-left:6px" data-i18n="esp32_src">ESP32 source</a></p></div>
+    <div class="card"><h3 data-i18n="c_esp_t">ESP32 (DNS installer/helper)</h3><p data-i18n="c_esp_d" data-html>ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device.</p><p style="margin-top:10px"><a class="btn pink" href="esp32/" data-i18n="esp32_online">Open ESP32 online installer</a> <a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/esp32" style="margin-left:6px" data-i18n="esp32_src">ESP32 source</a></p></div>
   </div>
   <p style="color:var(--muted); font-size:13px; margin-top:12px">All releases: <a href="https://github.com/skydoy/Ph5ve/releases">github.com/skydoy/Ph5ve/releases</a>. Embedded jailbreak supports PS5 <b>14.00–14.23</b> only. Other versions (1.00–13.60, 14.24–14.42) can use an external host via <code>-jb-dir</code>/<code>-jb-url</code>.</p>
 </div></section>
@@ -170,7 +170,7 @@ const LANGS={
     cta_dl:'Download / Choose your flavor', cta_support:'Support the project', cta_discord:'Join the Discord', cta_gh:'GitHub', cta_qs:'Quick start',
     nav_features:'Features', nav_downloads:'Downloads', nav_quickstart:'Quick start', nav_opennp:'OpenNP',
     dl_title:'Choose your flavor', dl_desc:'Download the latest Ph5ve package for your platform. After downloading, follow the quick start above.',
-    plat_title:'Platform status', dl_latest:'Download latest', esp32_online:'Open ESP32 online installer', dl_pkg:'Download package', rel_asset:'Release asset', esp32_src:'ESP32 source', android_proj:'Android project',
+    plat_title:'Platform status', dl_latest:'Download latest', esp32_online:'Open ESP32 online installer', rel_asset:'Release asset', esp32_src:'ESP32 source', android_proj:'Android project',
     what_title:'<span>What</span> it does', qs_title:'<span>Quick</span> start (Windows)', fw_title:'<span>Router</span> firewall (always on)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> from source',
     c_win_t:'Windows (x64)', c_win_d:'Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.',
@@ -207,7 +207,7 @@ const LANGS={
     cta_dl:'Descarregar / Escolhe a tua versão', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord', cta_gh:'GitHub', cta_qs:'Início rápido',
     nav_features:'Funcionalidades', nav_downloads:'Downloads', nav_quickstart:'Início rápido', nav_opennp:'OpenNP',
     dl_title:'Escolhe a tua versão', dl_desc:'Descarrega o pacote Ph5ve mais recente para a tua plataforma. Depois, segue o início rápido acima.',
-    plat_title:'Estado das plataformas', dl_latest:'Descarregar última versão', esp32_online:'Abrir instalador online ESP32', dl_pkg:'Descarregar pacote', rel_asset:'Asset da release', esp32_src:'Código ESP32', android_proj:'Projeto Android',
+    plat_title:'Estado das plataformas', dl_latest:'Descarregar última versão', esp32_online:'Abrir instalador online ESP32', rel_asset:'Asset da release', esp32_src:'Código ESP32', android_proj:'Projeto Android',
     what_title:'<span>O que</span> faz', qs_title:'<span>Início</span> rápido (Windows)', fw_title:'<span>Firewall</span> do router (sempre ativo)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Compilar</span> a partir do código',
     c_win_t:'Windows (x64)', c_win_d:'Recomendado para a maioria. Inclui <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'Para PCs/servidores. Corre com <code>sudo</code> ou setcap para portas 53/443.',
@@ -244,7 +244,7 @@ const LANGS={
     cta_dl:'Download / Version wählen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord', cta_gh:'GitHub', cta_qs:'Schnellstart',
     nav_features:'Funktionen', nav_downloads:'Downloads', nav_quickstart:'Schnellstart', nav_opennp:'OpenNP',
     dl_title:'Wähle deine Version', dl_desc:'Lade das neueste Ph5ve-Paket für deine Plattform herunter. Folge danach dem Schnellstart oben.',
-    plat_title:'Plattformstatus', dl_latest:'Neueste Version herunterladen', esp32_online:'ESP32-Online-Installer öffnen', dl_pkg:'Paket herunterladen', rel_asset:'Release-Asset', esp32_src:'ESP32-Quellcode', android_proj:'Android-Projekt',
+    plat_title:'Plattformstatus', dl_latest:'Neueste Version herunterladen', esp32_online:'ESP32-Online-Installer öffnen', rel_asset:'Release-Asset', esp32_src:'ESP32-Quellcode', android_proj:'Android-Projekt',
     what_title:'<span>Was</span> es macht', qs_title:'<span>Schnell</span>start (Windows)', fw_title:'<span>Router</span>-Firewall (immer aktiv)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> aus Quellcode',
     c_win_t:'Windows (x64)', c_win_d:'Empfohlen für die meisten Nutzer. Enthält <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'Für PCs/Server. Mit <code>sudo</code> oder setcap für Ports 53/443 ausführen.',

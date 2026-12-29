@@ -32,6 +32,12 @@
     <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="cta_support">Support the project</a>
     <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
   </div>
+  <div class="grid stats">
+    <div class="card"><b id="s-hubs">0</b><span data-i18n="s_hubs">Public hubs online</span></div>
+    <div class="card"><b id="s-online">0</b><span data-i18n="s_online">Users online</span></div>
+    <div class="card"><b id="s-accounts">0</b><span data-i18n="s_accounts">Accounts created</span></div>
+  </div>
+  <p class="note" id="s-none" data-i18n="s_none">There is no public hub online yet. The numbers appear here when the first one opens.</p>
 </div>
 
 <section id="features"><div class="wrap">
@@ -66,6 +72,8 @@ const LANGS={
     hero_title:'<b>Open</b><i>NP</i> — a nossa rede grátis',
     hero_desc:'Cria uma conta e abre salas com amigos, sem PSN. Já vem dentro do Ph5ve. Está em beta: ainda não dá para jogar online com ele.',
     cta_dl:'Descarregar o Ph5ve', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord',
+    s_hubs:'Hubs públicos online', s_online:'Utilizadores online', s_accounts:'Contas criadas',
+    s_none:'Ainda não há nenhum hub público online. Os números aparecem aqui quando o primeiro abrir.',
     what_title:'<span>O que</span> faz',
     f1t:'Contas', f1d:'Escolhe uma alcunha e uma palavra-passe. Sem conta PSN e sem pagar nada.',
     f2t:'Salas', f2d:'Cria uma sala, dá-lhe um nome e os teus amigos entram com um clique.',
@@ -81,6 +89,8 @@ const LANGS={
     hero_title:'<b>Open</b><i>NP</i> — unser kostenloses Netzwerk',
     hero_desc:'Erstelle ein Konto und öffne Räume mit Freunden, ohne PSN. Es steckt schon in Ph5ve. Es ist eine Beta: Online-Spielen geht damit noch nicht.',
     cta_dl:'Ph5ve herunterladen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord',
+    s_hubs:'Öffentliche Hubs online', s_online:'Nutzer online', s_accounts:'Erstellte Konten',
+    s_none:'Noch ist kein öffentlicher Hub online. Die Zahlen erscheinen hier, sobald der erste öffnet.',
     what_title:'<span>Was</span> es macht',
     f1t:'Konten', f1d:'Wähle einen Spitznamen und ein Passwort. Ohne PSN-Konto und ohne Kosten.',
     f2t:'Räume', f2d:'Erstelle einen Raum, gib ihm einen Namen, und deine Freunde treten mit einem Klick bei.',
@@ -94,5 +104,21 @@ const LANGS={
 };
 </script>
 <script src="../assets/site.js"></script>
+<script>
+// Public hubs, e.g. 'https://hub1.example.org'. Must be https (this page is https) and answer
+// GET /api/v1/stats with {"accounts":n,"online":n} and Access-Control-Allow-Origin: *.
+const HUBS=[];
+async function refreshStats(){
+  const all=await Promise.all(HUBS.map(h=>fetch(h+'/api/v1/stats',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)));
+  const up=all.filter(Boolean);
+  const sum=k=>up.length||!HUBS.length?up.reduce((t,x)=>t+(Number(x[k])||0),0):'–';
+  document.getElementById('s-hubs').textContent=up.length;
+  document.getElementById('s-online').textContent=sum('online');
+  document.getElementById('s-accounts').textContent=sum('accounts');
+  document.getElementById('s-none').hidden=up.length>0;
+}
+refreshStats();
+if(HUBS.length) setInterval(refreshStats,30000);
+</script>
 </body>
 </html>

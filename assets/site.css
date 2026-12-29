@@ -58,3 +58,4 @@ footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:
 .adv { border:1px solid var(--line); border-radius:14px; padding:0 18px; margin-top:26px; } .adv[open] { padding-bottom:18px; }
 .adv summary { padding:16px 0; font-size:17px; font-weight:700; cursor:pointer; } .adv .wrap { padding:0; }
 @media (max-width:640px) { header.top .wrap { height:auto; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; } nav { order:1; width:100%; } }
+.card .os { display:block; width:34px; height:34px; margin-bottom:10px; }

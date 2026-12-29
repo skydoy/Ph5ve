@@ -13,7 +13,7 @@
 
 > **Escopo:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (cadeia HenKatio, `JB-Henkatio/V1.0`, embutida no binário). Só para consolas que sejam tuas. Não atualizes o firmware da PS5.
 
-**Apoia o projeto:** se o Ph5ve ou o OpenNP te são úteis, podes ajudar a pagar servidores e hardware de teste em [buymeacoffee.com/ph5ve](https://buymeacoffee.com/ph5ve).
+**Apoia o projeto:** se o Ph5ve ou o OpenNP te são úteis, podes ajudar a pagar servidores e hardware de teste em [buymeacoffee.com/ph5ve](https://buymeacoffee.com/ph5ve) ou em [ko-fi.com/skydoy](https://ko-fi.com/skydoy).
 
 ---
 

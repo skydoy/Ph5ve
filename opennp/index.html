@@ -4,115 +4,94 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenNP — free network for homebrew PS5</title>
-<meta name="description" content="OpenNP is a free community network for homebrew PS5 consoles: pick a nickname, open a room and call your friends. Beta.">
-<meta property="og:title" content="OpenNP — free network for homebrew PS5">
-<meta property="og:description" content="Pick a nickname, open a room and call your friends. Beta.">
-<meta property="og:image" content="https://skydoy.github.io/Ph5ve/assets/social.png">
+<meta name="description" content="OpenNP is a free community network for homebrew PS5 consoles. Create an account and open rooms with friends. Beta.">
 <link rel="icon" href="../assets/opennp.svg">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
-<body class="np">
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="../assets/opennp.svg" alt=""><span><b>Open</b><i>NP</i></span></a>
-  <a class="link" href="#steps" data-i18n="nav_steps">How to</a>
-  <a class="link" href="#help" data-i18n="nav_help">Questions</a>
-  <a class="link" href="../">Ph5ve</a>
-  <div class="langs"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="de">DE</button></div>
-</div></header>
-
-<main>
-<div class="wrap hero">
-  <span class="beta" data-i18n="beta">Beta: you cannot play games online with it yet</span>
-  <h1 data-i18n="h1">A free network for homebrew PS5</h1>
-  <p class="lead" data-i18n="lead">Pick a nickname, open a room and call your friends. No PSN account, nothing to pay.</p>
-  <div class="cta"><a class="btn big" href="#steps" data-i18n="go">Try it in 3 steps</a></div>
-  <div class="scene">
-    <div class="screen"><strong data-i18n="sc_on">Your nickname</strong><span class="num">Rita</span></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="screen"><strong data-i18n="sc_rm">Room</strong><span class="num" data-i18n="sc_nm">Friday night</span><span data-i18n="sc_pl">3 of 4 players</span></div>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../assets/opennp.svg" alt=""> <span><b>Open</b><i>NP</i></span></a>
+    <nav>
+      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="../">Ph5ve</a>
+    </nav>
+    <div class="langs">
+      <a class="on" href="#" data-langbtn="en" onclick="setLang('en');return false;">EN</a>
+      <a href="#" data-langbtn="pt" onclick="setLang('pt');return false;">PT</a>
+      <a href="#" data-langbtn="de" onclick="setLang('de');return false;">DE</a>
+    </div>
   </div>
-  <p class="small" data-i18n="sc_ex">This is an example.</p>
+</header>
+
+<div class="wrap hero">
+  <img class="ban" src="../assets/opennp-banner.svg" alt="OpenNP">
+  <h1 data-i18n="hero_title" data-html><b>Open</b><i>NP</i> — our free network</h1>
+  <p data-i18n="hero_desc">Create an account and open rooms with friends, without PSN. It already comes inside Ph5ve. It is in beta: you cannot play games online with it yet.</p>
+  <div class="cta">
+    <a class="btn pink" href="../#downloads" data-i18n="cta_dl">Download Ph5ve</a>
+    <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="cta_support">Support the project</a>
+    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
+  </div>
 </div>
 
-<section class="wrap" id="steps">
-  <h2 data-i18n="st_t">Try it in 3 steps</h2>
-  <ol class="steps">
-    <li><div><h3 data-i18n="s1_t">Open Ph5ve on your computer</h3>
-      <p data-i18n="s1_d">OpenNP comes inside Ph5ve, so there is nothing else to install. <a href="../">Get Ph5ve here</a>.</p></div></li>
-    <li><div><h3 data-i18n="s2_t">Create your account</h3>
-      <p data-i18n="s2_d">Open <code>http://localhost:8080/np/</code> in your browser. Choose a nickname and a password, then press <b>Criar conta</b> (create account).</p>
-      <p data-i18n="s2_e">Use a password that you do not use anywhere else.</p></div></li>
-    <li><div><h3 data-i18n="s3_t">Create a room and call your friends</h3>
-      <p data-i18n="s3_d">Give the room a name and press <b>Criar sala</b> (create room).</p>
-      <p data-i18n="s3_e">Friends on the same Wi-Fi open <code>http://NUMBER:8080/np/</code>, using the number Ph5ve shows, and press <b>Entrar</b> (join).</p></div></li>
-  </ol>
-</section>
-
-<section class="wrap">
-  <h2 data-i18n="n_t">What you can do today</h2>
-  <div class="two">
-    <div class="box yes"><h3 data-i18n="y_t">Works now</h3><ul>
-      <li data-i18n="y1">Create an account with a nickname</li><li data-i18n="y2">See how many people are online</li><li data-i18n="y3">Create rooms and join them</li></ul></div>
-    <div class="box no"><h3 data-i18n="x_t">Not yet</h3><ul>
-      <li data-i18n="x1">Play games online with other people</li><li data-i18n="x2">Meet people outside your home network</li><li data-i18n="x3">Recover a lost password</li></ul></div>
+<section id="features"><div class="wrap">
+  <h2 data-i18n="what_title" data-html><span>What</span> it does</h2>
+  <div class="grid">
+    <div class="card"><h3 data-i18n="f1t">Accounts</h3><p data-i18n="f1d">Choose a nickname and a password. No PSN account and nothing to pay.</p></div>
+    <div class="card"><h3 data-i18n="f2t">Rooms</h3><p data-i18n="f2d">Create a room, give it a name, and your friends join with one click.</p></div>
+    <div class="card"><h3 data-i18n="f3t">Not yet</h3><p data-i18n="f3d">Playing games online, and meeting people outside your home network.</p></div>
   </div>
-</section>
+</div></section>
 
-<section class="wrap" id="help">
-  <h2 data-i18n="h_t">Questions</h2>
-  <details><summary data-i18n="q1">Is this PSN?</summary><div data-i18n="a1"><p>No. OpenNP is a separate community network. It does not use PSN accounts or Sony servers.</p></div></details>
-  <details><summary data-i18n="q2">My account disappeared</summary><div data-i18n="a2"><p>For now, accounts and rooms last only while Ph5ve is open on that computer. If you close it, create the account again.</p></div></details>
-  <details><summary data-i18n="q3">My friend cannot open the page</summary><div data-i18n="a3"><p>Check that you are both on the same network, that Ph5ve is open on your computer, and that your friend typed the number Ph5ve shows, not <code>localhost</code>.</p></div></details>
-  <details><summary data-i18n="q4">Technical details</summary><div><a href="https://github.com/skydoy/Ph5ve/blob/main/docs/OPENNP.md" data-i18n="t1">Read the OpenNP documentation</a></div></details>
-</section>
-
-<section class="wrap">
-  <h2 data-i18n="c_t">Follow the beta</h2>
-  <div class="cta" style="justify-content:flex-start">
-    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ"><img src="../assets/discord.svg" alt=""><span data-i18n="discord">Join the Discord</span></a>
-    <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="support">Support the project</a>
+<section id="quickstart"><div class="wrap">
+  <h2 data-i18n="qs_title" data-html><span>Quick</span> start</h2>
+  <div class="grid two">
+    <div class="card"><h3 data-i18n="q1t">1 · You</h3><ol data-i18n="q1" data-html><li>Open Ph5ve on your computer.</li><li>Open <code>http://localhost:8080/np/</code> in your browser.</li><li>Choose a nickname and a password and press <b>Criar conta</b> (create account).</li><li>Give the room a name and press <b>Criar sala</b> (create room).</li></ol></div>
+    <div class="card"><h3 data-i18n="q2t">2 · Your friends, on the same Wi-Fi</h3><ol data-i18n="q2" data-html><li>Open <code>http://NUMBER:8080/np/</code>, using the number Ph5ve shows on your computer.</li><li>Create their account.</li><li>Press <b>Entrar</b> (join) in your room.</li></ol></div>
   </div>
-</section>
-</main>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px" data-i18n="q_end">Use a password that you do not use anywhere else. Accounts and rooms disappear when you close Ph5ve.</p>
+</div></section>
 
-<footer><div class="wrap"><span data-i18n="foot">Only for consoles you own. Not affiliated with Sony.</span> OpenNP · Skydoy &amp; KernelKatio · <a href="https://github.com/skydoy/Ph5ve">GitHub</a></div></footer>
+<footer><div class="wrap">
+  <div>OpenNP — Skydoy &amp; KernelKatio · <a href="https://github.com/skydoy/Ph5ve/blob/main/docs/OPENNP.md" data-i18n="docs">Technical documentation</a></div>
+  <div data-i18n="foot">Only for consoles you own · Not affiliated with Sony</div>
+</div></footer>
 
 <script>
-const LANGS = {
-pt: {
-  nav_steps:'Como fazer', nav_help:'Perguntas',
-  beta:'Beta: ainda não dá para jogar online com isto',
-  h1:'Uma rede grátis para a PS5 com homebrew', lead:'Escolhes uma alcunha, abres uma sala e chamas os amigos. Sem conta PSN e sem pagar nada.',
-  go:'Experimentar em 3 passos', sc_on:'A tua alcunha', sc_rm:'Sala', sc_nm:'Sexta à noite', sc_pl:'3 de 4 jogadores', sc_ex:'Isto é um exemplo.',
-  st_t:'Experimenta em 3 passos',
-  s1_t:'Abre o Ph5ve no computador', s1_d:'O OpenNP já vem dentro do Ph5ve, por isso não instalas mais nada. <a href="../">Descarrega o Ph5ve aqui</a>.',
-  s2_t:'Cria a tua conta', s2_d:'Abre <code>http://localhost:8080/np/</code> no browser. Escolhe uma alcunha e uma palavra-passe e carrega em <b>Criar conta</b>.', s2_e:'Usa uma palavra-passe que não uses em mais lado nenhum.',
-  s3_t:'Cria uma sala e chama os amigos', s3_d:'Dá um nome à sala e carrega em <b>Criar sala</b>.', s3_e:'Os amigos no mesmo Wi-Fi abrem <code>http://NÚMERO:8080/np/</code>, com o número que o Ph5ve mostra, e carregam em <b>Entrar</b>.',
-  n_t:'O que já podes fazer', y_t:'Já funciona', y1:'Criar uma conta com alcunha', y2:'Ver quantas pessoas estão online', y3:'Criar salas e entrar nelas',
-  x_t:'Ainda não', x1:'Jogar online com outras pessoas', x2:'Encontrar pessoas fora da rede de tua casa', x3:'Recuperar uma palavra-passe perdida',
-  h_t:'Perguntas', q1:'Isto é a PSN?', a1:'<p>Não. O OpenNP é uma rede separada, feita pela comunidade. Não usa contas PSN nem servidores da Sony.</p>',
-  q2:'A minha conta desapareceu', a2:'<p>Por agora, as contas e as salas só duram enquanto o Ph5ve está aberto nesse computador. Se o fechares, cria a conta outra vez.</p>',
-  q3:'O meu amigo não consegue abrir a página', a3:'<p>Confirma que estão os dois na mesma rede, que o Ph5ve está aberto no teu computador e que o teu amigo escreveu o número que o Ph5ve mostra, e não <code>localhost</code>.</p>',
-  q4:'Detalhes técnicos', t1:'Ler a documentação do OpenNP',
-  c_t:'Acompanha o beta', discord:'Entrar no Discord', support:'Apoiar o projeto', foot:'Só para consolas que são tuas. Sem ligação à Sony.'
-},
-de: {
-  nav_steps:'Anleitung', nav_help:'Fragen',
-  beta:'Beta: Online-Spielen geht damit noch nicht',
-  h1:'Ein kostenloses Netzwerk für Homebrew-PS5', lead:'Wähle einen Spitznamen, öffne einen Raum und lade Freunde ein. Ohne PSN-Konto und ohne Kosten.',
-  go:'In 3 Schritten ausprobieren', sc_on:'Dein Spitzname', sc_rm:'Raum', sc_nm:'Freitagabend', sc_pl:'3 von 4 Spielern', sc_ex:'Das ist ein Beispiel.',
-  st_t:'In 3 Schritten ausprobieren',
-  s1_t:'Öffne Ph5ve auf dem Computer', s1_d:'OpenNP steckt schon in Ph5ve, du musst nichts weiter installieren. <a href="../">Ph5ve hier herunterladen</a>.',
-  s2_t:'Erstelle dein Konto', s2_d:'Öffne <code>http://localhost:8080/np/</code> im Browser. Wähle Spitznamen und Passwort und drücke <b>Criar conta</b> (Konto erstellen).', s2_e:'Nimm ein Passwort, das du sonst nirgends benutzt.',
-  s3_t:'Erstelle einen Raum und lade Freunde ein', s3_d:'Gib dem Raum einen Namen und drücke <b>Criar sala</b> (Raum erstellen).', s3_e:'Freunde im selben WLAN öffnen <code>http://ZAHL:8080/np/</code> mit der Zahl, die Ph5ve anzeigt, und drücken <b>Entrar</b> (beitreten).',
-  n_t:'Was heute schon geht', y_t:'Geht schon', y1:'Konto mit Spitznamen erstellen', y2:'Sehen, wie viele online sind', y3:'Räume erstellen und beitreten',
-  x_t:'Noch nicht', x1:'Online mit anderen spielen', x2:'Leute außerhalb deines Heimnetzes treffen', x3:'Ein verlorenes Passwort wiederherstellen',
-  h_t:'Fragen', q1:'Ist das PSN?', a1:'<p>Nein. OpenNP ist ein eigenes Netzwerk der Community. Es nutzt keine PSN-Konten und keine Sony-Server.</p>',
-  q2:'Mein Konto ist verschwunden', a2:'<p>Konten und Räume bestehen vorerst nur, solange Ph5ve auf diesem Computer läuft. Wenn du es schließt, erstelle das Konto neu.</p>',
-  q3:'Mein Freund kann die Seite nicht öffnen', a3:'<p>Prüft, ob ihr im selben Netzwerk seid, ob Ph5ve auf deinem Computer läuft und ob dein Freund die Zahl aus Ph5ve eingegeben hat, nicht <code>localhost</code>.</p>',
-  q4:'Technische Details', t1:'OpenNP-Dokumentation lesen',
-  c_t:'Verfolge die Beta', discord:'Zum Discord', support:'Projekt unterstützen', foot:'Nur für Konsolen, die dir gehören. Keine Verbindung zu Sony.'
-}};
+// English is the text in the HTML above.
+const LANGS={
+  en:Object.fromEntries([...document.querySelectorAll('[data-i18n]')].map(e=>[e.dataset.i18n,e.innerHTML])),
+  pt:{
+    nav_features:'Funcionalidades', nav_quickstart:'Início rápido',
+    hero_title:'<b>Open</b><i>NP</i> — a nossa rede grátis',
+    hero_desc:'Cria uma conta e abre salas com amigos, sem PSN. Já vem dentro do Ph5ve. Está em beta: ainda não dá para jogar online com ele.',
+    cta_dl:'Descarregar o Ph5ve', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord',
+    what_title:'<span>O que</span> faz',
+    f1t:'Contas', f1d:'Escolhe uma alcunha e uma palavra-passe. Sem conta PSN e sem pagar nada.',
+    f2t:'Salas', f2d:'Cria uma sala, dá-lhe um nome e os teus amigos entram com um clique.',
+    f3t:'Ainda não', f3d:'Jogar online e encontrar pessoas fora da rede de tua casa.',
+    qs_title:'<span>Início</span> rápido',
+    q1t:'1 · Tu', q1:'<li>Abre o Ph5ve no computador.</li><li>Abre <code>http://localhost:8080/np/</code> no browser.</li><li>Escolhe uma alcunha e uma palavra-passe e carrega em <b>Criar conta</b>.</li><li>Dá um nome à sala e carrega em <b>Criar sala</b>.</li>',
+    q2t:'2 · Os teus amigos, no mesmo Wi-Fi', q2:'<li>Abrem <code>http://NÚMERO:8080/np/</code>, com o número que o Ph5ve mostra no teu computador.</li><li>Criam a conta deles.</li><li>Carregam em <b>Entrar</b> na tua sala.</li>',
+    q_end:'Usa uma palavra-passe que não uses em mais lado nenhum. As contas e as salas desaparecem quando fechas o Ph5ve.',
+    docs:'Documentação técnica', foot:'Só para consolas que são tuas · Sem ligação à Sony'
+  },
+  de:{
+    nav_features:'Funktionen', nav_quickstart:'Schnellstart',
+    hero_title:'<b>Open</b><i>NP</i> — unser kostenloses Netzwerk',
+    hero_desc:'Erstelle ein Konto und öffne Räume mit Freunden, ohne PSN. Es steckt schon in Ph5ve. Es ist eine Beta: Online-Spielen geht damit noch nicht.',
+    cta_dl:'Ph5ve herunterladen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord',
+    what_title:'<span>Was</span> es macht',
+    f1t:'Konten', f1d:'Wähle einen Spitznamen und ein Passwort. Ohne PSN-Konto und ohne Kosten.',
+    f2t:'Räume', f2d:'Erstelle einen Raum, gib ihm einen Namen, und deine Freunde treten mit einem Klick bei.',
+    f3t:'Noch nicht', f3d:'Online spielen und Leute außerhalb deines Heimnetzes treffen.',
+    qs_title:'<span>Schnell</span>start',
+    q1t:'1 · Du', q1:'<li>Öffne Ph5ve auf dem Computer.</li><li>Öffne <code>http://localhost:8080/np/</code> im Browser.</li><li>Wähle Spitznamen und Passwort und drücke <b>Criar conta</b> (Konto erstellen).</li><li>Gib dem Raum einen Namen und drücke <b>Criar sala</b> (Raum erstellen).</li>',
+    q2t:'2 · Deine Freunde, im selben WLAN', q2:'<li>Öffnen <code>http://ZAHL:8080/np/</code> mit der Zahl, die Ph5ve auf deinem Computer zeigt.</li><li>Erstellen ihr Konto.</li><li>Drücken <b>Entrar</b> (beitreten) in deinem Raum.</li>',
+    q_end:'Nimm ein Passwort, das du sonst nirgends benutzt. Konten und Räume verschwinden, wenn du Ph5ve schließt.',
+    docs:'Technische Dokumentation', foot:'Nur für Konsolen, die dir gehören · Keine Verbindung zu Sony'
+  }
+};
 </script>
 <script src="../assets/site.js"></script>
 </body>

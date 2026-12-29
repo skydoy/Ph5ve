@@ -1,15 +1,11 @@
-// English lives in the HTML; each page defines LANGS = { pt:{...}, de:{...} }.
-const EN = {};
-document.querySelectorAll('[data-i18n]').forEach(el => EN[el.dataset.i18n] = el.innerHTML);
-function setLang(l) {
-  document.documentElement.lang = l;
-  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
-  document.querySelectorAll('[data-i18n]').forEach(el => el.innerHTML = (LANGS[l] || EN)[el.dataset.i18n] ?? EN[el.dataset.i18n]);
+function setLang(l){
+  localStorage.setItem('ph5ve_site_lang',l);
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-langbtn]').forEach(a=>a.classList.toggle('on',a.dataset.langbtn===l));
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k=el.getAttribute('data-i18n');
+    const v=(LANGS[l]&&LANGS[l][k])||(LANGS.en[k]);
+    if(v!==undefined){ if(el.hasAttribute('data-html')) el.innerHTML=v; else el.textContent=v; }
+  });
 }
-document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
-  setLang(b.dataset.lang);
-  try { localStorage.setItem('ph5ve_site_lang', b.dataset.lang); } catch {}
-}));
-let saved; try { saved = localStorage.getItem('ph5ve_site_lang'); } catch {}
-const first = saved || navigator.language.slice(0, 2);
-setLang(LANGS[first] ? first : 'en');
+document.addEventListener('DOMContentLoaded',()=>setLang(localStorage.getItem('ph5ve_site_lang')||(LANGS[navigator.language.slice(0,2)]?navigator.language.slice(0,2):'en')));

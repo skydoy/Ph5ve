@@ -3,152 +3,259 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ph5ve — PS5 jailbreak in 3 steps</title>
-<meta name="description" content="Jailbreak your PS5 from your own computer in 3 steps, with firmware updates blocked. Free, for Windows, Mac, Linux and Android.">
-<meta property="og:title" content="Ph5ve — PS5 jailbreak in 3 steps">
-<meta property="og:description" content="One free program on your computer, one number on your PS5.">
-<meta property="og:image" content="https://skydoy.github.io/Ph5ve/assets/social.png">
+<title>Ph5ve — the PS5 hive · offline installer + firewall</title>
+<meta name="description" content="Ph5ve is the PS5 hive: offline jailbreak installer, firmware-update firewall, local DNS/HTTPS host, OpenNP community hub and router/TV LG exports. Windows, Linux, macOS, Android, ESP32.">
+<meta property="og:title" content="Ph5ve — the PS5 hive">
+<meta property="og:description" content="Instalador offline + firewall para PS5 · OpenNP integrado">
+<meta property="og:image" content="assets/social.png">
 <link rel="icon" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
-<header><div class="wrap">
-  <a class="brand" href="./"><img src="assets/logo.svg" alt=""><span><b>Ph</b><i>5</i>ve</span></a>
-  <a class="link" href="#steps" data-i18n="nav_steps">How to</a>
-  <a class="link" href="#help" data-i18n="nav_help">Help</a>
-  <a class="link" href="opennp/">OpenNP</a>
-  <div class="langs"><button data-lang="en">EN</button><button data-lang="pt">PT</button><button data-lang="de">DE</button></div>
-</div></header>
-
-<main>
-<div class="wrap hero" id="downloads">
-  <h1 data-i18n="h1">Jailbreak your PS5 in 3 steps</h1>
-  <p class="lead" data-i18n="lead">Open one free program on your computer and type one number on your PS5. Ph5ve does the rest and blocks PS5 updates while you use it.</p>
-  <div class="cta"><a class="btn big" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-windows-amd64.zip" data-i18n="dl">Download for Windows</a></div>
-  <details>
-    <summary data-i18n="other">I have a Mac, Linux or Android</summary>
-    <div><ul>
-      <li><a href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-arm64.zip">Mac (M1, M2, M3, M4)</a></li>
-      <li><a href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-amd64.zip">Mac (Intel)</a></li>
-      <li><a href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-amd64.zip">Linux (PC)</a></li>
-      <li><a href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm64.zip">Raspberry Pi (64-bit)</a></li>
-      <li><a href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm.zip">Raspberry Pi (32-bit)</a></li>
-      <li><a href="https://github.com/skydoy/Ph5ve/tree/main/platform/android">Android</a></li>
-    </ul>
-    <p style="margin-top:12px" data-i18n="other_note">On these you start Ph5ve from the terminal: <code>chmod +x ph5ve && sudo ./ph5ve</code>. Android is for advanced users.</p></div>
-  </details>
-  <div class="scene">
-    <div class="screen"><strong data-i18n="sc_pc">Your computer shows a number</strong><span class="num">192.168.1.50</span></div>
-    <div class="arrow" aria-hidden="true">→</div>
-    <div class="screen"><strong data-i18n="sc_ps">You type it on the PS5, in Primary DNS</strong><span class="num">192.168.1.50</span></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.svg" alt=""> <span><b>Ph</b><i>5</i>ve</span></a>
+    <nav>
+      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="opennp/" data-i18n="nav_opennp">OpenNP</a><a href="#downloads" data-i18n="nav_downloads">Downloads</a><a href="#advanced" data-i18n="nav_adv">Advanced</a>
+    </nav>
+    <div class="langs">
+      <a class="on" href="#" data-langbtn="en" onclick="setLang('en');return false;">EN</a>
+      <a href="#" data-langbtn="pt" onclick="setLang('pt');return false;">PT</a>
+      <a href="#" data-langbtn="de" onclick="setLang('de');return false;">DE</a>
+    </div>
   </div>
-  <p class="small" data-i18n="sc_ex">This number is an example. Yours will be different.</p>
+</header>
+
+<div class="wrap hero">
+  <img class="ban" src="assets/banner.svg" alt="Ph5ve — The PS5 hive · offline installer + firewall">
+  <h1 data-i18n="hero_title" data-html><b>Ph</b><i>5</i>ve — the PS5 hive</h1>
+  <p data-i18n="hero_desc" data-html>Jailbreak your PS5 from your own computer. Open one program, type one number on the PS5, and that's it. Ph5ve also blocks PS5 updates while you use it.</p>
+  <div class="cta">
+    <a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest" data-i18n="cta_dl">Download (Releases)</a>
+    <a class="btn" href="https://github.com/skydoy/Ph5ve" data-i18n="cta_gh">GitHub</a>
+    <a class="btn" href="https://github.com/skydoy/Ph5ve/blob/main/README.md" data-i18n="cta_docs">Read the docs</a>
+    <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="cta_support">Support the project</a>
+    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
+  </div>
+  <div class="chips">
+    <span class="chip c">PS5 14.00 · 14.10 · 14.20 · 14.22 · 14.23</span>
+    <span class="chip p">Single executable</span>
+    <span class="chip c">Offline + Firewall</span>
+    <span class="chip a">MIT license</span>
+    <span class="chip g">OpenNP built in</span>
+  </div>
 </div>
 
-<section class="wrap" id="check">
-  <h2 data-i18n="ck_t">First, check your PS5 version</h2>
-  <div class="box">
-    <p data-i18n="ck_d">The jailbreak works only on these versions:</p>
-    <ul class="vers"><li>14.00</li><li>14.10</li><li>14.20</li><li>14.22</li><li>14.23</li></ul>
-    <p class="small" data-i18n="ck_h">To see yours, on the PS5: <span class="path">Settings → System → System Software → Console Information</span>.</p>
+<section id="features"><div class="wrap">
+  <h2 data-i18n="what_title" data-html><span>What</span> it does</h2>
+  <div class="grid">
+    <div class="card"><h3 data-i18n="f1t">Offline jailbreak</h3><p data-i18n="f1d" data-html>The jailbreak comes from your computer. The PS5 does not need the internet.</p></div>
+    <div class="card"><h3 data-i18n="f2t">Blocks updates</h3><p data-i18n="f2d" data-html>While the PS5 uses Ph5ve, it cannot download updates that would stop the jailbreak.</p></div>
+    <div class="card"><h3 data-i18n="f3t">OpenNP built in</h3><p data-i18n="f3d" data-html>Our community network, in beta: create an account and open rooms with friends. <a href="opennp/">See OpenNP</a></p></div>
+    <div class="card"><h3 data-i18n="f4t">Simple panel</h3><p data-i18n="f4d" data-html>A page on your computer shows the number to type on the PS5 and if everything is working.</p></div>
+    <div class="card"><h3 data-i18n="f5t">Keep PSN if you want</h3><p data-i18n="f5d" data-html>By default the PS5 has no internet. An advanced mode keeps the internet on and blocks only the updates.</p></div>
+    <div class="card"><h3 data-i18n="f6t">Works on your device</h3><p data-i18n="f6d" data-html>Windows, Mac, Linux, Raspberry Pi and Android.</p></div>
   </div>
-  <div class="box warn" data-i18n="ck_w"><b>Do not update your PS5.</b> A newer version can stop the jailbreak from working, and you cannot go back.</div>
-</section>
+</div></section>
 
-<section class="wrap" id="steps">
-  <h2 data-i18n="st_t">The 3 steps</h2>
-  <ol class="steps">
-    <li><div><h3 data-i18n="s1_t">Open Ph5ve on your computer</h3>
-      <p data-i18n="s1_d">Unzip the file you downloaded and double-click <b>INICIAR-Ph5ve</b>. When Windows asks for permission, choose <b>Yes</b>.</p>
-      <p data-i18n="s1_e">Then open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</p></div></li>
-    <li><div><h3 data-i18n="s2_t">Type the number on your PS5</h3>
-      <p data-i18n="s2_d">Go to <span class="path">Settings → Network → Set Up Internet Connection</span> and edit your connection.</p>
-      <p data-i18n="s2_e">In <b>Primary DNS</b>, type the number. Leave <b>Secondary DNS</b> empty and save.</p></div></li>
-    <li><div><h3 data-i18n="s3_t">Open the User's Guide</h3>
-      <p data-i18n="s3_d">On the PS5, go to <span class="path">Settings → User's Guide</span>. The jailbreak starts by itself. Wait until it finishes.</p></div></li>
-  </ol>
-</section>
-
-<section class="wrap" id="help">
-  <h2 data-i18n="h_t">Something went wrong?</h2>
-  <details><summary data-i18n="q1">Nothing happens in the User's Guide</summary><div data-i18n="a1"><p>Check that the computer and the PS5 are on the same network, that Ph5ve is still open, and that the number on the PS5 is exactly the one Ph5ve shows. Then close the User's Guide and open it again.</p></div></details>
-  <details><summary data-i18n="q2">It says "Unsupported firmware"</summary><div data-i18n="a2"><p>Your PS5 version is not on the list above, so this jailbreak does not work on it. Do not update to try to fix it: ask on Discord first.</p></div></details>
-  <details><summary data-i18n="q3">My PS5 has no internet now</summary><div data-i18n="a3"><p>That is normal while the PS5 uses the Ph5ve number. When you finish, set the DNS on the PS5 back to Automatic. From then on Ph5ve no longer blocks updates, so refuse any update the PS5 offers.</p></div></details>
-  <details><summary data-i18n="q4">Do I have to do it again after I turn off the PS5?</summary><div data-i18n="a4"><p>Yes. The jailbreak ends when the PS5 restarts, so repeat the steps.</p></div></details>
-  <details><summary data-i18n="q5">Advanced options</summary><div><ul>
-    <li><a href="https://github.com/skydoy/Ph5ve/blob/main/README.md" data-i18n="x1">Full guide: modes, router blocking, building from source</a></li>
-    <li><a href="https://github.com/skydoy/Ph5ve/blob/main/docs/COMPATIBILITY.md" data-i18n="x2">Other PS5 versions, including 13.60</a></li>
-    <li><a href="esp32/" data-i18n="x3">ESP32 installer</a></li>
-    <li><a href="https://github.com/skydoy/Ph5ve/blob/main/platform/lgtv/README.md" data-i18n="x4">Block updates on an LG TV</a></li>
-    <li><a href="https://github.com/skydoy/Ph5ve/releases" data-i18n="x5">All downloads</a></li>
-  </ul></div></details>
-</section>
-
-<section class="wrap">
-  <h2 data-i18n="c_t">Need help, or want to help?</h2>
-  <div class="cta" style="justify-content:flex-start">
-    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ"><img src="assets/discord.svg" alt=""><span data-i18n="discord">Ask on Discord</span></a>
-    <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="support">Support the project</a>
-    <a class="btn" href="opennp/" data-i18n="np">See OpenNP, our network</a>
+<section id="quickstart"><div class="wrap">
+  <h2 data-i18n="qs_title" data-html><span>Quick</span> start (Windows)</h2>
+  <div class="grid two">
+    <div class="card"><h3 data-i18n="q1t">1 · On your computer</h3><ol data-i18n="q1" data-html><li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li></ol></div>
+    <div class="card"><h3 data-i18n="q2t">2 · On the PS5</h3><ol data-i18n="q2" data-html><li>Go to <b>Settings → Network → Set Up Internet Connection</b> and edit your connection.</li><li>In <b>Primary DNS</b>, type the number. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide</b>. The jailbreak starts by itself.</li></ol></div>
   </div>
-</section>
-</main>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px" data-i18n="q_end">When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.</p>
+</div></section>
 
-<footer><div class="wrap"><span data-i18n="foot">Only for consoles you own.</span> Ph5ve · Skydoy &amp; KernelKatio · <a href="https://github.com/skydoy/Ph5ve">GitHub</a></div></footer>
+<section id="downloads"><div class="wrap">
+  <h2><span data-i18n="dl_title">Choose your flavor</span></h2>
+  <p style="color:var(--muted); margin:0 0 14px" data-i18n="dl_desc">Download the latest Ph5ve package for your platform. After downloading, follow the quick start above.</p>
+  <div class="grid">
+    <div class="card"><h3 data-i18n="c_win_t">Windows (x64)</h3><p data-i18n="c_win_d" data-html>Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.</p><p style="margin-top:10px"><a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-windows-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><h3 data-i18n="c_lx_t">Linux (x64)</h3><p data-i18n="c_lx_d" data-html>For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><h3 data-i18n="c_rpi_t">Linux (arm64) / Raspberry Pi</h3><p data-i18n="c_rpi_d">For Raspberry Pi 64-bit and arm64 devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><h3 data-i18n="c_arm_t">Linux (arm)</h3><p data-i18n="c_arm_d">For 32-bit ARM devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><h3 data-i18n="c_macm_t">macOS (Apple Silicon)</h3><p data-i18n="c_macm_d">For M1/M2/M3/M4 Macs.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-arm64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><h3 data-i18n="c_maci_t">macOS (Intel)</h3><p data-i18n="c_maci_d">For Intel Macs.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-darwin-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+  </div>
+  <div class="grid two" style="margin-top:14px">
+    <div class="card"><h3 data-i18n="c_and_t">Android (Termux)</h3><p data-i18n="c_and_d" data-html>Advanced: run the Linux arm64 binary inside Termux. APK source project is in <code>platform/android/</code> (build with Android Studio).</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/android" data-i18n="android_proj">Android project</a></p></div>
+    <div class="card"><h3 data-i18n="c_esp_t">ESP32 (DNS installer/helper)</h3><p data-i18n="c_esp_d" data-html>ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device.</p><p style="margin-top:10px"><a class="btn pink" href="esp32/" data-i18n="esp32_online">Open ESP32 online installer</a> <a class="btn" href="downloads/Ph5ve-ESP32-DNS-installer.zip" style="margin-left:6px" data-i18n="dl_pkg">Download package</a> <a class="btn" href="https://github.com/skydoy/Ph5ve/tree/main/platform/esp32" style="margin-left:6px" data-i18n="esp32_src">ESP32 source</a></p></div>
+  </div>
+  <p style="color:var(--muted); font-size:13px; margin-top:12px">All releases: <a href="https://github.com/skydoy/Ph5ve/releases">github.com/skydoy/Ph5ve/releases</a>. Embedded jailbreak supports PS5 <b>14.00–14.23</b> only. Other versions (1.00–13.60, 14.24–14.42) can use an external host via <code>-jb-dir</code>/<code>-jb-url</code>.</p>
+</div></section>
+
+<div class="wrap"><details class="adv" id="advanced"><summary data-i18n="adv">Advanced options</summary>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">No admin? <code>ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0</code> and open <code>https://IP:8443/</code> on the PS5; keep update blocking on the router.</p>
+
+<section id="firewall"><div class="wrap">
+  <h2 data-i18n="fw_title" data-html><span>Router</span> firewall (always on)</h2>
+  <table>
+    <tr><th>File</th><th>Where to use</th></tr>
+    <tr><td>dnsmasq.conf</td><td>OpenWrt, Pi-hole (dnsmasq), routers with dnsmasq</td></tr>
+    <tr><td>adguard-home.txt</td><td>AdGuard Home (User's Guide rewrite created in the UI)</td></tr>
+    <tr><td>hosts.txt</td><td>Hosts files, Pi-hole as adlist</td></tr>
+    <tr><td>lg-tv-hosts.txt</td><td>LG webOS TV protection without root</td></tr>
+  </table>
+</div></section>
+
+<section id="opennp"><div class="wrap">
+  <h2 data-i18n="np_title" data-html><span>OpenNP</span> — Play-Mesh</h2>
+  <div class="grid">
+    <div class="card"><h3>Accounts &amp; presence</h3><p><code>POST /np/api/register</code>, <code>/login</code>, <code>/heartbeat</code>, <code>GET /np/api/users</code></p></div>
+    <div class="card"><h3>Lobbies</h3><p><code>GET|POST /np/api/rooms</code>, <code>/join</code>, <code>/leave</code>, <code>/kick</code></p></div>
+    <div class="card"><h3>Signaling</h3><p><code>GET /np/ws?room=&lt;id&gt;&amp;token=&lt;token&gt;</code> — relays offer/answer/ICE inside the room; game traffic stays P2P.</p></div>
+  </div>
+</div></section>
+
+<section id="platforms"><div class="wrap">
+  <h2><span data-i18n="plat_title">Platform status</span></h2>
+  <table>
+    <tr><th>Platform</th><th>Status</th><th>How</th></tr>
+    <tr><td>Windows (x64)</td><td>Official build target / smoke-tested</td><td><code>dist/windows-amd64/</code> → <code>INICIAR-Ph5ve.bat</code></td></tr>
+    <tr><td>Linux (x64/arm64/arm)</td><td>Official build target + systemd</td><td><code>build/build.sh</code>, <code>platform/linux/</code></td></tr>
+    <tr><td>macOS (x64/arm64)</td><td>Official build target</td><td><code>build/build.sh darwin-arm64</code></td></tr>
+    <tr><td>Android (Termux)</td><td>Official build target (advanced)</td><td>Run Linux arm64 binary in Termux</td></tr>
+    <tr><td>Android (APK)</td><td>Source project included (build with Android Studio)</td><td><code>platform/android/</code></td></tr>
+    <tr><td>ESP32</td><td>DNS helper sketch included (not tested on hardware)</td><td><code>platform/esp32/</code> (set PS5 DNS to ESP32)</td></tr>
+    <tr><td>LG webOS TV</td><td>Hosts export + script for rooted TVs</td><td><code>platform/lgtv/README.md</code></td></tr>
+    <tr><td>iOS</td><td>Not a viable host; use PC/Android as host</td><td><code>docs/IDEAS.md</code></td></tr>
+  </table>
+</div></section>
+
+<section id="build"><div class="wrap">
+  <h2 data-i18n="build_title" data-html><span>Build</span> from source</h2>
+  <div class="grid two">
+    <div class="card"><h3>Windows (PowerShell)</h3><pre>.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64
+.\build\build.ps1 -Targets all</pre></div>
+    <div class="card"><h3>Linux / macOS</h3><pre>./build/build.sh all
+cd core &amp;&amp; go test ./...</pre></div>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">Requires Go 1.22+ (tested with 1.27.5). No CGO. The site + TLS material from <code>JB-Henkatio/V1.0</code> are embedded into the binary.</p>
+</div></section>
+
+</details></div>
+
+<footer><div class="wrap">
+  <div>Ph5ve — Skydoy &amp; KernelKatio · MIT · <a href="https://github.com/skydoy/Ph5ve">github.com/skydoy/Ph5ve</a></div>
+  <div>Only for consoles you own · Do not update your PS5 firmware · <a href="#features">Back to top</a></div>
+</div></footer>
 
 <script>
-const LANGS = {
-pt: {
-  nav_steps:'Como fazer', nav_help:'Ajuda',
-  h1:'Jailbreak na tua PS5 em 3 passos',
-  lead:'Abres um programa grátis no computador e escreves um número na PS5. O Ph5ve faz o resto e bloqueia as atualizações da PS5 enquanto o usas.',
-  dl:'Descarregar para Windows', other:'Tenho Mac, Linux ou Android',
-  other_note:'Nestes, abres o Ph5ve no terminal: <code>chmod +x ph5ve && sudo ./ph5ve</code>. O Android é para quem já tem experiência.',
-  sc_pc:'O computador mostra um número', sc_ps:'Escreves esse número na PS5, em DNS primário', sc_ex:'Este número é um exemplo. O teu vai ser diferente.',
-  ck_t:'Primeiro, vê a versão da tua PS5', ck_d:'O jailbreak só funciona nestas versões:',
-  ck_h:'Para veres a tua, na PS5: <span class="path">Definições → Sistema → Software do sistema → Informações da consola</span>.',
-  ck_w:'<b>Não atualizes a PS5.</b> Uma versão mais nova pode impedir o jailbreak, e não dá para voltar atrás.',
-  st_t:'Os 3 passos',
-  s1_t:'Abre o Ph5ve no computador', s1_d:'Extrai o ficheiro que descarregaste e faz duplo clique em <b>INICIAR-Ph5ve</b>. Quando o Windows pedir autorização, escolhe <b>Sim</b>.',
-  s1_e:'Depois abre <code>http://localhost:8080</code> no browser. O número grande no topo é o que precisas.',
-  s2_t:'Escreve o número na PS5', s2_d:'Vai a <span class="path">Definições → Rede → Configurar ligação à Internet</span> e edita a tua ligação.',
-  s2_e:'Em <b>DNS primário</b>, escreve o número. Deixa o <b>DNS secundário</b> vazio e guarda.',
-  s3_t:'Abre o Guia do Utilizador', s3_d:'Na PS5, vai a <span class="path">Definições → Guia do Utilizador</span>. O jailbreak começa sozinho. Espera até acabar.',
-  h_t:'Alguma coisa correu mal?',
-  q1:'Não acontece nada no Guia do Utilizador', a1:'<p>Confirma que o computador e a PS5 estão na mesma rede, que o Ph5ve continua aberto e que o número na PS5 é igual ao que o Ph5ve mostra. Depois fecha o Guia do Utilizador e abre-o outra vez.</p>',
-  q2:'Aparece "Unsupported firmware"', a2:'<p>A versão da tua PS5 não está na lista acima, por isso este jailbreak não funciona nela. Não atualizes para tentar resolver: pergunta primeiro no Discord.</p>',
-  q3:'A PS5 ficou sem internet', a3:'<p>É normal enquanto a PS5 usa o número do Ph5ve. Quando acabares, volta a pôr o DNS da PS5 em Automático. A partir daí o Ph5ve já não bloqueia as atualizações, por isso recusa qualquer atualização que a PS5 ofereça.</p>',
-  q4:'Tenho de repetir depois de desligar a PS5?', a4:'<p>Sim. O jailbreak acaba quando a PS5 reinicia, por isso repete os passos.</p>',
-  q5:'Opções avançadas', x1:'Guia completo: modos, bloqueio no router, compilar o código', x2:'Outras versões da PS5, incluindo a 13.60', x3:'Instalador ESP32', x4:'Bloquear atualizações numa TV LG', x5:'Todos os downloads',
-  c_t:'Precisas de ajuda, ou queres ajudar?', discord:'Perguntar no Discord', support:'Apoiar o projeto', np:'Ver o OpenNP, a nossa rede',
-  foot:'Só para consolas que são tuas.'
-},
-de: {
-  nav_steps:'Anleitung', nav_help:'Hilfe',
-  h1:'PS5-Jailbreak in 3 Schritten',
-  lead:'Öffne ein kostenloses Programm auf deinem Computer und gib eine Zahl auf der PS5 ein. Ph5ve macht den Rest und blockiert PS5-Updates, solange du es benutzt.',
-  dl:'Für Windows herunterladen', other:'Ich habe Mac, Linux oder Android',
-  other_note:'Hier startest du Ph5ve im Terminal: <code>chmod +x ph5ve && sudo ./ph5ve</code>. Android ist für Fortgeschrittene.',
-  sc_pc:'Dein Computer zeigt eine Zahl', sc_ps:'Du gibst sie auf der PS5 bei Primärer DNS ein', sc_ex:'Diese Zahl ist ein Beispiel. Deine ist anders.',
-  ck_t:'Prüfe zuerst deine PS5-Version', ck_d:'Der Jailbreak funktioniert nur mit diesen Versionen:',
-  ck_h:'So siehst du deine auf der PS5: <span class="path">Einstellungen → System → Systemsoftware → Konsoleninformationen</span>.',
-  ck_w:'<b>Aktualisiere deine PS5 nicht.</b> Eine neuere Version kann den Jailbreak verhindern, und du kannst nicht zurück.',
-  st_t:'Die 3 Schritte',
-  s1_t:'Öffne Ph5ve auf dem Computer', s1_d:'Entpacke die heruntergeladene Datei und doppelklicke auf <b>INICIAR-Ph5ve</b>. Wenn Windows um Erlaubnis fragt, wähle <b>Ja</b>.',
-  s1_e:'Öffne dann <code>http://localhost:8080</code> im Browser. Die große Zahl oben ist die, die du brauchst.',
-  s2_t:'Gib die Zahl auf der PS5 ein', s2_d:'Gehe zu <span class="path">Einstellungen → Netzwerk → Internetverbindung einrichten</span> und bearbeite deine Verbindung.',
-  s2_e:'Gib die Zahl bei <b>Primärer DNS</b> ein. Lass <b>Sekundärer DNS</b> leer und speichere.',
-  s3_t:'Öffne das Benutzerhandbuch', s3_d:'Gehe auf der PS5 zu <span class="path">Einstellungen → Benutzerhandbuch</span>. Der Jailbreak startet von selbst. Warte, bis er fertig ist.',
-  h_t:'Etwas klappt nicht?',
-  q1:'Im Benutzerhandbuch passiert nichts', a1:'<p>Prüfe, ob Computer und PS5 im selben Netzwerk sind, ob Ph5ve noch offen ist und ob die Zahl auf der PS5 genau der in Ph5ve entspricht. Schließe dann das Benutzerhandbuch und öffne es erneut.</p>',
-  q2:'Es erscheint „Unsupported firmware“', a2:'<p>Deine PS5-Version steht nicht in der Liste oben, daher funktioniert dieser Jailbreak nicht. Aktualisiere nicht, um es zu beheben: Frag zuerst auf Discord.</p>',
-  q3:'Meine PS5 hat kein Internet mehr', a3:'<p>Das ist normal, solange die PS5 die Zahl von Ph5ve nutzt. Stelle den DNS auf der PS5 danach wieder auf Automatisch. Ab dann blockiert Ph5ve keine Updates mehr, lehne also jedes angebotene Update ab.</p>',
-  q4:'Muss ich es nach dem Ausschalten wiederholen?', a4:'<p>Ja. Der Jailbreak endet beim Neustart der PS5, wiederhole dann die Schritte.</p>',
-  q5:'Erweiterte Optionen', x1:'Vollständige Anleitung: Modi, Router-Sperre, Build aus dem Quellcode', x2:'Andere PS5-Versionen, auch 13.60', x3:'ESP32-Installer', x4:'Updates auf einem LG-TV blockieren', x5:'Alle Downloads',
-  c_t:'Brauchst du Hilfe oder willst du helfen?', discord:'Auf Discord fragen', support:'Projekt unterstützen', np:'OpenNP, unser Netzwerk',
-  foot:'Nur für Konsolen, die dir gehören.'
-}};
+const LANGS={
+  en:{
+    hero_desc:"Jailbreak your PS5 from your own computer. Open one program, type one number on the PS5, and that's it. Ph5ve also blocks PS5 updates while you use it.",
+    cta_docs:'Read the docs',
+    nav_adv:'Advanced',
+    f1t:'Offline jailbreak',
+    f1d:'The jailbreak comes from your computer. The PS5 does not need the internet.',
+    f2t:'Blocks updates',
+    f2d:'While the PS5 uses Ph5ve, it cannot download updates that would stop the jailbreak.',
+    f3t:'OpenNP built in',
+    f3d:'Our community network, in beta: create an account and open rooms with friends. <a href="opennp/">See OpenNP</a>',
+    f4t:'Simple panel',
+    f4d:'A page on your computer shows the number to type on the PS5 and if everything is working.',
+    f5t:'Keep PSN if you want',
+    f5d:'By default the PS5 has no internet. An advanced mode keeps the internet on and blocks only the updates.',
+    f6t:'Works on your device',
+    f6d:'Windows, Mac, Linux, Raspberry Pi and Android.',
+    q1t:'1 · On your computer',
+    q1:'<li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li>',
+    q2t:'2 · On the PS5',
+    q2:"<li>Go to <b>Settings → Network → Set Up Internet Connection</b> and edit your connection.</li><li>In <b>Primary DNS</b>, type the number. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide</b>. The jailbreak starts by itself.</li>",
+    q_end:'When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.',
+    adv:'Advanced options',
+    hero_title:'<b>Ph</b><i>5</i>ve — the PS5 hive',
+    cta_dl:'Download / Choose your flavor', cta_support:'Support the project', cta_discord:'Join the Discord', cta_gh:'GitHub', cta_qs:'Quick start',
+    nav_features:'Features', nav_downloads:'Downloads', nav_quickstart:'Quick start', nav_opennp:'OpenNP',
+    dl_title:'Choose your flavor', dl_desc:'Download the latest Ph5ve package for your platform. After downloading, follow the quick start above.',
+    plat_title:'Platform status', dl_latest:'Download latest', esp32_online:'Open ESP32 online installer', dl_pkg:'Download package', rel_asset:'Release asset', esp32_src:'ESP32 source', android_proj:'Android project',
+    what_title:'<span>What</span> it does', qs_title:'<span>Quick</span> start (Windows)', fw_title:'<span>Router</span> firewall (always on)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> from source',
+    c_win_t:'Windows (x64)', c_win_d:'Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_lx_t:'Linux (x64)', c_lx_d:'For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.',
+    c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'For Raspberry Pi 64-bit and arm64 devices.',
+    c_arm_t:'Linux (arm)', c_arm_d:'For 32-bit ARM devices.',
+    c_macm_t:'macOS (Apple Silicon)', c_macm_d:'For M1/M2/M3/M4 Macs.',
+    c_maci_t:'macOS (Intel)', c_maci_d:'For Intel Macs.',
+    c_and_t:'Android (Termux)', c_and_d:'Advanced: run the Linux arm64 binary inside Termux. APK source project is in <code>platform/android/</code> (build with Android Studio).',
+    c_esp_t:'ESP32 (DNS installer/helper)', c_esp_d:"ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device."
+  },
+  pt:{
+    hero_desc:'Faz o jailbreak da tua PS5 a partir do teu computador. Abres um programa, escreves um número na PS5 e está feito. O Ph5ve também bloqueia as atualizações da PS5 enquanto o usas.',
+    cta_docs:'Ler a documentação',
+    nav_adv:'Avançado',
+    f1t:'Jailbreak offline',
+    f1d:'O jailbreak vem do teu computador. A PS5 não precisa de internet.',
+    f2t:'Bloqueia atualizações',
+    f2d:'Enquanto a PS5 usa o Ph5ve, não consegue descarregar atualizações que acabariam com o jailbreak.',
+    f3t:'OpenNP integrado',
+    f3d:'A nossa rede da comunidade, em beta: cria uma conta e abre salas com amigos. <a href="opennp/">Ver o OpenNP</a>',
+    f4t:'Painel simples',
+    f4d:'Uma página no teu computador mostra o número a escrever na PS5 e se está tudo a funcionar.',
+    f5t:'Mantém a PSN, se quiseres',
+    f5d:'Por norma a PS5 fica sem internet. Um modo avançado mantém a internet e bloqueia só as atualizações.',
+    f6t:'Funciona no teu aparelho',
+    f6d:'Windows, Mac, Linux, Raspberry Pi e Android.',
+    q1t:'1 · No computador',
+    q1:'<li>Descarrega o Ph5ve e extrai o ficheiro.</li><li>Faz duplo clique em <b>INICIAR-Ph5ve</b> e escolhe <b>Sim</b> quando o Windows perguntar.</li><li>Abre <code>http://localhost:8080</code> no browser. O número grande no topo é o que precisas.</li>',
+    q2t:'2 · Na PS5',
+    q2:'<li>Vai a <b>Definições → Rede → Configurar ligação à Internet</b> e edita a tua ligação.</li><li>Em <b>DNS primário</b>, escreve o número. Deixa o <b>DNS secundário</b> vazio e guarda.</li><li>Abre <b>Definições → Guia do Utilizador</b>. O jailbreak começa sozinho.</li>',
+    q_end:'Quando acabares, volta a pôr o DNS da PS5 em Automático para teres internet. A partir daí o Ph5ve já não bloqueia as atualizações, por isso recusa qualquer uma.',
+    adv:'Opções avançadas',
+    hero_title:'<b>Ph</b><i>5</i>ve — a colmeia da PS5',
+    cta_dl:'Descarregar / Escolhe a tua versão', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord', cta_gh:'GitHub', cta_qs:'Início rápido',
+    nav_features:'Funcionalidades', nav_downloads:'Downloads', nav_quickstart:'Início rápido', nav_opennp:'OpenNP',
+    dl_title:'Escolhe a tua versão', dl_desc:'Descarrega o pacote Ph5ve mais recente para a tua plataforma. Depois, segue o início rápido acima.',
+    plat_title:'Estado das plataformas', dl_latest:'Descarregar última versão', esp32_online:'Abrir instalador online ESP32', dl_pkg:'Descarregar pacote', rel_asset:'Asset da release', esp32_src:'Código ESP32', android_proj:'Projeto Android',
+    what_title:'<span>O que</span> faz', qs_title:'<span>Início</span> rápido (Windows)', fw_title:'<span>Firewall</span> do router (sempre ativo)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Compilar</span> a partir do código',
+    c_win_t:'Windows (x64)', c_win_d:'Recomendado para a maioria. Inclui <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_lx_t:'Linux (x64)', c_lx_d:'Para PCs/servidores. Corre com <code>sudo</code> ou setcap para portas 53/443.',
+    c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'Para Raspberry Pi 64-bit e dispositivos arm64.',
+    c_arm_t:'Linux (arm)', c_arm_d:'Para dispositivos ARM 32-bit.',
+    c_macm_t:'macOS (Apple Silicon)', c_macm_d:'Para Macs M1/M2/M3/M4.',
+    c_maci_t:'macOS (Intel)', c_maci_d:'Para Macs Intel.',
+    c_and_t:'Android (Termux)', c_and_d:'Avançado: corre o binário Linux arm64 dentro do Termux. Projeto APK em <code>platform/android/</code> (compilar com Android Studio).',
+    c_esp_t:'ESP32 (instalador/helper DNS)', c_esp_d:"Guard DNS ESP32 para a rede da PS5 (redireciona o Guia do Utilizador + bloqueia servidores de atualização). <b>Não</b> serve a página do jailbreak; corre o Ph5ve num PC/telemóvel e define <code>HIJACK_IP</code> para esse dispositivo."
+  },
+  de:{
+    hero_desc:'Jailbreake deine PS5 von deinem eigenen Computer aus. Öffne ein Programm, gib eine Zahl auf der PS5 ein, fertig. Ph5ve blockiert auch PS5-Updates, solange du es benutzt.',
+    cta_docs:'Dokumentation lesen',
+    nav_adv:'Erweitert',
+    f1t:'Offline-Jailbreak',
+    f1d:'Der Jailbreak kommt von deinem Computer. Die PS5 braucht kein Internet.',
+    f2t:'Blockiert Updates',
+    f2d:'Solange die PS5 Ph5ve nutzt, kann sie keine Updates laden, die den Jailbreak beenden würden.',
+    f3t:'OpenNP integriert',
+    f3d:'Unser Community-Netzwerk, als Beta: Konto erstellen und Räume mit Freunden öffnen. <a href="opennp/">OpenNP ansehen</a>',
+    f4t:'Einfaches Panel',
+    f4d:'Eine Seite auf deinem Computer zeigt die Zahl für die PS5 und ob alles läuft.',
+    f5t:'PSN behalten, wenn du willst',
+    f5d:'Standardmäßig hat die PS5 kein Internet. Ein erweiterter Modus lässt das Internet an und blockiert nur Updates.',
+    f6t:'Läuft auf deinem Gerät',
+    f6d:'Windows, Mac, Linux, Raspberry Pi und Android.',
+    q1t:'1 · Am Computer',
+    q1:'<li>Lade Ph5ve herunter und entpacke es.</li><li>Doppelklicke auf <b>INICIAR-Ph5ve</b> und wähle <b>Ja</b>, wenn Windows fragt.</li><li>Öffne <code>http://localhost:8080</code> im Browser. Die große Zahl oben ist die, die du brauchst.</li>',
+    q2t:'2 · Auf der PS5',
+    q2:'<li>Gehe zu <b>Einstellungen → Netzwerk → Internetverbindung einrichten</b> und bearbeite deine Verbindung.</li><li>Gib die Zahl bei <b>Primärer DNS</b> ein. Lass <b>Sekundärer DNS</b> leer und speichere.</li><li>Öffne <b>Einstellungen → Benutzerhandbuch</b>. Der Jailbreak startet von selbst.</li>',
+    q_end:'Stelle danach den DNS der PS5 wieder auf Automatisch, um Internet zu haben. Ab dann blockiert Ph5ve keine Updates mehr, lehne also jedes Update ab.',
+    adv:'Erweiterte Optionen',
+    hero_title:'<b>Ph</b><i>5</i>ve — der PS5-Hive',
+    cta_dl:'Download / Version wählen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord', cta_gh:'GitHub', cta_qs:'Schnellstart',
+    nav_features:'Funktionen', nav_downloads:'Downloads', nav_quickstart:'Schnellstart', nav_opennp:'OpenNP',
+    dl_title:'Wähle deine Version', dl_desc:'Lade das neueste Ph5ve-Paket für deine Plattform herunter. Folge danach dem Schnellstart oben.',
+    plat_title:'Plattformstatus', dl_latest:'Neueste Version herunterladen', esp32_online:'ESP32-Online-Installer öffnen', dl_pkg:'Paket herunterladen', rel_asset:'Release-Asset', esp32_src:'ESP32-Quellcode', android_proj:'Android-Projekt',
+    what_title:'<span>Was</span> es macht', qs_title:'<span>Schnell</span>start (Windows)', fw_title:'<span>Router</span>-Firewall (immer aktiv)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> aus Quellcode',
+    c_win_t:'Windows (x64)', c_win_d:'Empfohlen für die meisten Nutzer. Enthält <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_lx_t:'Linux (x64)', c_lx_d:'Für PCs/Server. Mit <code>sudo</code> oder setcap für Ports 53/443 ausführen.',
+    c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'Für Raspberry Pi 64-bit und arm64-Geräte.',
+    c_arm_t:'Linux (arm)', c_arm_d:'Für 32-bit ARM-Geräte.',
+    c_macm_t:'macOS (Apple Silicon)', c_macm_d:'Für M1/M2/M3/M4 Macs.',
+    c_maci_t:'macOS (Intel)', c_maci_d:'Für Intel Macs.',
+    c_and_t:'Android (Termux)', c_and_d:'Fortgeschritten: Linux-arm64-Binary in Termux ausführen. APK-Quellprojekt in <code>platform/android/</code> (mit Android Studio bauen).',
+    c_esp_t:'ESP32 (DNS-Installer/Helfer)', c_esp_d:"ESP32-DNS-Guard für dein PS5-Netzwerk (leitet Benutzerhandbuch um + blockiert Update-Server). Dient <b>nicht</b> der Jailbreak-Seite; Ph5ve-Core auf PC/Handy ausführen und <code>HIJACK_IP</code> auf dieses Gerät setzen."
+  }
+};
 </script>
 <script src="assets/site.js"></script>
 </body>

@@ -5,6 +5,7 @@
 ![offline + firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
 ![OpenNP integrado](https://img.shields.io/badge/OpenNP-integrado-ff2d91?style=for-the-badge&labelColor=070b16)
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff9a3c?style=for-the-badge&labelColor=070b16)](https://ko-fi.com/skydoy)
+[![Discord](https://img.shields.io/badge/Discord-join-5865F2?style=for-the-badge&labelColor=070b16&logo=discord&logoColor=white)](https://discord.gg/ztw6d7rhjQ)
 
 [English](README.md) · **Português** · [Deutsch](README.de.md)
 
@@ -15,6 +16,8 @@
 > **Escopo:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (cadeia HenKatio, `JB-Henkatio/V1.0`, embutida no binário). Só para consolas que sejam tuas. Não atualizes o firmware da PS5.
 
 **Apoia o projeto:** se o Ph5ve ou o OpenNP te são úteis, podes ajudar a pagar servidores e hardware de teste em [ko-fi.com/skydoy](https://ko-fi.com/skydoy).
+
+**Comunidade:** dúvidas, ajuda e novidades no [Discord do Ph5ve](https://discord.gg/ztw6d7rhjQ).
 
 ---
 

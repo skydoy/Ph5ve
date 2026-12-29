@@ -4,6 +4,8 @@
 ![einzelne Datei](https://img.shields.io/badge/Datei-einzelne-ff2d91?style=for-the-badge&labelColor=070b16)
 ![Offline + Firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
 ![OpenNP integriert](https://img.shields.io/badge/OpenNP-integriert-ff2d91?style=for-the-badge&labelColor=070b16)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-ff9a3c?style=for-the-badge&labelColor=070b16)](https://buymeacoffee.com/ph5ve)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-support-ff9a3c?style=for-the-badge&labelColor=070b16)](https://ko-fi.com/skydoy)
 
 # Ph5ve
 

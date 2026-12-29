@@ -15,6 +15,8 @@
 
 Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.github.io/Ph5ve/** · License: MIT · Team: Skydoy & KernelKatio.
 
+**Support the project:** if Ph5ve or OpenNP is useful to you, you can help pay for servers and test hardware at [buymeacoffee.com/ph5ve](https://buymeacoffee.com/ph5ve).
+
 ---
 
 ## What it does

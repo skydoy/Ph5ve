@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="OpenNP mark">
+  <defs>
+    <linearGradient id="onp-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+    <linearGradient id="onp-mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#21d9f3"/>
+      <stop offset="0.55" stop-color="#9d7cd2"/>
+      <stop offset="1" stop-color="#ff2d91"/>
+    </linearGradient>
+  </defs>
+  <path d="M60 5 L107 32 V88 L60 115 L13 88 V32 Z" fill="#070b16" stroke="url(#onp-ring)" stroke-width="3.5" stroke-linejoin="round"/>
+  <g fill="none" stroke="url(#onp-mesh)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 36 V84"/>
+    <path d="M46 36 L88 60"/>
+    <path d="M46 84 L88 60"/>
+  </g>
+  <circle cx="46" cy="36" r="7" fill="#070b16" stroke="#21d9f3" stroke-width="4"/>
+  <circle cx="46" cy="84" r="7" fill="#070b16" stroke="#ff2d91" stroke-width="4"/>
+  <circle cx="88" cy="60" r="8.5" fill="#eaf3ff"/>
+</svg>

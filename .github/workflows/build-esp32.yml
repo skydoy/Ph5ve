@@ -7,11 +7,16 @@ on:
       - 'platform/esp32/**'
       - '.github/workflows/build-esp32.yml'
   push:
+    branches: [main]
     tags:
       - 'v*'
+    paths:
+      - 'platform/esp32/**'
+      - '.github/workflows/build-esp32.yml'
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   build-esp32:
@@ -54,3 +59,19 @@ jobs:
           files: Ph5ve-ESP32-DNS-esp32dev.bin
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Release files cannot be read by a web page (no CORS), so esp32/ serves its own copy.
+      - name: Publish firmware on the site
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          mv Ph5ve-ESP32-DNS-esp32dev.bin esp32/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add esp32/Ph5ve-ESP32-DNS-esp32dev.bin
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update the ESP32 installer firmware'
+          git push
+          # Pushes made with GITHUB_TOKEN do not start a Pages build.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

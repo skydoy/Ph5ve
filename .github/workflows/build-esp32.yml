@@ -2,9 +2,16 @@ name: Build ESP32 DNS firmware
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'platform/esp32/**'
+      - '.github/workflows/build-esp32.yml'
   push:
     tags:
       - 'v*'
+
+permissions:
+  contents: write
 
 jobs:
   build-esp32:
@@ -18,7 +25,7 @@ jobs:
           python-version: '3.x'
 
       - name: Install PlatformIO
-        run: pip install platformio
+        run: pip install platformio esptool
 
       - name: Prepare config
         run: cp platform/esp32/Ph5veDns/config.example.h platform/esp32/Ph5veDns/config.h

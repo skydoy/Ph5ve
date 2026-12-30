@@ -23,7 +23,7 @@ Documentação completa (EN / PT / DE):
 
 - Requer o jailbreak **uma vez** primeiro; corre depois da chain.
 - Na PS5 **13.60 não há chain aqui**, por isso nunca corre aí.
-- **TODO(validar-na-consola):** a primitiva de dispatch (handoff para
+- **TODO(validate-on-console):** a primitiva de dispatch (handoff para
   o elfldr) ainda não está confirmada na page HenKatio — descarregar
   um ficheiro não é o mesmo que executá-lo. Validar em hardware.
 

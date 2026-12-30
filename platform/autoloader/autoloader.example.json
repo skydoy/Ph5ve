@@ -3,7 +3,7 @@
     "Example config only - copy the shape, then point each entry at an ELF you own and serve from the same origin as the jailbreak page (or supply the absolute URL your setup uses).",
     "etaHEN / kstuff are mentioned here ONLY as familiar examples of payload names people commonly load; they are not bundled, not downloaded and not endorsed by this file. Add an entry like the 'example' one below if you serve your own copy.",
     "delayMs is the pause before each payload (global default 1000 ms); a per-payload delayMs overrides it. A payload that fails is logged and skipped - the rest still run.",
-    "Until the dispatch primitive is confirmed on hardware (see 'TODO(validar-na-consola)' in autoloader.js), fetching a file only proves it is reachable; it does not execute it."
+    "Until the dispatch primitive is confirmed on hardware (see 'TODO(validate-on-console)' in autoloader.js), fetching a file only proves it is reachable; it does not execute it."
   ],
   "enabled": true,
   "delayMs": 1000,

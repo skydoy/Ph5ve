@@ -16,14 +16,14 @@ Já está no core (`core/internal/np`): marca/paleta, contas, presença, lobbies
 
 **Colmeia fechada (por omissão, implementada):** a PS5 só pode falar com a colmeia/OpenNP; todo o resto é recusado, com uma lista de permitidos editável no painel.
 
-1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implementado em `core/internal/proxy/`: um listener TCP com proxy HTTP + CONNECT para a definição "Servidor proxy" da PS5, HTTP simples e TLS transparente com sniffing de SNI (sem desencriptação; usado pelo gateway). `closed` permite só a colmeia/IPs locais + lista de permitidos; `open` permite tudo exceto as listas de bloqueio (`-block updates,all` bloqueia atualizações de firmware e todos os serviços Sony/PSN). Cada fluxo (hora, tipo, destino, veredicto, motivo, bytes) fica registado no cartão do painel **Hive Proxy · tráfego da PS5** (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); os registos levam a origem `PROXY`. Funciona em todo o lado, sem root.
+1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implementado em `core/internal/proxy/`: um listener TCP com proxy HTTP + CONNECT para a definição "Servidor proxy" da PS5, HTTP simples e TLS transparente com sniffing de SNI (sem desencriptação; usado pelo gateway). `closed` permite só a colmeia/IPs locais + lista de permitidos; `open` permite tudo exceto as listas de bloqueio (`-block updates,all` bloqueia atualizações de firmware e todos os serviços Sony/PSN). Cada fluxo (hora, tipo, destino, veredicto, motivo, bytes) fica registado no cartão do painel **Hive Proxy · PS5 traffic** (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); os registos levam a origem `PROXY`. Funciona em todo o lado, sem root.
 2. **Gateway Linux** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; ver `platform/linux/gateway/README.md` e `platform/linux/README.md`): a colmeia passa a ser o router da PS5 — DNS (53) redirecionado para o DNS da colmeia, TCP 80/443 redirecionado para o Hive Proxy (SNI), UDP 443 (QUIC) descartado e TCP 853 (DoT) descartado; em `closed` mais nada é reencaminhado, em `open` a PS5 é NATeada normalmente. Cobre tráfego que ignora um proxy. Só Linux/Raspberry Pi com root + nftables; no Windows usa-se a definição de proxy da PS5.
 3. Limite honesto: o conteúdo HTTPS não é desencriptado (a PS5 retail não tem loja de CAs personalizada); a filtragem é por domínio/SNI/DNS/IP e o registo são metadados + bytes.
 
 ## 4. Ideias por plataforma
 
 ### Windows / Linux / macOS (PC) — já funciona
-- `dist/windows-amd64/INICIAR-Ph5ve.bat` eleva para admin e abre.
+- `dist/windows-amd64/START-Ph5ve.bat` eleva para admin e abre.
 - **Watchdog/arranque automático**: tarefa agendada `schtasks` chamando o exe com `-mode firewall` (mesmo padrão do `install-service.ps1` do HenKatio V1.0).
 - **Bandeja do sistema**: ícone com estado (HTTP `/api/status`) e abrir painel.
 - **Auto-update offline**: pacote `.zip` com `versions.json` assinado (SHA-256) para atualizar o exe sem internet.
@@ -43,7 +43,7 @@ Já está no core (`core/internal/np`): marca/paleta, contas, presença, lobbies
 
 ### TV LG webOS — export + script incluído
 - **Sem root (recomendado)**: aplicar `dnsmasq.conf`/`lg-tv-hosts.txt`/`adguard-home.txt` no router (o painel exporta).
-- **Com root** (Homebrew Channel + ssh): `platform/lgtv/instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt` escreve um bloco gerido em `/etc/hosts` com backup e remoção.
+- **Com root** (Homebrew Channel + ssh): `platform/lgtv/install-lg-tv-block.sh install lg-tv-hosts.txt` escreve um bloco gerido em `/etc/hosts` com backup e remoção.
 - "Jailbreak TV LG": o webOS tem Homebrew Channel via **Developer Mode** (apps homebrew; não é root). Root real depende de exploits por versão/patch (ex.: webOS 3.x–5.x, webOS 6/22+ mais fechado) — não há caminho universal honesto. Ideias: app homebrew "Ph5ve Companion" na TV para mostrar o IP/estado do host e QR para o painel; bloquear updates por DNS + desligar "Atualizações automáticas" nas definições.
 - Ideia extra: **bloquear updates de outros aparelhos** (Samsung Tizen, Android TV) com os mesmos exports, gerando listas por marca.
 

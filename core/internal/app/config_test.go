@@ -12,13 +12,13 @@ import (
 func TestDefaultConfigIsValid(t *testing.T) {
 	cfg := DefaultConfig()
 	if err := Validate(cfg); err != nil {
-		t.Fatalf("DefaultConfig inválida: %v", err)
+		t.Fatalf("invalid DefaultConfig: %v", err)
 	}
 	if cfg.Mode != "offline" || cfg.DNSPort != 53 || cfg.HTTPSPort != 443 || cfg.AdminPort != 8080 {
-		t.Fatalf("defaults inesperados: %+v", cfg)
+		t.Fatalf("unexpected defaults: %+v", cfg)
 	}
 	if len(cfg.Blocklists) != 1 || cfg.Blocklists[0] != "updates" {
-		t.Fatalf("blocklists por omissão = %v", cfg.Blocklists)
+		t.Fatalf("default blocklists = %v", cfg.Blocklists)
 	}
 }
 
@@ -30,14 +30,14 @@ func TestValidate(t *testing.T) {
 		mod  func(c *Config)
 		want string
 	}{
-		{"modo", func(c *Config) { c.Mode = "turbo" }, "modo inválido"},
-		{"ip", func(c *Config) { c.IP = "999.1.1.1" }, "IP inválido"},
-		{"ipv6", func(c *Config) { c.IP = "::1" }, "IP inválido"},
-		{"porta alta", func(c *Config) { c.DNSPort = 70000 }, "porta dns inválida"},
-		{"porta negativa", func(c *Config) { c.HTTPSPort = -1 }, "porta https inválida"},
-		{"portas iguais", func(c *Config) { c.AdminPort = c.HTTPSPort }, "ambas em"},
-		{"nada ligado", func(c *Config) { c.DNSPort = 0; c.HTTPSPort = 0 }, "ambos desligados"},
-		{"lista", func(c *Config) { c.Blocklists = []string{"updates", "xyz"} }, "lista desconhecida"},
+		{"mode", func(c *Config) { c.Mode = "turbo" }, "invalid mode"},
+		{"ip", func(c *Config) { c.IP = "999.1.1.1" }, "invalid IP"},
+		{"ipv6", func(c *Config) { c.IP = "::1" }, "invalid IP"},
+		{"high port", func(c *Config) { c.DNSPort = 70000 }, "invalid dns port"},
+		{"negative port", func(c *Config) { c.HTTPSPort = -1 }, "invalid https port"},
+		{"same ports", func(c *Config) { c.AdminPort = c.HTTPSPort }, "are both set to"},
+		{"nothing enabled", func(c *Config) { c.DNSPort = 0; c.HTTPSPort = 0 }, "both off"},
+		{"list", func(c *Config) { c.Blocklists = []string{"updates", "xyz"} }, "unknown list"},
 	}
 	for _, tc := range bad {
 		cfg := base
@@ -46,7 +46,7 @@ func TestValidate(t *testing.T) {
 		tc.mod(&cfg)
 		err := Validate(cfg)
 		if err == nil || !strings.Contains(err.Error(), tc.want) {
-			t.Errorf("%s: err = %v, quero conter %q", tc.name, err, tc.want)
+			t.Errorf("%s: err = %v, want it to contain %q", tc.name, err, tc.want)
 		}
 	}
 
@@ -58,14 +58,14 @@ func TestValidate(t *testing.T) {
 	cfg.HTTPPort = 0
 	cfg.Blocklists = []string{"updates", "all", "lg-tv"}
 	if err := Validate(cfg); err != nil {
-		t.Errorf("configuração válida rejeitada: %v", err)
+		t.Errorf("valid configuration rejected: %v", err)
 	}
 	cfg = base
 	cfg.HTTPPort = 0
 	cfg.AdminPort = 8081
 	cfg.Blocklists = []string{"none"}
 	if err := Validate(cfg); err != nil {
-		t.Errorf("configuração com blocklists none rejeitada: %v", err)
+		t.Errorf("configuration with blocklists none rejected: %v", err)
 	}
 }
 
@@ -85,11 +85,11 @@ func TestParseArgsFlags(t *testing.T) {
 		t.Fatalf("ParseArgs: %v", err)
 	}
 	if showVersion {
-		t.Fatal("showVersion não devia ser true")
+		t.Fatal("showVersion should not be true")
 	}
 	if cfg.Mode != "firewall" || cfg.IP != "10.0.0.9" || cfg.DNSPort != 5353 || cfg.HTTPSPort != 8443 ||
 		cfg.HTTPPort != 0 || cfg.AdminPort != 8081 || !cfg.NullIP {
-		t.Fatalf("cfg inesperada: %+v", cfg)
+		t.Fatalf("unexpected cfg: %+v", cfg)
 	}
 	if len(cfg.Upstream) != 2 || cfg.Upstream[0] != "1.1.1.1" || cfg.Upstream[1] != "8.8.8.8:5353" {
 		t.Fatalf("upstream = %v", cfg.Upstream)
@@ -105,8 +105,8 @@ func TestParseArgsFlags(t *testing.T) {
 	}
 
 	// Unknown flag.
-	if _, _, err := ParseArgs([]string{"-nao-existe"}); err == nil {
-		t.Fatal("flag desconhecida devia dar erro")
+	if _, _, err := ParseArgs([]string{"-missing"}); err == nil {
+		t.Fatal("unknown flag should fail")
 	}
 }
 
@@ -124,30 +124,30 @@ func TestParseArgsConfigFile(t *testing.T) {
 	}
 	if cfg.Mode != "firewall" || cfg.IP != "192.168.50.10" || cfg.DNSPort != 5353 || cfg.HTTPSPort != 8443 ||
 		cfg.HTTPPort != 8088 || cfg.AdminPort != 8090 {
-		t.Fatalf("cfg do ficheiro: %+v", cfg)
+		t.Fatalf("cfg from the file: %+v", cfg)
 	}
 	if got := cfg.HTTPPort; got != 8088 {
-		t.Fatalf("http_port do ficheiro = %d, quero 8088", got)
+		t.Fatalf("http_port from the file = %d, want 8088", got)
 	}
 	if cfg.ProxyPort != 8091 || cfg.ProxyMode != "closed" {
-		t.Fatalf("proxy do ficheiro = %d/%q, quero 8091/closed", cfg.ProxyPort, cfg.ProxyMode)
+		t.Fatalf("proxy from the file = %d/%q, want 8091/closed", cfg.ProxyPort, cfg.ProxyMode)
 	}
 	if len(cfg.Blocklists) != 2 || cfg.Blocklists[1] != "all" || len(cfg.Upstream) != 1 {
-		t.Fatalf("listas do ficheiro: %+v", cfg)
+		t.Fatalf("lists from the file: %+v", cfg)
 	}
 
 	// Flags override the file.
 	cfg, _, err = ParseArgs([]string{"-config", path, "-mode", "offline", "-admin-port", "9000"})
 	if err != nil {
-		t.Fatalf("ParseArgs com override: %v", err)
+		t.Fatalf("ParseArgs with override: %v", err)
 	}
 	if cfg.Mode != "offline" || cfg.AdminPort != 9000 || cfg.HTTPSPort != 8443 {
-		t.Fatalf("override inesperado: %+v", cfg)
+		t.Fatalf("unexpected override: %+v", cfg)
 	}
 
 	// Missing file.
-	if _, _, err := ParseArgs([]string{"-config", filepath.Join(dir, "nao-existe.json")}); err == nil {
-		t.Fatal("ficheiro inexistente devia dar erro")
+	if _, _, err := ParseArgs([]string{"-config", filepath.Join(dir, "missing.json")}); err == nil {
+		t.Fatal("missing file should fail")
 	}
 }
 
@@ -164,19 +164,19 @@ func TestBuildRules(t *testing.T) {
 		t.Fatalf("hijack = %v", rules.Hijack)
 	}
 	if len(rules.Block) < 20 {
-		t.Fatalf("block = %d entradas", len(rules.Block))
+		t.Fatalf("block = %d entries", len(rules.Block))
 	}
 	if rules.Classify("manuals.playstation.net") != dns.VerdictHijack {
-		t.Error("manuals.playstation.net devia ser hijack")
+		t.Error("manuals.playstation.net should be hijack")
 	}
 	if rules.Classify("dus01.ps5.update.playstation.net") != dns.VerdictBlock {
-		t.Error("servidor de update devia ser bloqueado")
+		t.Error("update server should be blocked")
 	}
 	if rules.Classify("fus01.ps5.update.playstation.net") != dns.VerdictForward {
-		t.Error("servidor de lista de updates não devia ser bloqueado")
+		t.Error("update list server should not be blocked")
 	}
 	if rules.Classify("www.google.com") != dns.VerdictForward {
-		t.Error("google devia ser forward")
+		t.Error("google should be forward")
 	}
 
 	cfg.Blocklists = []string{"all", "lg-tv"}
@@ -185,13 +185,13 @@ func TestBuildRules(t *testing.T) {
 		t.Fatalf("lists = %v", lists)
 	}
 	if rules.Classify("playstation.net") != dns.VerdictBlock {
-		t.Error("playstation.net devia ser bloqueado com a lista all")
+		t.Error("playstation.net should be blocked with the all list")
 	}
 	if rules.Classify("ota.lge.com") != dns.VerdictBlock {
-		t.Error("ota.lge.com devia ser bloqueado com a lista lg-tv")
+		t.Error("ota.lge.com should be blocked with the lg-tv list")
 	}
 	if rules.Classify("manuals.playstation.net") != dns.VerdictHijack {
-		t.Error("hijack tem de ganhar ao bloqueio total")
+		t.Error("hijack must win over the full block")
 	}
 
 	cfg.Blocklists = []string{"none"}
@@ -210,16 +210,16 @@ func TestResolveAdvertiseIP(t *testing.T) {
 		t.Errorf("auto = %q", got)
 	}
 	if got := ResolveAdvertiseIP("", cands); got != "192.168.43.1" {
-		t.Errorf("vazio = %q", got)
+		t.Errorf("empty = %q", got)
 	}
 	if got := ResolveAdvertiseIP("10.1.2.3", cands); got != "10.1.2.3" {
-		t.Errorf("explícito = %q", got)
+		t.Errorf("explicit = %q", got)
 	}
 	if got := ResolveAdvertiseIP("auto", nil); got != "127.0.0.1" {
-		t.Errorf("sem candidatos = %q", got)
+		t.Errorf("no candidates = %q", got)
 	}
 	if got := ResolveAdvertiseIP("lixo", nil); got != "127.0.0.1" {
-		t.Errorf("inválido = %q", got)
+		t.Errorf("invalid = %q", got)
 	}
 }
 
@@ -227,14 +227,14 @@ func TestDetectIPs(t *testing.T) {
 	cands := DetectIPs()
 	// The test machine should have at least one non-loopback IPv4 address.
 	if len(cands) == 0 {
-		t.Skip("sem endereço IPv4 não-loopback neste ambiente")
+		t.Skip("no non-loopback IPv4 address in this environment")
 	}
 	for i, c := range cands {
 		if c.IP == "" || c.Name == "" {
-			t.Errorf("candidato vazio: %+v", c)
+			t.Errorf("empty candidate: %+v", c)
 		}
 		if i > 0 && cands[i-1].Score < c.Score {
-			t.Errorf("candidatos não ordenados por score: %+v", cands)
+			t.Errorf("candidates not sorted by score: %+v", cands)
 		}
 	}
 }

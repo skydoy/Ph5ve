@@ -30,17 +30,17 @@ import (
 
 func proxyModeLabel(mode string) string {
 	if mode == "open" {
-		return "aberto, exceto lista de bloqueio"
+		return "open, except the blocklist"
 	}
-	return "colmeia fechada: bloqueia tudo, permite hive/OpenNP + allowlist"
+	return "closed hive: blocks everything, allows hive/OpenNP + allowlist"
 }
 
 // ModeLabel is the human-readable mode name shown in the panel and banner.
 func ModeLabel(mode string) string {
 	if mode == "firewall" {
-		return "firewall (internet, atualizações bloqueadas)"
+		return "firewall (internet on, updates blocked)"
 	}
-	return "offline (sem internet na PS5)"
+	return "offline (no internet on the PS5)"
 }
 
 // buildRules turns the configuration into the DNS decision table and returns
@@ -76,7 +76,7 @@ func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
 // required port could not be opened.
 func Run(ctx context.Context, cfg Config, version string) error {
 	bus := logbus.New(800, os.Stdout)
-	bus.Add("APP", "info", "Ph5ve %s a arrancar", version)
+	bus.Add("APP", "info", "Ph5ve %s starting", version)
 
 	cands := DetectIPs()
 	ips := make([]string, 0, len(cands))
@@ -97,12 +97,12 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		dnsSrv.NullIP = cfg.NullIP
 		l, err := dnsSrv.Listen(runCtx, fmt.Sprintf("0.0.0.0:%d", cfg.DNSPort))
 		if err != nil {
-			return fmt.Errorf("não foi possível abrir o servidor DNS na porta %d: %v\n"+
-				"Outro programa pode estar a usar esta porta (ou falta permissão). "+
-				"Fecha-o e volta a tentar; em Linux podes usar: sudo setcap cap_net_bind_service=+ep ./ph5ve", cfg.DNSPort, err)
+			return fmt.Errorf("could not open the DNS server on port %d: %v\n"+
+				"Another program may be using this port (or permission is missing). "+
+				"Close it and try again; on Linux you can use: sudo setcap cap_net_bind_service=+ep ./ph5ve", cfg.DNSPort, err)
 		}
 		dnsAddr = l.UDPAddr().String()
-		bus.Add("DNS", "info", "a escutar em %s (UDP+TCP)", dnsAddr)
+		bus.Add("DNS", "info", "listening on %s (UDP+TCP)", dnsAddr)
 	}
 
 	// --- Hive Proxy -----------------------------------------------------
@@ -131,34 +131,34 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		}
 		paddr, perr := proxySrv.Start(runCtx, fmt.Sprintf("0.0.0.0:%d", cfg.ProxyPort))
 		if perr != nil {
-			return fmt.Errorf("não foi possível abrir o Hive Proxy na porta %d: %v", cfg.ProxyPort, perr)
+			return fmt.Errorf("could not open the Hive Proxy on port %d: %v", cfg.ProxyPort, perr)
 		}
 		proxyAddr = paddr.String()
-		bus.Add("PROXY", "info", "Hive Proxy a escutar em %s (%s)", proxyAddr, proxyModeLabel(cfg.ProxyMode))
+		bus.Add("PROXY", "info", "Hive Proxy listening on %s (%s)", proxyAddr, proxyModeLabel(cfg.ProxyMode))
 	}
 
 	// --- HTTPS jailbreak site ------------------------------------------
 	var siteFS fs.FS
 	var siteHandler http.Handler
 	var site *web.Site
-	siteLabel := "HenKatio embutido (PS5 14.00–14.23)"
+	siteLabel := "built-in HenKatio (PS5 14.00–14.23)"
 	if cfg.JBUrl != "" {
 		u, perr := url.Parse(cfg.JBUrl)
 		if perr != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
-			return fmt.Errorf("URL de jailbreak externa inválida: %q (usa http:// ou https://)", cfg.JBUrl)
+			return fmt.Errorf("invalid external jailbreak URL: %q (use http:// or https://)", cfg.JBUrl)
 		}
 		rp := httputil.NewSingleHostReverseProxy(u)
 		rp.ErrorHandler = func(w http.ResponseWriter, r *http.Request, e error) {
-			bus.Add("HTTPS", "warn", "host externo %s: %v", cfg.JBUrl, e)
-			http.Error(w, "host de jailbreak externo indisponível", http.StatusBadGateway)
+			bus.Add("HTTPS", "warn", "external host %s: %v", cfg.JBUrl, e)
+			http.Error(w, "external jailbreak host unavailable", http.StatusBadGateway)
 		}
 		siteHandler = rp
-		siteLabel = "URL externa: " + cfg.JBUrl
-		bus.Add("HTTPS", "info", "a reencaminhar o jailbreak para %s", cfg.JBUrl)
+		siteLabel = "external URL: " + cfg.JBUrl
+		bus.Add("HTTPS", "info", "forwarding the jailbreak to %s", cfg.JBUrl)
 	} else if cfg.JBDir != "" {
 		info, statErr := os.Stat(cfg.JBDir)
 		if statErr != nil || !info.IsDir() {
-			return fmt.Errorf("pasta de jailbreak externa inválida %q: pasta inexistente", cfg.JBDir)
+			return fmt.Errorf("invalid external jailbreak folder %q: folder does not exist", cfg.JBDir)
 		}
 		// Flat folder with index.html = default handler; per-firmware
 		// subfolders (<dir>/<version>/index.html) are picked by fwrouter
@@ -170,26 +170,26 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		rt := fwrouter.New(cfg.JBDir, fallback, bus)
 		versions := rt.Versions()
 		if fallback == nil && len(versions) == 0 {
-			return fmt.Errorf("pasta de jailbreak externa inválida %q: falta index.html ou subpastas <versão>/index.html", cfg.JBDir)
+			return fmt.Errorf("invalid external jailbreak folder %q: index.html or <version>/index.html subfolders are missing", cfg.JBDir)
 		}
 		siteHandler = rt
 		if len(versions) > 0 {
-			siteLabel = fmt.Sprintf("pasta externa: %s (por versão: %s)", cfg.JBDir, strings.Join(versions, ", "))
+			siteLabel = fmt.Sprintf("external folder: %s (by version: %s)", cfg.JBDir, strings.Join(versions, ", "))
 		} else {
-			siteLabel = "página externa: " + cfg.JBDir
+			siteLabel = "external page: " + cfg.JBDir
 		}
-		bus.Add("HTTPS", "info", "a servir jailbreak externo de %s (versões: %v)", cfg.JBDir, versions)
+		bus.Add("HTTPS", "info", "serving external jailbreak from %s (versions: %v)", cfg.JBDir, versions)
 	} else {
 		siteFS, err = webroot.JB()
 		if err != nil {
-			return fmt.Errorf("falha ao carregar a página de jailbreak embutida: %w", err)
+			return fmt.Errorf("could not load the built-in jailbreak page: %w", err)
 		}
 		site = web.NewSite(siteFS, bus)
 		siteHandler = site.Handler()
 	}
 	certPEM, keyPEM := webroot.CertPEM(), webroot.KeyPEM()
 	if len(certPEM) == 0 || len(keyPEM) == 0 {
-		return errors.New("certificado TLS embutido em falta (corre build/build.ps1 ou build/build.sh antes de compilar)")
+		return errors.New("built-in TLS certificate is missing (run build/build.ps1 or build/build.sh before compiling)")
 	}
 	tlsCfg, err := web.TLSConfig(certPEM, keyPEM)
 	if err != nil {
@@ -200,19 +200,19 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	if cfg.HTTPSPort > 0 {
 		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.HTTPSPort))
 		if err != nil {
-			return fmt.Errorf("não foi possível abrir o servidor HTTPS na porta %d: %v\n"+
-				"Outro programa pode estar a usar esta porta (ou falta permissão).", cfg.HTTPSPort, err)
+			return fmt.Errorf("could not open the HTTPS server on port %d: %v\n"+
+				"Another program may be using this port (or permission is missing).", cfg.HTTPSPort, err)
 		}
 		httpsSrv = &http.Server{
 			Handler:           siteHandler,
 			ReadHeaderTimeout: 10 * time.Second,
 		}
 		httpsAddr = ln.Addr().String()
-		bus.Add("HTTPS", "info", "a escutar em %s", httpsAddr)
+		bus.Add("HTTPS", "info", "listening on %s", httpsAddr)
 		go func() {
 			err := httpsSrv.Serve(tls.NewListener(ln, tlsCfg))
 			if err != nil && !errors.Is(err, http.ErrServerClosed) && runCtx.Err() == nil {
-				bus.Add("HTTPS", "error", "servidor HTTPS parou: %v", err)
+				bus.Add("HTTPS", "error", "HTTPS server stopped: %v", err)
 				cancel()
 			}
 		}()
@@ -224,14 +224,14 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	if cfg.HTTPPort > 0 {
 		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.HTTPPort))
 		if err != nil {
-			bus.Add("HTTP", "warn", "porta %d indisponível (%v); o reencaminhamento HTTP→HTTPS fica desligado", cfg.HTTPPort, err)
+			bus.Add("HTTP", "warn", "port %d unavailable (%v); the HTTP→HTTPS redirect stays off", cfg.HTTPPort, err)
 		} else {
 			httpSrv = &http.Server{
 				Handler:           web.RedirectHandler(bus, cfg.HTTPSPort),
 				ReadHeaderTimeout: 10 * time.Second,
 			}
 			httpAddr = ln.Addr().String()
-			bus.Add("HTTP", "info", "a escutar em %s (reencaminha para HTTPS)", httpAddr)
+			bus.Add("HTTP", "info", "listening on %s (redirects to HTTPS)", httpAddr)
 			go func() { _ = httpSrv.Serve(ln) }()
 		}
 	}
@@ -245,7 +245,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	if cfg.AdminPort > 0 {
 		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.AdminPort))
 		if err != nil {
-			bus.Add("ADMIN", "warn", "painel indisponível na porta %d (%v); o jailbreak continua a funcionar", cfg.AdminPort, err)
+			bus.Add("ADMIN", "warn", "panel unavailable on port %d (%v); the jailbreak keeps working", cfg.AdminPort, err)
 		} else {
 			adminListen = ln.Addr().String()
 			adminDisplay = fmt.Sprintf("%s:%d", advertise, cfg.AdminPort)
@@ -256,11 +256,11 @@ func Run(ctx context.Context, cfg Config, version string) error {
 					AllowGuest: cfg.NPAllowGuest,
 				})
 				if err != nil {
-					bus.Add("NP", "warn", "OpenNP não arrancou (%v); o resto continua", err)
+					bus.Add("NP", "warn", "OpenNP did not start (%v); everything else keeps running", err)
 					npHub = nil
 				} else {
 					npDisplay = fmt.Sprintf("http://%s/np/", adminDisplay)
-					bus.Add("NP", "info", "OpenNP %s em %s (convidados: %v)", np.Version, npDisplay, cfg.NPAllowGuest)
+					bus.Add("NP", "info", "OpenNP %s at %s (guests: %v)", np.Version, npDisplay, cfg.NPAllowGuest)
 				}
 			}
 			// --- Payload Manager -------------------------------------------------
@@ -269,7 +269,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 				filesDir = cfg.JBDir
 			}
 			pm := payloadmanager.New(filesDir)
-			bus.Add("PAYLOAD", "info", "Payload Manager ativado em pasta %s", filesDir)
+			bus.Add("PAYLOAD", "info", "Payload Manager enabled in folder %s", filesDir)
 			opts := admin.Options{
 				Version:        version,
 				Mode:           cfg.Mode,
@@ -299,7 +299,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 				Handler:           admin.Handler(opts),
 				ReadHeaderTimeout: 10 * time.Second,
 			}
-			bus.Add("ADMIN", "info", "painel em http://%s/ (em escuta em %s)", adminDisplay, adminListen)
+			bus.Add("ADMIN", "info", "panel at http://%s/ (listening on %s)", adminDisplay, adminListen)
 			go func() { _ = adminSrv.Serve(ln) }()
 		}
 	}
@@ -322,7 +322,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	if npHub != nil {
 		_ = npHub.Close()
 	}
-	bus.Add("APP", "info", "Ph5ve terminado")
+	bus.Add("APP", "info", "Ph5ve stopped")
 	return nil
 }
 
@@ -330,26 +330,26 @@ func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, h
 	lines := []string{
 		"",
 		"============================================================",
-		fmt.Sprintf("  Ph5ve %s - jailbreak offline + firewall para PS5", version),
+		fmt.Sprintf("  Ph5ve %s - offline jailbreak + firewall for PS5", version),
 		"============================================================",
-		fmt.Sprintf("  IP para a PS5 : %s", advertise),
-		fmt.Sprintf("  Modo            : %s", ModeLabel(cfg.Mode)),
+		fmt.Sprintf("  IP for the PS5  : %s", advertise),
+		fmt.Sprintf("  Mode            : %s", ModeLabel(cfg.Mode)),
 	}
 	if dnsAddr != "" {
 		lines = append(lines, fmt.Sprintf("  DNS             : %s (UDP+TCP)", dnsAddr))
 	} else {
-		lines = append(lines, "  DNS             : desligado")
+		lines = append(lines, "  DNS             : off")
 	}
 	if httpsAddr != "" {
-		lines = append(lines, fmt.Sprintf("  HTTPS (JB)     : %s", httpsAddr))
+		lines = append(lines, fmt.Sprintf("  HTTPS (JB)      : %s", httpsAddr))
 	} else {
-		lines = append(lines, "  HTTPS (JB)     : desligado")
+		lines = append(lines, "  HTTPS (JB)      : off")
 	}
 	if httpAddr != "" {
-		lines = append(lines, fmt.Sprintf("  HTTP->HTTPS    : %s", httpAddr))
+		lines = append(lines, fmt.Sprintf("  HTTP->HTTPS     : %s", httpAddr))
 	}
 	if adminDisplay != "" {
-		lines = append(lines, fmt.Sprintf("  Painel          : http://%s/", adminDisplay))
+		lines = append(lines, fmt.Sprintf("  Panel           : http://%s/", adminDisplay))
 	}
 	if npDisplay != "" {
 		lines = append(lines, fmt.Sprintf("  OpenNP          : %s", npDisplay))
@@ -364,20 +364,20 @@ func banner(cfg Config, version, advertise string, cands []Candidate, dnsAddr, h
 			other = append(other, fmt.Sprintf("%s (%s)", c.IP, c.Name))
 		}
 		lines = append(lines,
-			fmt.Sprintf("  Outros IPs     : %s", strings.Join(other, ", ")),
-			"                    (se a PS5 não chegar a este IP, usa -ip <outro IPv4>)",
+			fmt.Sprintf("  Other IPs       : %s", strings.Join(other, ", ")),
+			"                    (if the PS5 cannot reach this IP, use -ip <other IPv4>)",
 		)
 	}
 	lines = append(lines,
 		"",
-		"  NA PS5",
-		"   1. Definições > Rede > Configurar ligação à Internet > editar a ligação",
-		fmt.Sprintf("   2. DNS primário = %s   |   DNS secundário = vazio", advertise),
-		"   3. Guardar e abrir: Definições > Guia do Utilizador",
-		"      (o jailbreak abre automaticamente)",
+		"  ON THE PS5",
+		"   1. Settings > Network > Settings > Set Up Internet Connection > your network > Advanced Settings",
+		fmt.Sprintf("   2. DNS = Manual   |   Primary DNS = %s   |   Secondary DNS = empty", advertise),
+		"   3. Save and open: Settings > User's Guide, Health and Safety, and Other Information > User's Guide",
+		"      (the jailbreak opens automatically)",
 	)
 	if proxyAddr != "" {
-		lines = append(lines, fmt.Sprintf("   4. Rede > Avançadas > Servidor proxy = %s : %d  (todo o tráfego passa pelo hive)", advertise, cfg.ProxyPort))
+		lines = append(lines, fmt.Sprintf("   4. Network > Advanced Settings > Proxy Server = %s : %d  (all traffic goes through the hive)", advertise, cfg.ProxyPort))
 	}
 	lines = append(lines,
 		"============================================================",

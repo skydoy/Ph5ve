@@ -16,7 +16,7 @@ Pré-req: PS5 em 14.22 ou 14.23, mesma LAN do PC, firewall do PC permite 53/80/4
 
 | Passo | Ação | Passa | Falha |
 |---|---|---|---|
-| 1.1 | Corre `dist\windows-amd64\INICIAR-Ph5ve.bat` como admin (ou `ph5ve.exe`). | Painel mostra IP do PC; portas DNS/HTTP/HTTPS/Admin/Proxy em escuta. | Erro a abrir porta / sem painel. |
+| 1.1 | Corre `dist\windows-amd64\START-Ph5ve.bat` como admin (ou `ph5ve.exe`). | Painel mostra IP do PC; portas DNS/HTTP/HTTPS/Admin/Proxy em escuta. | Erro a abrir porta / sem painel. |
 | 1.2 | PS5: Definições → Rede → configurar ligação → DNS primário = IP do PC, secundário vazio. | Guardado. | — |
 | 1.3 | PS5: abrir Guia do Utilizador. | Página do jailbreak carrega; logs mostram `GET /` servido à PS5. | Página não carrega / DNS não desviado. |
 | 1.4 | Ver resultado do JB na PS5. | HenKatio corre (resultado esperado em 14.22/14.23). | "Unsupported firmware" / aborta. |
@@ -60,7 +60,7 @@ Pré-req: Linux/Raspberry Pi, root, nftables, Ph5ve a correr no host, PS5 a usar
 
 | Passo | Ação | Passa | Falha |
 |---|---|---|---|
-| 5.1 | Pasta com `index.html` próprio. Correr `ph5ve.exe -jb-dir C:\caminho\host`. | Ph5ve arranca; log "página externa". | Erro "falta index.html". |
+| 5.1 | Pasta com `index.html` próprio. Correr `ph5ve.exe -jb-dir C:\caminho\host`. | Ph5ve arranca; log "external page". | Erro "index.html ... missing". |
 | 5.2 | PS5 13.60: DNS para o PC, abrir Guia do Utilizador. | O teu index.html é servido. | Não serve / página errada. |
 | 5.3 | Confirmar limite honesto. | Nenhuma chain HenKatio executa (13.60 não suportado); só o host é servido. | Afirmação de JB 13.60 embutido. |
 | 5.4 | (Opcional) `-jb-url https://teu-host` reverse proxy. | Host externo servido via hive. | 502 / não faz proxy. |

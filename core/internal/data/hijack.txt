@@ -1,6 +1,6 @@
-# Ph5ve - nomes que são respondidos com o IP desta máquina.
+# Ph5ve - names answered with the IP of this machine.
 #
-# A PS5 abre o "Guia do Utilizador" em https://manuals.playstation.net/.
-# Em vez de desviarmos todos os domínios da Sony (o que parte a PSN e o
-# download de jogos), desviamos apenas este nome.
+# The PS5 opens the "User's Guide" at https://manuals.playstation.net/.
+# Instead of redirecting every Sony domain (which breaks PSN and game
+# downloads), only this name is redirected.
 manuals.playstation.net

@@ -121,7 +121,7 @@
   }
 
   /*
-   * TODO(validar-na-consola): payload dispatch primitive NOT confirmed.
+   * TODO(validate-on-console): payload dispatch primitive NOT confirmed.
    *
    * The HenKatio page currently only fetches elfldr.elf itself (XHR in
    * src/native/boot.js); no page-level API to hand an arbitrary ELF to the
@@ -139,7 +139,7 @@
         'dispatch ' + entry.name);
     }
     return Promise.reject(new Error(
-      'dispatch primitive not confirmed - TODO(validar-na-consola) in dispatchPayload()'));
+      'dispatch primitive not confirmed - TODO(validate-on-console) in dispatchPayload()'));
   }
 
   function finishRunOnce() {

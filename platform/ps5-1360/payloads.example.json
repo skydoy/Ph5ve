@@ -1,1 +1,1 @@
-[{"name":"Payload de exemplo (ELF)","file":"exemplo.elf","note":"envia por porta 9021 ou coloca em files/exemplo.elf"}]
+[{"name":"Example payload (ELF)","file":"example.elf","note":"send through port 9021 or put it in files/example.elf"}]

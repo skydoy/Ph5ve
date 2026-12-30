@@ -1,11 +1,11 @@
-# LG webOS TV - bloqueio de atualizações, telemetria e publicidade
+# LG webOS TV - blocks updates, telemetry and ads
 # Base: https://github.com/DreadPirateNear/lg-webos-blocklist (v1.1.0, MIT)
-# Formato hosts: 0.0.0.0 <dominio>
+# Hosts format: 0.0.0.0 <domain>
 #
-# NAO BLOQUEAR (necessarios para relogio NTP, login e arranque):
+# DO NOT BLOCK (needed for the NTP clock, login and startup):
 #   lgtvsdp.com, lgeapi.com, netflix.lge.com, eic.common.lgthinq.com
 #
-# Aviso: apps de streaming da LG (LG Channels, Pluto, Xumo) podem deixar de funcionar.
+# Note: LG streaming apps (LG Channels, Pluto, Xumo) may stop working.
 
 # [OTA UPDATE & NOTIFICATION SHIELD]
 0.0.0.0 aic-gfts.lge.com

@@ -44,7 +44,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.gith
 - **Geschlossener Hive als Standard:** `-proxy-port 8088` (0 deaktiviert) und `-proxy-mode closed` blockieren alles von der PS5 außer dem Hive selbst/OpenNP (lokale IPs + localhost) und den Whitelist-Einträgen. Blocklisten gewinnen immer.
 - **Offener Modus:** `-proxy-mode open` erlaubt alles außer den Blocklisten — z. B. Firmware-Updates, und mit `-block updates,all` alle Sony/PSN-Dienste.
 - **Ein Listener, drei Zugänge:** HTTP-Proxy (`CONNECT` + absolute-URI-HTTP) für die PS5-Einstellung „Proxy-Server", reines HTTP und transparentes TLS mit SNI-Sniffing (keine Entschlüsselung; vom Linux-Gateway genutzt). Logs gehen mit Quelle `PROXY` ins Panel.
-- **Auf der PS5:** Einstellungen → Netzwerk → Internetverbindung einrichten → Erweiterte Einstellungen → Proxy-Server = Hive-IP, Port `8088` (DNS = Hive-IP wie bisher). In der Panel-Karte **Hive Proxy · tráfego da PS5**: Policy-Buttons (Geschlossener Hive / Alles außer Blockliste öffnen), Whitelist-Hosts hinzufügen/entfernen, Zähler und die letzten Flows (Zeit, Typ, Ziel, Urteil, Grund, Bytes).
+- **Auf der PS5:** Einstellungen → Netzwerk → Internetverbindung einrichten → Erweiterte Einstellungen → Proxy-Server = Hive-IP, Port `8088` (DNS = Hive-IP wie bisher). In der Panel-Karte **Hive Proxy · PS5 traffic**: Policy-Buttons (Geschlossener Hive / Alles außer Blockliste öffnen), Whitelist-Hosts hinzufügen/entfernen, Zähler und die letzten Flows (Zeit, Typ, Ziel, Urteil, Grund, Bytes).
 - **Linux-Gateway** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; `--ps5 <ip> --wan <iface> --proxy-port --dns-port --policy closed|open`): der Hive wird zum Router der PS5 — leitet DNS (53) an den Hive-DNS um, leitet TCP 80/443 an den Hive Proxy um (SNI), verwirft UDP 443 (QUIC) und TCP 853 (DoT); bei `closed` wird sonst nichts von der PS5 weitergeleitet, bei `open` wird die PS5 normal genattet. Um den gesamten Verkehr zu erzwingen, auch was einen Proxy ignoriert: nur Linux/Raspberry Pi mit Root + nftables (`platform/linux/gateway/README.md`, `platform/linux/README.md`); unter Windows die PS5-Proxy-Einstellung oben nutzen.
 
 ### Firmware-Unterstützung
@@ -57,7 +57,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.gith
 
 ## Schnellstart (Windows)
 
-1. Doppelklick auf `dist\windows-amd64\INICIAR-Ph5ve.bat` (Administrator bestätigen: braucht Ports 53 und 443).
+1. Doppelklick auf `dist\windows-amd64\START-Ph5ve.bat` (Administrator bestätigen: braucht Ports 53 und 443).
 2. Das Fenster zeigt die **IP dieses Rechners**. Das Panel öffnet unter `http://localhost:8080/`.
 3. Auf der PS5: **Einstellungen → Netzwerk → Internetverbindung einrichten → Verbindung bearbeiten** → **Primärer DNS** = diese IP, **Sekundärer DNS** = leer.
 4. **Einstellungen → Benutzerhandbuch** → der Jailbreak öffnet sich von selbst. Beobachte das Logs-Panel der PS5.
@@ -155,8 +155,8 @@ Ph5ve/
 ├── assets/                Banner, Social, Logo, Favicon, Lockup (SVG + PNG)
 ├── index.html             Landing-Page (GitHub Pages)
 ├── platform/
-│   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME.txt
-│   ├── linux/             ph5ve.service + instalar.sh + gateway/ (nftables)
+│   ├── windows/           START-Ph5ve.bat + README.txt
+│   ├── linux/             ph5ve.service + install.sh + gateway/ (nftables)
 │   ├── android/           Android-Projekt (APK) + jniLibs pro ABI
 │   ├── esp32/             Always-on-DNS-Firmware (Arduino/PlatformIO)
 │   └── lgtv/              LG-Blockier-Skript für gerootetes webOS
@@ -172,7 +172,7 @@ Benötigt Go 1.22+ (getestet mit 1.27.5).
 
 ```powershell
 # Windows (PowerShell): kompiliert und kopiert platform\windows nach dist\windows-amd64
-.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64 -Go C:\pfad\zu\go.exe
+.\build\build.ps1 -Version 0.1.1 -Targets windows-amd64 -Go C:\pfad\zu\go.exe
 # Alle: windows-amd64, linux-amd64/arm64/arm, darwin-amd64/arm64, android-*
 .\build\build.ps1 -Targets all
 ```

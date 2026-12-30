@@ -101,7 +101,7 @@ func (s *Site) Handler() http.Handler {
 		}
 		if isDenied(rel) {
 			s.Stats.record(r.URL.Path)
-			s.logf("%s %s → 404 (protegido)", r.Method, r.URL.Path)
+			s.logf("%s %s → 404 (protected)", r.Method, r.URL.Path)
 			http.NotFound(w, r)
 			return
 		}
@@ -187,7 +187,7 @@ func contentType(name string) string {
 func TLSConfig(certPEM, keyPEM []byte) (*tls.Config, error) {
 	cert, err := tls.X509KeyPair(certPEM, keyPEM)
 	if err != nil {
-		return nil, fmt.Errorf("certificado TLS inválido: %w", err)
+		return nil, fmt.Errorf("invalid TLS certificate: %w", err)
 	}
 	return &tls.Config{
 		Certificates: []tls.Certificate{cert},

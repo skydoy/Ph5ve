@@ -1,13 +1,15 @@
 Ph5ve - Windows
 ================
 
-1. Double-click INICIAR-Ph5ve.bat and accept the administrator prompt
+1. Double-click START-Ph5ve.bat and accept the administrator prompt
    (required for ports 53/DNS and 443/HTTPS).
 2. The black window shows this machine's IP and instructions. The panel opens at:
    http://localhost:8080/
-3. On PS5: Settings > Network > Set Up Internet Connection > edit your connection
-   > Primary DNS = the IP shown | Secondary DNS = empty
-   > then: Settings > User's Guide (the jailbreak opens automatically).
+3. On PS5: Settings > Network > Settings > Set Up Internet Connection
+   > choose your network > Advanced Settings
+   > DNS = Manual | Primary DNS = the IP shown | Secondary DNS = empty
+   > then: Settings > User's Guide, Health and Safety, and Other Information
+   > User's Guide (the jailbreak opens automatically).
 4. After the jailbreak, restore the PS5 DNS (or use firewall mode).
 
 Modes
@@ -17,7 +19,7 @@ Modes
   are blocked (NXDOMAIN).
 
 To start in firewall mode:
-  INICIAR-Ph5ve.bat -mode firewall
+  START-Ph5ve.bat -mode firewall
 
 Alternative without admin (use PS5 at https://IP:8443 and export firewall rules for the router):
   ph5ve.exe -dns-port 5353 -https-port 8443 -http-port 0

@@ -93,22 +93,22 @@ func TestRouterRouting(t *testing.T) {
 		t.Fatalf("UA 13.60 -> %q, want JB1360", got)
 	}
 	if got := do(t, rt, "Mozilla/5.0 (PlayStation 5/11.00) AppleWebKit/605.1.15", "/", ""); got != "EMBEDDED" {
-		t.Fatalf("UA 11.00 (sem pasta) -> %q, want EMBEDDED", got)
+		t.Fatalf("UA 11.00 (no folder) -> %q, want EMBEDDED", got)
 	}
 	if got := do(t, rt, "", "/", ""); got != "EMBEDDED" {
-		t.Fatalf("sem UA -> %q, want EMBEDDED", got)
+		t.Fatalf("no UA -> %q, want EMBEDDED", got)
 	}
 }
 
 func TestRouterLoopbackOverride(t *testing.T) {
 	rt, _ := newTestRouter(t)
 
-	// Loopback com ?fw=13.60 escolhe a pasta 13.60 mesmo com UA 11.00.
+	// Loopback with ?fw=13.60 picks the 13.60 folder even with UA 11.00.
 	got := do(t, rt, "PlayStation 5/11.00", "/?fw=13.60", "127.0.0.1:52344")
 	if got != "JB1360" {
 		t.Fatalf("loopback ?fw=13.60 -> %q, want JB1360", got)
 	}
-	// IPv6 loopback também conta.
+	// IPv6 loopback counts too.
 	got = do(t, rt, "", "/?fw=14.22", "[::1]:52344")
 	if got != "JB1422" {
 		t.Fatalf("loopback IPv6 ?fw=14.22 -> %q, want JB1422", got)
@@ -131,7 +131,7 @@ func TestRouterTraversalRejected(t *testing.T) {
 	if got != "EMBEDDED" {
 		t.Fatalf("traversal ?fw=../../etc -> %q, want EMBEDDED", got)
 	}
-	// Um UA forjado com traversal também não pode sair do root.
+	// A forged UA with traversal must not leave root either.
 	got = do(t, rt, "PlayStation 5/../../etc", "/", "127.0.0.1:1234")
 	if got != "EMBEDDED" {
 		t.Fatalf("traversal UA -> %q, want EMBEDDED", got)
@@ -140,7 +140,7 @@ func TestRouterTraversalRejected(t *testing.T) {
 
 func TestRouterVersions(t *testing.T) {
 	rt, _ := newTestRouter(t)
-	// Pasta sem index.html e pasta com nome inválido não entram na lista.
+	// A folder without index.html and a folder with an invalid name are not listed.
 	if err := os.MkdirAll(filepath.Join(rt.root, "12.00"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -157,23 +157,23 @@ func TestRouterVersions(t *testing.T) {
 }
 
 func TestRouterFallbacks(t *testing.T) {
-	// root vazio -> fallback.
+	// empty root -> fallback.
 	rt := New("", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, "EMBEDDED")
 	}), nil)
 	if got := do(t, rt, "PlayStation 5/14.22", "/", ""); got != "EMBEDDED" {
-		t.Fatalf("root vazio -> %q, want EMBEDDED", got)
+		t.Fatalf("empty root -> %q, want EMBEDDED", got)
 	}
 	if v := rt.Versions(); len(v) != 0 {
-		t.Fatalf("root vazio Versions() = %v, want empty", v)
+		t.Fatalf("empty root Versions() = %v, want empty", v)
 	}
 
-	// root inexistente -> fallback.
-	rt = New(filepath.Join(t.TempDir(), "nao-existe"), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	// missing root -> fallback.
+	rt = New(filepath.Join(t.TempDir(), "missing"), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, "EMBEDDED")
 	}), nil)
 	if got := do(t, rt, "PlayStation 5/14.22", "/", ""); got != "EMBEDDED" {
-		t.Fatalf("root inexistente -> %q, want EMBEDDED", got)
+		t.Fatalf("missing root -> %q, want EMBEDDED", got)
 	}
 
 	// fallback nil -> 404.
@@ -191,7 +191,7 @@ func TestRouterCachesHandlerAndLogs(t *testing.T) {
 	rt, bus := newTestRouter(t)
 
 	if h := rt.handlerFor("14.22"); h == nil {
-		t.Fatalf("handlerFor(14.22) devolveu nil")
+		t.Fatalf("handlerFor(14.22) returned nil")
 	}
 	rt.handlerFor("14.22")
 	rt.mu.RLock()
@@ -199,9 +199,9 @@ func TestRouterCachesHandlerAndLogs(t *testing.T) {
 	_, cached := rt.handlers["14.22"]
 	rt.mu.RUnlock()
 	if n != 1 || !cached {
-		t.Fatalf("handlerFor(14.22) não foi cacheado (handlers=%d, cached=%v)", n, cached)
+		t.Fatalf("handlerFor(14.22) was not cached (handlers=%d, cached=%v)", n, cached)
 	}
-	// Pedidos repetidos não duplicam a linha "info" de escolha de pasta.
+	// Repeated requests do not duplicate the "info" line about the picked folder.
 	for i := 0; i < 3; i++ {
 		do(t, rt, "PlayStation 5/14.22", "/", "")
 	}
@@ -212,6 +212,6 @@ func TestRouterCachesHandlerAndLogs(t *testing.T) {
 		}
 	}
 	if info != 1 {
-		t.Fatalf("log info de escolha de pasta = %d entradas, want 1", info)
+		t.Fatalf("info log about the picked folder = %d entries, want 1", info)
 	}
 }

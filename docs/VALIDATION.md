@@ -16,7 +16,7 @@ Prereq: PS5 on 14.22 or 14.23, same LAN as PC, PC firewall allows 53/80/443/8080
 
 | Step | Action | Pass | Fail |
 |---|---|---|---|
-| 1.1 | Run `dist\windows-amd64\INICIAR-Ph5ve.bat` as admin (or `ph5ve.exe`). | Panel prints PC IP; ports DNS/HTTP/HTTPS/Admin/Proxy listening. | Port bind error / no panel. |
+| 1.1 | Run `dist\windows-amd64\START-Ph5ve.bat` as admin (or `ph5ve.exe`). | Panel prints PC IP; ports DNS/HTTP/HTTPS/Admin/Proxy listening. | Port bind error / no panel. |
 | 1.2 | PS5: Settings → Network → set up connection → DNS Primary = PC IP, Secondary empty. | Saved. | — |
 | 1.3 | PS5: open User's Guide. | Jailbreak page loads; Ph5ve logs show `GET /` served to PS5. | Page does not load / DNS not hijacked. |
 | 1.4 | Watch JB result on PS5. | HenKatio runs (expected result for 14.22/14.23). | "Unsupported firmware" / chain abort. |
@@ -60,7 +60,7 @@ Prereq: Linux PC/Raspberry Pi, root, nftables, Ph5ve running on that host, PS5 u
 
 | Step | Action | Pass | Fail |
 |---|---|---|---|
-| 5.1 | Prepare a folder with your own `index.html` (and assets). Run `ph5ve.exe -jb-dir C:\path\host`. | Ph5ve starts; logs "página externa". | "falta index.html" error. |
+| 5.1 | Prepare a folder with your own `index.html` (and assets). Run `ph5ve.exe -jb-dir C:\path\host`. | Ph5ve starts; logs "external page". | "index.html ... missing" error. |
 | 5.2 | PS5 13.60: set DNS to PC, open User's Guide. | Your index.html is served. | Not served / wrong page. |
 | 5.3 | Confirm honest limit. | No HenKatio chain executes (13.60 unsupported); only your host is served. | Any claim of embedded 13.60 JB. |
 | 5.4 | (Optional) `-jb-url https://your-host` reverse proxy. | External host proxied through hive. | 502 / not proxied. |

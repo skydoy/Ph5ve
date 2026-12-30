@@ -106,7 +106,7 @@ func (u User) PublicView() map[string]any {
 }
 
 // Room is a lobby. game is free text (a title ID or a label such as
-// "qualquer jogo LAN"). hostID is the owner account (empty for open rooms).
+// "any LAN game"). hostID is the owner account (empty for open rooms).
 type Room struct {
 	ID        string    `json:"id"`
 	Name      string    `json:"name"`
@@ -205,11 +205,11 @@ func New(cfg Config) (*Hub, error) {
 	go h.sseEventLoop()
 	if cfg.StateDir != "" {
 		if err := os.MkdirAll(cfg.StateDir, 0o755); err != nil {
-			return nil, fmt.Errorf("OpenNP: criar pasta de estado: %w", err)
+			return nil, fmt.Errorf("OpenNP: create state folder: %w", err)
 		}
 		f, err := os.OpenFile(filepath.Join(cfg.StateDir, "federation.jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 		if err != nil {
-			return nil, fmt.Errorf("OpenNP: abrir diário de federação: %w", err)
+			return nil, fmt.Errorf("OpenNP: open federation journal: %w", err)
 		}
 		h.journal = f
 	}
@@ -313,7 +313,7 @@ func decodeJSON(r *http.Request, dst any) error {
 	r.Body = http.MaxBytesReader(nil, r.Body, 16<<10)
 	dec := json.NewDecoder(r.Body)
 	if err := dec.Decode(dst); err != nil {
-		return fmt.Errorf("JSON inválido: %w", err)
+		return fmt.Errorf("invalid JSON: %w", err)
 	}
 	return nil
 }
@@ -352,11 +352,11 @@ func validateNick(nick string) error {
 	n := strings.TrimSpace(nick)
 	runes := []rune(n)
 	if len(runes) < 2 || len(runes) > 24 {
-		return fmt.Errorf("nick tem de ter 2 a 24 caracteres")
+		return fmt.Errorf("nick must have 2 to 24 characters")
 	}
 	for _, r := range runes {
 		if r < 0x20 || r == 0x7f || r == '<' || r == '>' || r == '&' {
-			return fmt.Errorf("nick contém caracteres inválidos")
+			return fmt.Errorf("nick contains invalid characters")
 		}
 	}
 	return nil
@@ -364,7 +364,7 @@ func validateNick(nick string) error {
 
 func validatePass(pass string) error {
 	if len(pass) < 6 || len(pass) > 128 {
-		return fmt.Errorf("palavra-passe tem de ter 6 a 128 caracteres")
+		return fmt.Errorf("password must have 6 to 128 characters")
 	}
 	return nil
 }
@@ -398,7 +398,7 @@ func (h *Hub) handleRegister(w http.ResponseWriter, r *http.Request) {
 	h.mu.Lock()
 	if _, exists := h.byNick[key]; exists {
 		h.mu.Unlock()
-		writeJSON(w, 409, apiError{"nick já está em uso"})
+		writeJSON(w, 409, apiError{"nick is already in use"})
 		return
 	}
 	id := newID("u")
@@ -448,13 +448,13 @@ func (h *Hub) handleLogin(w http.ResponseWriter, r *http.Request) {
 		h.mu.Unlock()
 		// Same response time-ish / same message for unknown user and bad pass.
 		hashPass(in.Pass, "dummy-salt")
-		writeJSON(w, 401, apiError{"nick ou palavra-passe incorretos"})
+		writeJSON(w, 401, apiError{"wrong nick or password"})
 		return
 	}
 	want := hashPass(in.Pass, u.Salt)
 	if subtle.ConstantTimeCompare([]byte(want), []byte(u.Hash)) != 1 {
 		h.mu.Unlock()
-		writeJSON(w, 401, apiError{"nick ou palavra-passe incorretos"})
+		writeJSON(w, 401, apiError{"wrong nick or password"})
 		return
 	}
 	u.Online = true
@@ -478,7 +478,7 @@ func (h *Hub) handleHeartbeat(w http.ResponseWriter, r *http.Request) {
 	}
 	u, ok := h.auth(r)
 	if !ok {
-		writeJSON(w, 401, apiError{"sessão inválida ou expirada"})
+		writeJSON(w, 401, apiError{"invalid or expired session"})
 		return
 	}
 	writeJSON(w, 200, map[string]any{"ok": true, "nick": u.Nick, "time": time.Now().Format(time.RFC3339)})
@@ -519,7 +519,7 @@ func (h *Hub) handleRooms(w http.ResponseWriter, r *http.Request) {
 	case http.MethodPost:
 		h.createRoom(w, r)
 	default:
-		writeJSON(w, 405, apiError{"use GET ou POST"})
+		writeJSON(w, 405, apiError{"use GET or POST"})
 	}
 }
 
@@ -550,7 +550,7 @@ func (h *Hub) createRoom(w http.ResponseWriter, r *http.Request) {
 	}
 	in.Name = strings.TrimSpace(in.Name)
 	if in.Name == "" {
-		in.Name = "Sala sem nome"
+		in.Name = "Unnamed room"
 	}
 	if len([]rune(in.Name)) > 48 {
 		in.Name = string([]rune(in.Name)[:48])
@@ -563,16 +563,16 @@ func (h *Hub) createRoom(w http.ResponseWriter, r *http.Request) {
 	}
 
 	hostID := ""
-	nick := "convidado"
+	nick := "guest"
 	if u, ok := h.auth(r); ok {
 		hostID = u.ID
 		nick = u.Nick
 	} else if !h.cfg.AllowGuest {
-		writeJSON(w, 401, apiError{"entra primeiro (ou liga AllowGuest para salas de convidado)"})
+		writeJSON(w, 401, apiError{"log in first (or enable AllowGuest for guest rooms)"})
 		return
 	}
 	if in.Game == "" {
-		in.Game = "qualquer jogo LAN"
+		in.Game = "any LAN game"
 	}
 	now := time.Now()
 
@@ -614,7 +614,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		roomID = roomID[:i]
 	}
 	if roomID == "" {
-		writeJSON(w, 404, apiError{"sala não encontrada"})
+		writeJSON(w, 404, apiError{"room not found"})
 		return
 	}
 
@@ -622,7 +622,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 	rm, ok := h.rooms[roomID]
 	if !ok {
 		h.mu.Unlock()
-		writeJSON(w, 404, apiError{"sala não encontrada"})
+		writeJSON(w, 404, apiError{"room not found"})
 		return
 	}
 	h.mu.Unlock()
@@ -639,12 +639,12 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if r.Method != http.MethodPost {
-		writeJSON(w, 405, apiError{"use GET ou POST .../join|leave|kick"})
+		writeJSON(w, 405, apiError{"use GET or POST .../join|leave|kick"})
 		return
 	}
 	u, ok := h.auth(r)
 	if !ok {
-		writeJSON(w, 401, apiError{"sessão inválida ou expirada"})
+		writeJSON(w, 401, apiError{"invalid or expired session"})
 		return
 	}
 
@@ -652,7 +652,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 	defer h.mu.Unlock()
 	rm = h.rooms[roomID]
 	if rm == nil {
-		writeJSON(w, 404, apiError{"sala não encontrada"})
+		writeJSON(w, 404, apiError{"room not found"})
 		return
 	}
 	h.lastRoom[roomID] = time.Now()
@@ -660,7 +660,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 	case "join":
 		if !contains(rm.Players, u.ID) {
 			if len(rm.Players) >= rm.Max {
-				writeJSON(w, 409, apiError{"sala cheia"})
+				writeJSON(w, 409, apiError{"room is full"})
 				return
 			}
 			rm.Players = append(rm.Players, u.ID)
@@ -683,7 +683,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 200, map[string]any{"room": view})
 	case "kick":
 		if rm.HostID == "" || rm.HostID != u.ID {
-			writeJSON(w, 403, apiError{"só o anfitrião pode expulsar"})
+			writeJSON(w, 403, apiError{"only the host can kick"})
 			return
 		}
 		var in struct {
@@ -691,7 +691,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		}
 		_ = decodeJSON(r, &in)
 		if in.UserID == "" {
-			writeJSON(w, 400, apiError{"user_id obrigatório"})
+			writeJSON(w, 400, apiError{"user_id is required"})
 			return
 		}
 		rm.Players = remove(rm.Players, in.UserID)
@@ -700,7 +700,7 @@ func (h *Hub) handleRoom(w http.ResponseWriter, r *http.Request) {
 		go h.record("room.kick", map[string]any{"id": roomID, "by": u.ID, "user": in.UserID})
 		writeJSON(w, 200, map[string]any{"room": view})
 	default:
-		writeJSON(w, 404, apiError{"ação desconhecida"})
+		writeJSON(w, 404, apiError{"unknown action"})
 	}
 }
 
@@ -872,12 +872,12 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 		tok = bearer(r)
 	}
 	if room == "" {
-		writeJSON(w, 400, apiError{"?room=<id> obrigatório"})
+		writeJSON(w, 400, apiError{"?room=<id> is required"})
 		return
 	}
 
 	// Resolve the identity: session token, else guest.
-	userID, nick := "guest-"+newID("g"), "convidado"
+	userID, nick := "guest-"+newID("g"), "guest"
 	if tok != "" {
 		h.mu.Lock()
 		if s, ok := h.sessions[tok]; ok && time.Now().Before(s.ExpiresAt) {
@@ -892,7 +892,7 @@ func (h *Hub) handleWS(w http.ResponseWriter, r *http.Request) {
 	_, exists := h.rooms[room]
 	h.mu.Unlock()
 	if !exists {
-		writeJSON(w, 404, apiError{"sala não encontrada"})
+		writeJSON(w, 404, apiError{"room not found"})
 		return
 	}
 
@@ -1145,24 +1145,24 @@ const openNPHtml = `<!doctype html>
 <body>
 <header>
   <svg class="mark" viewBox="0 0 120 120" aria-hidden="true"><path d="M60 6 110 35v50L60 114 10 85V35Z" fill="none" stroke="#21d9f3" stroke-width="7"/><path d="M44 50l22 10-22 10Z" fill="#ff2d91"/><path d="M72 50l22 10-22 10Z" fill="#21d9f3" opacity=".75"/></svg>
-  <div><h1><b>Open</b><i>NP</i> · Play-Mesh</h1><div class="tag">Hub local para consoles com jailbreak — contas, presença e lobbies</div></div>
+  <div><h1><b>Open</b><i>NP</i> · Play-Mesh</h1><div class="tag">Local hub for jailbroken consoles — accounts, presence and lobbies</div></div>
 </header>
 <main>
   <section class="card">
-    <h2>Entrar / Criar conta</h2>
+    <h2>Log in / Create account</h2>
     <div class="row"><input id="nick" placeholder="nick (2–24)" maxlength="24" autocomplete="username"></div>
-    <div class="row"><input id="pass" type="password" placeholder="palavra-passe (6+)" autocomplete="current-password"></div>
-    <div class="row"><button id="login">Entrar</button><button id="register" class="pink">Criar conta</button><button id="logout">Sair</button></div>
-    <div id="status">Sem sessão.</div>
+    <div class="row"><input id="pass" type="password" placeholder="password (6+)" autocomplete="current-password"></div>
+    <div class="row"><button id="login">Log in</button><button id="register" class="pink">Create account</button><button id="logout">Log out</button></div>
+    <div id="status">Not logged in.</div>
   </section>
   <section class="card">
     <h2>Lobbies</h2>
     <div class="row">
-      <input id="rname" placeholder="nome da sala" maxlength="48">
-      <input id="rgame" placeholder="jogo (ex.: EA FC, qualquer LAN)" maxlength="48">
-      <button id="create">Criar sala</button>
+      <input id="rname" placeholder="room name" maxlength="48">
+      <input id="rgame" placeholder="game (e.g. EA FC, any LAN game)" maxlength="48">
+      <button id="create">Create room</button>
     </div>
-    <div id="rooms"><span class="pill">sem salas ainda</span></div>
+    <div id="rooms"><span class="pill">no rooms yet</span></div>
   </section>
 </main>
 <script>
@@ -1185,29 +1185,29 @@ const openNPHtml = `<!doctype html>
         el.innerHTML = "<b></b> <span class='g'></span><div class='p'></div>";
         el.querySelector("b").textContent = r.name;
         el.querySelector(".g").textContent = "· " + r.game;
-        el.querySelector(".p").textContent = (r.player_count || 0) + "/" + r.max + " jogadores · anfitrião: " + (r.host_nick || "—");
-        var join = document.createElement("button"); join.textContent = "Entrar"; join.style.marginTop = "6px";
-        join.onclick = function(){ api("api/rooms/" + r.id + "/join", {method:"POST"}).then(function(){ setStatus("Entraste em " + r.name, "ok"); refresh(); }, function(e){ setStatus(e.message, "err"); }); };
+        el.querySelector(".p").textContent = (r.player_count || 0) + "/" + r.max + " players · host: " + (r.host_nick || "—");
+        var join = document.createElement("button"); join.textContent = "Join"; join.style.marginTop = "6px";
+        join.onclick = function(){ api("api/rooms/" + r.id + "/join", {method:"POST"}).then(function(){ setStatus("You joined " + r.name, "ok"); refresh(); }, function(e){ setStatus(e.message, "err"); }); };
         el.appendChild(join); box.appendChild(el);
       });
-      if (!(d.rooms || []).length) box.innerHTML = "<span class='pill'>sem salas ainda</span>";
+      if (!(d.rooms || []).length) box.innerHTML = "<span class='pill'>no rooms yet</span>";
     }, function(e){ setStatus(e.message, "err"); });
   }
-  if (token) setStatus("Sessão de " + nick + " (local).", "ok");
+  if (token) setStatus("Logged in as " + nick + " (local).", "ok");
   $("register").onclick = function(){
     api("api/register", {method:"POST", body: JSON.stringify({nick:$("nick").value, password:$("pass").value})})
-      .then(function(s){ token = s.token; nick = s.nick; localStorage.setItem("opennp_token", token); localStorage.setItem("opennp_nick", nick); setStatus("Conta criada e sessão iniciada: " + nick, "ok"); refresh(); },
+      .then(function(s){ token = s.token; nick = s.nick; localStorage.setItem("opennp_token", token); localStorage.setItem("opennp_nick", nick); setStatus("Account created, logged in as: " + nick, "ok"); refresh(); },
             function(e){ setStatus(e.message, "err"); });
   };
   $("login").onclick = function(){
     api("api/login", {method:"POST", body: JSON.stringify({nick:$("nick").value, password:$("pass").value})})
-      .then(function(s){ token = s.token; nick = s.nick; localStorage.setItem("opennp_token", token); localStorage.setItem("opennp_nick", nick); setStatus("Sessão iniciada: " + nick, "ok"); refresh(); },
+      .then(function(s){ token = s.token; nick = s.nick; localStorage.setItem("opennp_token", token); localStorage.setItem("opennp_nick", nick); setStatus("Logged in as: " + nick, "ok"); refresh(); },
             function(e){ setStatus(e.message, "err"); });
   };
-  $("logout").onclick = function(){ token = ""; nick = ""; localStorage.removeItem("opennp_token"); localStorage.removeItem("opennp_nick"); setStatus("Sem sessão."); };
+  $("logout").onclick = function(){ token = ""; nick = ""; localStorage.removeItem("opennp_token"); localStorage.removeItem("opennp_nick"); setStatus("Not logged in."); };
   $("create").onclick = function(){
     api("api/rooms", {method:"POST", body: JSON.stringify({name:$("rname").value, game:$("rgame").value})})
-      .then(function(){ setStatus("Sala criada.", "ok"); refresh(); }, function(e){ setStatus(e.message, "err"); });
+      .then(function(){ setStatus("Room created.", "ok"); refresh(); }, function(e){ setStatus(e.message, "err"); });
   };
   setInterval(refresh, 4000); refresh();
 })();

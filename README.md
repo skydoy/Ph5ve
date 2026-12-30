@@ -44,7 +44,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 - **Closed hive by default:** `-proxy-port 8088` (0 disables) and `-proxy-mode closed` block everything from the PS5 except the hive itself/OpenNP (local IPs + localhost) and the allowlist entries. Blocklists always win.
 - **Open mode:** `-proxy-mode open` allows everything except the blocklists — e.g. firmware updates, and all Sony/PSN services with `-block updates,all`.
 - **One listener, three entry points:** HTTP proxy (`CONNECT` + absolute-URI HTTP) for the PS5 "Proxy Server" setting, plain HTTP, and transparent TLS with SNI sniffing (no decryption; used by the Linux gateway). Logs go to the panel with source `PROXY`.
-- **On the PS5:** Settings → Network → Set Up Internet Connection → Advanced Settings → Proxy Server = hive IP, port `8088` (keep DNS = hive IP as before). In the panel card **Hive Proxy · tráfego da PS5**: policy buttons (Closed hive / Open everything except blocklist), add/remove allowlist hosts, counters and the latest flows (time, type, destination, verdict, reason, bytes).
+- **On the PS5:** Settings → Network → Set Up Internet Connection → Advanced Settings → Proxy Server = hive IP, port `8088` (keep DNS = hive IP as before). In the panel card **Hive Proxy · PS5 traffic**: policy buttons (Closed hive / Open everything except blocklist), add/remove allowlist hosts, counters and the latest flows (time, type, destination, verdict, reason, bytes).
 - **Linux gateway** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; `--ps5 <ip> --wan <iface> --proxy-port --dns-port --policy closed|open`): the hive becomes the PS5 router — redirects DNS (53) to the hive DNS, redirects TCP 80/443 to the Hive Proxy (SNI), drops UDP 443 (QUIC) and TCP 853 (DoT); in `closed` nothing else is forwarded, in `open` the PS5 is NATed normally. For forcing all traffic, including what ignores a proxy: Linux/Raspberry Pi with root + nftables only (`platform/linux/gateway/README.md`, `platform/linux/README.md`); on Windows use the PS5 proxy setting above.
 
 ### Firmware support
@@ -59,7 +59,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 
 | Method | Status | How |
 |---|---|---|
-| **Windows (x64)** | Official / tested build target | Run `dist\windows-amd64\INICIAR-Ph5ve.bat` as admin (or `ph5ve.exe`). Build: `build/build.ps1 -Targets windows-amd64`. |
+| **Windows (x64)** | Official / tested build target | Run `dist\windows-amd64\START-Ph5ve.bat` as admin (or `ph5ve.exe`). Build: `build/build.ps1 -Targets windows-amd64`. |
 | **Linux (x64 / arm64 / arm, including Raspberry Pi)** | Official build target | Build/run the binary for your arch (`linux-amd64`, `linux-arm64`, `linux-arm`). Use `setcap cap_net_bind_service=+ep` or systemd (`platform/linux/`). |
 | **macOS (Intel / Apple Silicon)** | Official build target | Build/run `darwin-amd64` or `darwin-arm64`. Run with sudo for ports 53/443, or use `-dns-port 5353 -https-port 8443 -http-port 0`. |
 | **Android (Termux, arm64)** | Official build target (advanced) | Use the `android-arm64`/Linux arm64 binary inside Termux; run with alternate ports if needed. |
@@ -71,7 +71,7 @@ Notes: for ports 53/80/443 you need admin/root/capabilities. On devices where pr
 
 ## Quick start (Windows)
 
-1. Double-click `dist\windows-amd64\INICIAR-Ph5ve.bat` (accept the administrator prompt: it needs ports 53 and 443).
+1. Double-click `dist\windows-amd64\START-Ph5ve.bat` (accept the administrator prompt: it needs ports 53 and 443).
 2. The window shows **this machine's IP**. The panel opens at `http://localhost:8080/`.
 3. On the PS5: **Settings → Network → Set Up Internet Connection → edit the connection** → **Primary DNS** = that IP, **Secondary DNS** = empty.
 4. **Settings → User's Guide** → the jailbreak opens by itself. Watch the PS5 Logs panel.
@@ -169,8 +169,8 @@ Ph5ve/
 ├── assets/                banner, social, logo, favicon, lockup (SVG + PNG)
 ├── index.html             landing page (GitHub Pages)
 ├── platform/
-│   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME.txt
-│   ├── linux/             ph5ve.service + instalar.sh + gateway/ (nftables)
+│   ├── windows/           START-Ph5ve.bat + README.txt
+│   ├── linux/             ph5ve.service + install.sh + gateway/ (nftables)
 │   ├── android/           Android project (APK) + jniLibs per ABI
 │   ├── esp32/             always-on DNS firmware (Arduino/PlatformIO)
 │   └── lgtv/              LG blocking script for rooted webOS
@@ -186,7 +186,7 @@ Requires Go 1.22+ (tested with 1.27.5).
 
 ```powershell
 # Windows (PowerShell): compiles and copies platform\windows into dist\windows-amd64
-.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64 -Go C:\path\to\go.exe
+.\build\build.ps1 -Version 0.1.1 -Targets windows-amd64 -Go C:\path\to\go.exe
 # All: windows-amd64, linux-amd64/arm64/arm, darwin-amd64/arm64, android-*
 .\build\build.ps1 -Targets all
 ```

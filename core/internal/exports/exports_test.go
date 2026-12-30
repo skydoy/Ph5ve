@@ -11,7 +11,7 @@ func TestDefaultOptionsLoadEmbeddedLists(t *testing.T) {
 		t.Fatalf("hijack = %v", o.Hijack)
 	}
 	if len(o.BlockUpdates) < 20 {
-		t.Fatalf("blocklist de atualizações curta demais: %d", len(o.BlockUpdates))
+		t.Fatalf("update blocklist too short: %d", len(o.BlockUpdates))
 	}
 	must := []string{"dus01.ps5.update.playstation.net", "duk01.ps4.update.playstation.net", "update.playstation.net.edgesuite.net"}
 	for _, want := range must {
@@ -23,7 +23,7 @@ func TestDefaultOptionsLoadEmbeddedLists(t *testing.T) {
 			}
 		}
 		if !found {
-			t.Errorf("falta %q na lista de atualizações", want)
+			t.Errorf("%q missing from the update list", want)
 		}
 	}
 	// The update-list hosts (f.../h...) must NOT be blocked by default, otherwise
@@ -31,20 +31,20 @@ func TestDefaultOptionsLoadEmbeddedLists(t *testing.T) {
 	for _, bad := range []string{"fus01.ps5.update.playstation.net", "hus01.ps5.update.playstation.net"} {
 		for _, got := range o.BlockUpdates {
 			if got == bad {
-				t.Errorf("%q não devia estar na lista de atualizações", bad)
+				t.Errorf("%q should not be on the update list", bad)
 			}
 		}
 	}
 	if len(o.BlockAll) < 10 {
-		t.Fatalf("lista all curta demais: %d", len(o.BlockAll))
+		t.Fatalf("all list too short: %d", len(o.BlockAll))
 	}
 	if len(o.BlockLGTV) < 50 {
-		t.Fatalf("lista LG TV curta demais: %d", len(o.BlockLGTV))
+		t.Fatalf("LG TV list too short: %d", len(o.BlockLGTV))
 	}
 	// Hosts-format LG list must have been parsed down to bare domains.
 	for _, d := range o.BlockLGTV {
 		if strings.ContainsAny(d, " \t#") || d == "0.0.0.0" {
-			t.Fatalf("domínio LG inválido: %q", d)
+			t.Fatalf("invalid LG domain: %q", d)
 		}
 	}
 }
@@ -60,13 +60,13 @@ func TestDNSMasq(t *testing.T) {
 		"# address=/ota.lge.com/#",
 	} {
 		if !strings.Contains(out, want) {
-			t.Errorf("dnsmasq sem %q", want)
+			t.Errorf("dnsmasq without %q", want)
 		}
 	}
 	// Active (uncommented) block lines must never include the update-list hosts.
 	for _, line := range strings.Split(out, "\n") {
 		if strings.HasPrefix(line, "address=/fus01.") || strings.HasPrefix(line, "address=/hus01.") {
-			t.Errorf("linha ativa inesperada: %q", line)
+			t.Errorf("unexpected active line: %q", line)
 		}
 	}
 }
@@ -80,7 +80,7 @@ func TestAdGuard(t *testing.T) {
 		"! ||ota.lge.com^",
 	} {
 		if !strings.Contains(out, want) {
-			t.Errorf("AdGuard sem %q", want)
+			t.Errorf("AdGuard without %q", want)
 		}
 	}
 }
@@ -94,17 +94,17 @@ func TestHostsAndLGTVHosts(t *testing.T) {
 		"# 0.0.0.0 playstation.net",
 	} {
 		if !strings.Contains(hosts, want) {
-			t.Errorf("hosts sem %q", want)
+			t.Errorf("hosts without %q", want)
 		}
 	}
 
 	lg := LGTVHosts(o)
 	if !strings.Contains(lg, "0.0.0.0 ota.lge.com") || !strings.Contains(lg, "0.0.0.0 ad.lgappstv.com") {
-		t.Errorf("LG TV hosts incompleto")
+		t.Errorf("LG TV hosts incomplete")
 	}
 
 	files := Files(o)
 	if len(files) != 4 {
-		t.Errorf("Files() devolveu %d ficheiros", len(files))
+		t.Errorf("Files() returned %d files", len(files))
 	}
 }

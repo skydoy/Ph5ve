@@ -70,7 +70,7 @@ func TestUploadListSnapshotAndServing(t *testing.T) {
 		t.Fatalf("upload name = %q, want %q", name, "test")
 	}
 
-	// Ficheiro em disco com o conteúdo exato.
+	// File on disk with the exact content.
 	data, err := os.ReadFile(filepath.Join(dir, "test.elf"))
 	if err != nil {
 		t.Fatalf("read uploaded file: %v", err)
@@ -96,14 +96,14 @@ func TestUploadListSnapshotAndServing(t *testing.T) {
 		t.Fatalf("unexpected Snapshot payloads: %v", snap["payloads"])
 	}
 
-	// GET /api/payloads devolve o snapshot em JSON.
+	// GET /api/payloads returns the snapshot as JSON.
 	rec := httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/payloads", nil))
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"test"`) {
 		t.Fatalf("GET /api/payloads = %d %s", rec.Code, rec.Body.String())
 	}
 
-	// Serving do ficheiro.
+	// Serving the file.
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/payloads/test.elf", nil))
 	if rec.Code != http.StatusOK || !bytes.Equal(rec.Body.Bytes(), testPayload) {
@@ -111,8 +111,8 @@ func TestUploadListSnapshotAndServing(t *testing.T) {
 	}
 }
 
-// startFakeConsole aceita uma ligação TCP em 127.0.0.1:0 (porta efémera,
-// nunca a 9021) e entrega os bytes recebidos num canal.
+// startFakeConsole accepts one TCP connection on 127.0.0.1:0 (ephemeral port,
+// never 9021) and delivers the received bytes on a channel.
 func startFakeConsole(t *testing.T) (port int, received <-chan []byte) {
 	t.Helper()
 	ln, err := net.Listen("tcp", "127.0.0.1:0")
@@ -157,7 +157,7 @@ func TestSendToConsoleListener(t *testing.T) {
 	pm, mux, _ := newTestManager(t)
 	uploadViaHTTP(t, mux, "test.elf", testPayload)
 
-	// Porta injetável: nada de 9021 nos testes.
+	// Configurable port: no 9021 in the tests.
 	port, received := startFakeConsole(t)
 	pm.SetSendPort(port)
 	pm.SetSendTimeout(5 * time.Second)
@@ -169,7 +169,7 @@ func TestSendToConsoleListener(t *testing.T) {
 		t.Fatalf("console received %q, want %q", got, testPayload)
 	}
 
-	// SendWithPort devolve a contagem de bytes e aceita o nome do ficheiro.
+	// SendWithPort returns the byte count and accepts the file name.
 	port, received = startFakeConsole(t)
 	n, err := pm.SendWithPort("test.elf", "127.0.0.1", port)
 	if err != nil {
@@ -198,7 +198,7 @@ func TestSendValidationAndEndpoint(t *testing.T) {
 		return rec
 	}
 
-	// Sucesso: 200 {"ok":true,"bytes":N} e bytes entregues.
+	// Success: 200 {"ok":true,"bytes":N} and bytes delivered.
 	rec := postSend(`{"name":"test","ip":"127.0.0.1"}`)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("POST /send = %d %s", rec.Code, rec.Body.String())
@@ -217,7 +217,7 @@ func TestSendValidationAndEndpoint(t *testing.T) {
 		t.Fatalf("console received %q", got)
 	}
 
-	// IP inválido, traversal e payload inexistente → 400 legível.
+	// Invalid IP, traversal and missing payload → readable 400.
 	for _, body := range []string{
 		`{"name":"test","ip":"not-an-ip"}`,
 		`{"name":"test","ip":""}`,
@@ -232,11 +232,11 @@ func TestSendValidationAndEndpoint(t *testing.T) {
 			t.Fatalf("POST /send %s = %d %s, want 400", body, rec.Code, rec.Body.String())
 		}
 		if !strings.Contains(rec.Body.String(), "error") {
-			t.Fatalf("POST /send %s response sem erro legível: %s", body, rec.Body.String())
+			t.Fatalf("POST /send %s response without a readable error: %s", body, rec.Body.String())
 		}
 	}
 
-	// JSON malformado → 400; método errado → 405.
+	// Malformed JSON → 400; wrong method → 405.
 	if rec := postSend(`{bad json`); rec.Code != http.StatusBadRequest {
 		t.Fatalf("POST /send bad json = %d, want 400", rec.Code)
 	}
@@ -246,14 +246,14 @@ func TestSendValidationAndEndpoint(t *testing.T) {
 		t.Fatalf("GET /send = %d, want 405", rec.Code)
 	}
 
-	// Erro de ligação (porta fechada) → 502 via endpoint, erro via Send.
+	// Connection error (closed port) → 502 through the endpoint, error through Send.
 	freePort := unusedTCPPort(t)
 	if _, err := pm.SendWithPort("test", "127.0.0.1", freePort); err == nil {
-		t.Fatal("SendWithPort para porta fechada devia falhar")
+		t.Fatal("SendWithPort to a closed port should fail")
 	}
 	pm.SetSendPort(freePort)
 	if rec := postSend(`{"name":"test","ip":"127.0.0.1"}`); rec.Code != http.StatusBadGateway {
-		t.Fatalf("POST /send porta fechada = %d %s, want 502", rec.Code, rec.Body.String())
+		t.Fatalf("POST /send closed port = %d %s, want 502", rec.Code, rec.Body.String())
 	}
 }
 
@@ -286,7 +286,7 @@ func TestRemoveByQueryAndByBody(t *testing.T) {
 		t.Fatalf("DELETE ?name=alpha = %d %s", rec.Code, rec.Body.String())
 	}
 	if _, err := os.Stat(filepath.Join(dir, "alpha.elf")); !os.IsNotExist(err) {
-		t.Fatalf("alpha.elf devia ter sido removido (stat err=%v)", err)
+		t.Fatalf("alpha.elf should have been removed (stat err=%v)", err)
 	}
 
 	// Por body JSON.
@@ -298,19 +298,19 @@ func TestRemoveByQueryAndByBody(t *testing.T) {
 		t.Fatalf("DELETE body beta = %d %s", rec.Code, rec.Body.String())
 	}
 	if len(pm.List()) != 0 {
-		t.Fatalf("List depois dos removes = %d, want 0", len(pm.List()))
+		t.Fatalf("List after the removes = %d, want 0", len(pm.List()))
 	}
 
-	// Sem nome (nem query nem body) → 400. Inexistente → 200 {"ok":false}.
+	// No name (query or body) → 400. Missing → 200 {"ok":false}.
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, "/api/payloads", nil))
 	if rec.Code != http.StatusBadRequest {
-		t.Fatalf("DELETE sem nome = %d %s, want 400", rec.Code, rec.Body.String())
+		t.Fatalf("DELETE without name = %d %s, want 400", rec.Code, rec.Body.String())
 	}
 	rec = httptest.NewRecorder()
 	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodDelete, "/api/payloads?name=nope", nil))
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ok":false`) {
-		t.Fatalf("DELETE inexistente = %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("DELETE missing = %d %s", rec.Code, rec.Body.String())
 	}
 }
 
@@ -318,7 +318,7 @@ func TestServingPathTraversalRefused(t *testing.T) {
 	_, mux, dir := newTestManager(t)
 	uploadViaHTTP(t, mux, "test.elf", testPayload)
 
-	// Segredo fora de filesDir (no diretório-pai).
+	// Secret outside filesDir (in the parent directory).
 	secret := []byte("TOP-SECRET")
 	if err := os.WriteFile(filepath.Join(filepath.Dir(dir), "secret.txt"), secret, 0644); err != nil {
 		t.Fatalf("write secret: %v", err)
@@ -334,7 +334,7 @@ func TestServingPathTraversalRefused(t *testing.T) {
 		rec := httptest.NewRecorder()
 		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
 		if rec.Code == http.StatusOK || bytes.Contains(rec.Body.Bytes(), secret) {
-			t.Fatalf("GET %s = %d %q (traversal devia ser recusado)", path, rec.Code, rec.Body.Bytes())
+			t.Fatalf("GET %s = %d %q (traversal should be refused)", path, rec.Code, rec.Body.Bytes())
 		}
 	}
 }
@@ -351,11 +351,11 @@ func TestUploadEmptyNameUsesFilenameAndAcceptsNote(t *testing.T) {
 	if _, err := fw.Write(testPayload); err != nil {
 		t.Fatalf("write: %v", err)
 	}
-	// name vazio -> deve cair para o nome do ficheiro; note é aceite.
+	// empty name -> falls back to the file name; note is accepted.
 	if err := mw.WriteField("name", "   "); err != nil {
 		t.Fatalf("write name: %v", err)
 	}
-	if err := mw.WriteField("note", "nota de teste"); err != nil {
+	if err := mw.WriteField("note", "test note"); err != nil {
 		t.Fatalf("write note: %v", err)
 	}
 	if err := mw.Close(); err != nil {

@@ -2,20 +2,20 @@
 <#
   Ph5ve - build script (Windows PowerShell 5.1+)
   -----------------------------------------------------------------------------
-  1. Copies the HenKatio site (..\JB-Henkatio\V1.0) e the TLS certificate to
-     core\internal\webroot\assets (embutido no binário com go:embed).
-  2. Builds the core (Go) para os requested targets.
+  1. Copies the HenKatio site (..\JB-Henkatio\V1.0) and the TLS certificate to
+     core\internal\webroot\assets (embedded in the binary with go:embed).
+  2. Builds the core (Go) for the requested targets.
 
-  Uso:
+  Usage:
     .\build\build.ps1                       # Windows amd64
     .\build\build.ps1 -Targets all         # all platforms
-    .\build\build.ps1 -Version 0.1.0 -Targets windows-amd64,linux-amd64
+    .\build\build.ps1 -Version 0.1.1 -Targets windows-amd64,linux-amd64
 
-  O Go pode ser indicado com -Go ou com a variável GO (caminho completo do go.exe);
-  caso contrário é procurado no PATH.
+  Go can be given with -Go or with the GO variable (full path of go.exe);
+  otherwise it is looked up in PATH.
 #>
 param(
-    [string]$Version = '0.1.0',
+    [string]$Version = '0.1.1',
     [string[]]$Targets = @('windows-amd64'),
     [string]$Go = ''
 )
@@ -39,19 +39,19 @@ if (-not $goExe) {
     if ($cmd) { $goExe = $cmd.Source }
 }
 if (-not $goExe -or -not (Test-Path $goExe)) {
-    throw 'Go não encontrado. Install Go (https://go.dev/dl/) ou indica o caminho com -Go C:\caminho\go.exe'
+    throw 'Go not found. Install Go (https://go.dev/dl/) or give its path with -Go C:\path\go.exe'
 }
 Write-Host "[*] Go: $goExe"
 
 # --- 1. Assets -------------------------------------------------------------
 if (-not (Test-Path $jbSrc)) {
-    throw "Pasta do jailbreak não encontrada: $jbSrc"
+    throw "Jailbreak folder not found: $jbSrc"
 }
 if (-not (Test-Path (Join-Path $jbSrc 'index.html')) -or
     -not (Test-Path (Join-Path $jbSrc 'elfldr.elf')) -or
     -not (Test-Path (Join-Path $jbSrc 'cert.pem')) -or
     -not (Test-Path (Join-Path $jbSrc 'key.pem'))) {
-    throw "Faltam ficheiros em $jbSrc (index.html, elfldr.elf, cert.pem, key.pem)"
+    throw "Missing files in $jbSrc (index.html, elfldr.elf, cert.pem, key.pem)"
 }
 
 if (Test-Path $jbDest) { Remove-Item -Recurse -Force $jbDest }
@@ -72,11 +72,11 @@ Get-ChildItem -Path $jbSrc -Recurse -File | ForEach-Object {
 }
 Copy-Item -LiteralPath (Join-Path $jbSrc 'cert.pem') -Destination (Join-Path $tlsDest 'cert.pem') -Force
 Copy-Item -LiteralPath (Join-Path $jbSrc 'key.pem')  -Destination (Join-Path $tlsDest 'key.pem')  -Force
-Write-Host "[*] Assets copied: $copied ficheiros do site + cert.pem/key.pem"
+Write-Host "[*] Assets copied: $copied site files + cert.pem/key.pem"
 
 foreach ($required in @('index.html', 'styles.css', 'elfldr.elf', 'src\main.js')) {
     if (-not (Test-Path (Join-Path $jbDest $required))) {
-        throw "Asset obrigatório em falta depois da cópia: $required"
+        throw "Required asset missing after the copy: $required"
     }
 }
 
@@ -106,7 +106,7 @@ try {
     $oldGOOS = $env:GOOS; $oldGOARCH = $env:GOARCH; $oldCGO = $env:CGO_ENABLED
     $env:CGO_ENABLED = '0'
     foreach ($name in (Resolve-Targets $Targets)) {
-        if (-not $targetMap.ContainsKey($name)) { throw "Alvo desconhecido: $name" }
+        if (-not $targetMap.ContainsKey($name)) { throw "Unknown target: $name" }
         $t = $targetMap[$name]
         $out = Join-Path $root $t.Out
         New-Item -ItemType Directory -Force -Path (Split-Path -Parent $out) | Out-Null
@@ -115,7 +115,7 @@ try {
         $ldflags = "-s -w -X main.version=$Version"
         Write-Host "[*] Building $name -> $($t.Out)"
         & $goExe build -trimpath -ldflags $ldflags -o $out .
-        if ($LASTEXITCODE -ne 0) { throw "go build falhou para $name" }
+        if ($LASTEXITCODE -ne 0) { throw "go build failed for $name" }
         $size = (Get-Item $out).Length
         Write-Host ("    OK ({0:N0} bytes)" -f $size)
     }
@@ -124,12 +124,12 @@ try {
     Pop-Location
 }
 
-# --- 3. Copiar ficheiros de apoio para a distribuição Windows -------------
+# --- 3. Copy support files to the Windows distribution -----------------
 if ($Targets -contains 'all' -or $Targets -contains 'windows-amd64') {
     $winDist = Join-Path $dist 'windows-amd64'
     New-Item -ItemType Directory -Force -Path $winDist | Out-Null
     Copy-Item -Path (Join-Path $root 'platform\windows\*') -Destination $winDist -Recurse -Force
-    Write-Host "[*] Distribuição Windows em $winDist"
+    Write-Host "[*] Windows distribution in $winDist"
 }
 
-Write-Host "[+] Build concluído (versão $Version)."
+Write-Host "[+] Build finished (version $Version)."

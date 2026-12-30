@@ -1,4 +1,4 @@
-Ph5ve · slot 13.60 — pasta files/
+Ph5ve · slot 13.60 — files/ folder
 ==================================
 
 PT: Coloca aqui o teu host 13.60 (index.html e restantes ficheiros) ou remove esta pasta se usares -jb-dir diretamente na pasta do host. Nada aqui é um exploit.

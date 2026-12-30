@@ -83,10 +83,10 @@ const Usage = "ph5ve [-mode offline|firewall] [-ip auto|<IPv4>] [-dns-port 53] [
 func loadConfigFile(path string, cfg *Config) error {
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return fmt.Errorf("não foi possível ler o ficheiro de configuração %q: %w", path, err)
+		return fmt.Errorf("could not read the configuration file %q: %w", path, err)
 	}
 	if err := json.Unmarshal(b, cfg); err != nil {
-		return fmt.Errorf("ficheiro de configuração inválido %q: %w", path, err)
+		return fmt.Errorf("invalid configuration file %q: %w", path, err)
 	}
 	return nil
 }
@@ -132,25 +132,25 @@ func ParseArgs(args []string) (Config, bool, error) {
 	fs := flag.NewFlagSet("ph5ve", flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 
-	_ = fs.String("config", "", "ficheiro de configuração JSON (opcional)")
-	mode := fs.String("mode", cfg.Mode, "modo: offline | firewall")
-	ip := fs.String("ip", cfg.IP, "IP desta máquina na rede da PS5 (ou 'auto')")
-	dnsPort := fs.Int("dns-port", cfg.DNSPort, "porta DNS (0 desliga)")
-	httpsPort := fs.Int("https-port", cfg.HTTPSPort, "porta HTTPS do jailbreak (0 desliga)")
-	httpPort := fs.Int("http-port", cfg.HTTPPort, "porta HTTP que reencaminha para HTTPS (0 desliga)")
-	adminPort := fs.Int("admin-port", cfg.AdminPort, "porta do painel local (0 desliga)")
-	upstream := fs.String("upstream", strings.Join(cfg.Upstream, ","), "servidores DNS upstream separados por vírgula (modo firewall)")
-	block := fs.String("block", strings.Join(cfg.Blocklists, ","), "listas a bloquear: updates, all, lg-tv, none")
-	nullIP := fs.Bool("null-ip", cfg.NullIP, "responder 0.0.0.0 em vez de NXDOMAIN aos domínios bloqueados")
-	npOn := fs.Bool("np", cfg.NP, "ligar o mini-hub OpenNP em /np/ no painel (0/admin-port desliga)")
-	npGuest := fs.Bool("np-guest", cfg.NPAllowGuest, "permitir salas de convidado no OpenNP")
-	npState := fs.String("np-state", cfg.NPStateDir, "pasta para o diário de federação do OpenNP (vazio = só memória)")
-	proxyPort := fs.Int("proxy-port", cfg.ProxyPort, "porta do Hive Proxy (0 desliga)")
-	proxyMode := fs.String("proxy-mode", cfg.ProxyMode, "política do Hive Proxy: closed (colmeia fechada) | open")
-	proxyAllow := fs.String("proxy-allow", strings.Join(cfg.ProxyAllow, ","), "destinos permitidos na colmeia fechada, separados por vírgula")
-	jbDir := fs.String("jb-dir", cfg.JBDir, "pasta com uma página de jailbreak externa; aceita subpastas por versão (<pasta>/14.22/index.html)")
-	jbURL := fs.String("jb-url", cfg.JBUrl, "URL de um host de jailbreak externo (reverse proxy; ex.: host 13.60)")
-	showVersion := fs.Bool("version", false, "mostrar a versão e sair")
+	_ = fs.String("config", "", "JSON configuration file (optional)")
+	mode := fs.String("mode", cfg.Mode, "mode: offline | firewall")
+	ip := fs.String("ip", cfg.IP, "IP of this machine on the PS5 network (or 'auto')")
+	dnsPort := fs.Int("dns-port", cfg.DNSPort, "DNS port (0 = off)")
+	httpsPort := fs.Int("https-port", cfg.HTTPSPort, "jailbreak HTTPS port (0 = off)")
+	httpPort := fs.Int("http-port", cfg.HTTPPort, "HTTP port that redirects to HTTPS (0 = off)")
+	adminPort := fs.Int("admin-port", cfg.AdminPort, "local panel port (0 = off)")
+	upstream := fs.String("upstream", strings.Join(cfg.Upstream, ","), "comma-separated upstream DNS servers (firewall mode)")
+	block := fs.String("block", strings.Join(cfg.Blocklists, ","), "lists to block: updates, all, lg-tv, none")
+	nullIP := fs.Bool("null-ip", cfg.NullIP, "answer 0.0.0.0 instead of NXDOMAIN for blocked domains")
+	npOn := fs.Bool("np", cfg.NP, "enable the OpenNP mini-hub at /np/ on the panel (also off when -admin-port is 0)")
+	npGuest := fs.Bool("np-guest", cfg.NPAllowGuest, "allow guest rooms in OpenNP")
+	npState := fs.String("np-state", cfg.NPStateDir, "folder for the OpenNP federation journal (empty = memory only)")
+	proxyPort := fs.Int("proxy-port", cfg.ProxyPort, "Hive Proxy port (0 = off)")
+	proxyMode := fs.String("proxy-mode", cfg.ProxyMode, "Hive Proxy policy: closed (closed hive) | open")
+	proxyAllow := fs.String("proxy-allow", strings.Join(cfg.ProxyAllow, ","), "comma-separated destinations allowed in the closed hive")
+	jbDir := fs.String("jb-dir", cfg.JBDir, "folder with an external jailbreak page; accepts one subfolder per version (<folder>/14.22/index.html)")
+	jbURL := fs.String("jb-url", cfg.JBUrl, "URL of an external jailbreak host (reverse proxy; e.g. a 13.60 host)")
+	showVersion := fs.Bool("version", false, "show the version and exit")
 
 	if err := fs.Parse(args); err != nil {
 		return cfg, false, err
@@ -185,19 +185,19 @@ func Validate(c Config) error {
 	switch c.Mode {
 	case "offline", "firewall":
 	default:
-		return fmt.Errorf("modo inválido: %q (usa offline ou firewall)", c.Mode)
+		return fmt.Errorf("invalid mode: %q (use offline or firewall)", c.Mode)
 	}
 	if c.IP != "" && c.IP != "auto" {
 		ip := net.ParseIP(c.IP)
 		if ip == nil || ip.To4() == nil {
-			return fmt.Errorf("IP inválido: %q (tem de ser um IPv4 desta máquina, por exemplo 192.168.1.50)", c.IP)
+			return fmt.Errorf("invalid IP: %q (must be an IPv4 of this machine, for example 192.168.1.50)", c.IP)
 		}
 	}
 	if c.JBDir != "" && c.JBUrl != "" {
-		return errors.New("usa -jb-dir ou -jb-url, não os dois ao mesmo tempo")
+		return errors.New("use -jb-dir or -jb-url, not both at the same time")
 	}
 	if c.ProxyMode != "" && c.ProxyMode != "closed" && c.ProxyMode != "open" {
-		return fmt.Errorf("política do proxy inválida: %q (usa closed ou open)", c.ProxyMode)
+		return fmt.Errorf("invalid proxy policy: %q (use closed or open)", c.ProxyMode)
 	}
 	ports := []struct {
 		name string
@@ -208,24 +208,24 @@ func Validate(c Config) error {
 	seen := map[int]string{}
 	for _, p := range ports {
 		if p.val < 0 || p.val > 65535 {
-			return fmt.Errorf("porta %s inválida: %d", p.name, p.val)
+			return fmt.Errorf("invalid %s port: %d", p.name, p.val)
 		}
 		if p.val == 0 {
 			continue
 		}
 		if other, dup := seen[p.val]; dup {
-			return fmt.Errorf("as portas %s e %s estão ambas em %d; escolhe portas diferentes", other, p.name, p.val)
+			return fmt.Errorf("ports %s and %s are both set to %d; choose different ports", other, p.name, p.val)
 		}
 		seen[p.val] = p.name
 	}
 	if c.DNSPort == 0 && c.HTTPSPort == 0 {
-		return errors.New("nada para fazer: o DNS e o HTTPS estão ambos desligados")
+		return errors.New("nothing to do: DNS and HTTPS are both off")
 	}
 	for _, b := range c.Blocklists {
 		switch b {
 		case "updates", "all", "lg-tv", "none":
 		default:
-			return fmt.Errorf("lista desconhecida: %q (usa updates, all, lg-tv ou none)", b)
+			return fmt.Errorf("unknown list: %q (use updates, all, lg-tv or none)", b)
 		}
 	}
 	return nil

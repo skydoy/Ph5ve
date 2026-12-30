@@ -46,15 +46,15 @@ class CoreService : Service() {
                 return START_NOT_STICKY
             }
             ACTION_START -> {
-                startForeground(NOTIFICATION_ID, notification("Ph5ve a arrancar…"))
+                startForeground(NOTIFICATION_ID, notification("Ph5ve is starting…"))
                 stopCore()
                 val args = intent.getStringExtra(EXTRA_ARGS) ?: "-mode offline"
                 val root = intent.getBooleanExtra(EXTRA_ROOT, false)
                 val binary = File(applicationInfo.nativeLibraryDir, "libph5ve.so")
                 val log = File(filesDir, "core.log")
                 if (!binary.canExecute()) {
-                    writeLog(log, "Binário do core não executável: ${binary.absolutePath}\n")
-                    startForeground(NOTIFICATION_ID, notification("Erro: core em falta no APK"))
+                    writeLog(log, "Core binary is not executable: ${binary.absolutePath}\n")
+                    startForeground(NOTIFICATION_ID, notification("Error: core missing from the APK"))
                     return START_NOT_STICKY
                 }
                 val argv = listOf(binary.absolutePath) + splitArgs(args)
@@ -69,10 +69,10 @@ class CoreService : Service() {
                         .redirectErrorStream(true)
                         .redirectOutput(ProcessBuilder.Redirect.appendTo(log))
                     process = pb.start()
-                    startForeground(NOTIFICATION_ID, notification("Ph5ve ativo ($args)"))
+                    startForeground(NOTIFICATION_ID, notification("Ph5ve running ($args)"))
                 } catch (e: Exception) {
-                    writeLog(log, "Falha ao arrancar o core: ${e.message}\n")
-                    startForeground(NOTIFICATION_ID, notification("Erro ao arrancar o core"))
+                    writeLog(log, "Could not start the core: ${e.message}\n")
+                    startForeground(NOTIFICATION_ID, notification("Error starting the core"))
                 }
             }
         }
@@ -112,7 +112,7 @@ class CoreService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val ch = NotificationChannel(CHANNEL_ID, "Ph5ve", NotificationManager.IMPORTANCE_LOW)
-            ch.description = "Estado do host de jailbreak / firewall"
+            ch.description = "Jailbreak host / firewall status"
             getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         }
     }
@@ -137,7 +137,7 @@ class CoreService : Service() {
             .setContentText(text)
             .setSmallIcon(android.R.drawable.stat_sys_upload_done)
             .setContentIntent(open)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Parar", stop)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stop)
             .setOngoing(true)
             .build()
     }

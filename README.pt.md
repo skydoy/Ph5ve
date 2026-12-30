@@ -25,8 +25,8 @@
 
 | Componente | Função |
 |---|---|
-| **DNS (porta 53, UDP+TCP)** | `manuals.playstation.net` → IP desta máquina (Guia do Utilizador abre o jailbreak). Servidores de download de atualizações PS5/PS4 → NXDOMAIN. No modo `firewall`, o resto é reencaminhado para o upstream (PSN/jogos continuam). |
-| **HTTPS (443)** | Serve a página HenKatio (certificado para `manuals.playstation.net`) com `elfldr.elf` e todos os assets embutidos, ou uma pasta de página de jailbreak externa indicada com `-jb-dir` (qualquer site estático com `index.html`). `/document/...` redireciona para `/`. Ficheiros sensíveis (`cert.pem`, `key.pem`, etc.) nunca são servidos. |
+| **DNS (porta 53, UDP+TCP)** | O endereço do Manual do utilizador → IP desta máquina (Guia do Utilizador abre o jailbreak). Servidores de download de atualizações PS5/PS4 → NXDOMAIN. No modo `firewall`, o resto é reencaminhado para o upstream (PSN/jogos continuam). |
+| **HTTPS (443)** | Serve a página HenKatio (certificado para o endereço do Manual do utilizador) com `elfldr.elf` e todos os assets embutidos, ou uma pasta de página de jailbreak externa indicada com `-jb-dir` (qualquer site estático com `index.html`). `/document/...` redireciona para `/`. Ficheiros sensíveis (`cert.pem`, `key.pem`, etc.) nunca são servidos. |
 | **HTTP (80)** | Reencaminha para HTTPS (pode ser desligado). |
 | **Painel local (`http://IP:8080/`)** | Estado em tempo real, contadores, registos, o IP a usar na PS5, o cartão **Hive Proxy** (botões de política, lista de permitidos, fluxos, `GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`) e **exportações prontas**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) e `lg-tv-hosts.txt` (TV LG). |
 | **Hive Proxy (8088)** | Um único listener TCP para a PS5: proxy HTTP (`CONNECT` + HTTP com URI absoluto), HTTP simples e TLS transparente com sniffing de SNI (sem desencriptação). `closed` = colmeia fechada (só a colmeia/OpenNP e a lista de permitidos); `open` = tudo exceto as listas de bloqueio. O script de gateway Linux em `platform/linux/gateway/` força todo o tráfego da PS5 (incluindo o que ignora proxy) pela colmeia. |
@@ -35,7 +35,7 @@
 ### Modos
 
 - **`offline`** (por omissão): a PS5 só fala com este aparelho — sem internet, sem atualizações.
-- **`firewall`**: a PS5 mantém internet (PSN, loja, jogos), mas os servidores de atualização de firmware ficam inacessíveis. A lista bloqueia apenas os hosts `d<região>01.ps{4,5}.update.playstation.net` e os CDN Akamai; os hosts de lista de versões (`f...`) ficam de fora para não dar erro `NW-102312-9` no teste de ligação PSN.
+- **`firewall`**: a PS5 mantém internet (PSN, loja, jogos), mas os servidores de atualização de firmware ficam inacessíveis. A lista bloqueia apenas os servidores de download de firmware e os CDN Akamai; os hosts de lista de versões (`f...`) ficam de fora para não dar erro `NW-102312-9` no teste de ligação PSN.
 
 ### Hive Proxy (colmeia fechada)
 
@@ -192,7 +192,7 @@ O script copia `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/`, 
 
 ## Segurança e limites
 
-- Certificado TLS com chave privada embutida (mesmo modelo do `JB-Henkatio/V1.0`): serve só na LAN, para o certificado auto-assinado de `manuals.playstation.net`.
+- Certificado TLS com chave privada embutida (mesmo modelo do `JB-Henkatio/V1.0`): serve só na LAN, para o certificado auto-assinado do endereço do Manual do utilizador.
 - O mini-hub OpenNP usa palavras-passe com SHA-256 + salt (stdlib) e tokens em memória: é um hub LAN de fase 0/1, não uma conta federada de produção.
 - O Hive Proxy não desencripta HTTPS: filtra e registra por domínio/SNI/DNS/IP (metadados + bytes).
 - Nada aqui contorna licenciamento, DRM ou distribui conteúdo protegido; não redistribuir firmware nem chaves da Sony.

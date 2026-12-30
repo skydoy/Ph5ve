@@ -2,7 +2,7 @@
 
 # The jailbreak slot (`-jb-dir` / `-jb-url`)
 
-Ph5ve normally serves the embedded **HenKatio** page over the hijacked `manuals.playstation.net` HTTPS name (DNS points to the hive; TLS uses the embedded certificate for that name). The jailbreak slot replaces that page with one you supply, or reverse-proxies an existing external host through the hive.
+Ph5ve normally serves the embedded **HenKatio** page over the hijacked User's Guide HTTPS name (DNS points to the hive; TLS uses the embedded certificate for that name). The jailbreak slot replaces that page with one you supply, or reverse-proxies an existing external host through the hive.
 
 ## What each flag does
 
@@ -36,5 +36,5 @@ ph5ve -mode firewall -jb-url https://<host-1360-existente>     # reverse-proxy a
 ## Security notes
 
 - Ph5ve ships **no** 13.60 exploit; only run hosts/chains you trust, only on your own console.
-- TLS still uses the embedded `manuals.playstation.net` certificate; `-jb-dir`/`-jb-url` do not change that.
+- TLS still uses the embedded User's Guide certificate; `-jb-dir`/`-jb-url` do not change that.
 - See `platform/ps5-1360/` for the scaffold page and `docs/COMPATIBILITY*.md` for the 13.60 verdict.

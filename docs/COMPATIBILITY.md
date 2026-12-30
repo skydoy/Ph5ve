@@ -24,7 +24,7 @@
 
 | Capability | On 13.60 |
 |---|---|
-| DNS (DND) hijack of `manuals.playstation.net` | works |
+| DNS (DND) hijack of the User's Guide address | works |
 | Local HTTPS server (jailbreak page) | works |
 | Update firewall (DNS + router exports) | works |
 | Hive Proxy (`closed` / `open`) | works |

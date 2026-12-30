@@ -4,7 +4,7 @@
 
 ## EN
 
-**Why 13.60 needs an external host.** The HenKatio chain embedded in Ph5ve supports only PS5 **14.00, 14.10, 14.20, 14.22 and 14.23**. On 13.60, `src/main.js` logs `Firmware X is not supported by HenKatio`, sets the status to `Unsupported firmware` and aborts the chain — offsets and calibration exist only for those five versions. The rest of Ph5ve still works on 13.60: DNS hijack of `manuals.playstation.net`, the HTTPS host, the update firewall, Hive Proxy and OpenNP. For a 13.60 jailbreak you supply a 13.60 host page/chain you trust, and Ph5ve serves it through the same hijacked HTTPS name.
+**Why 13.60 needs an external host.** The HenKatio chain embedded in Ph5ve supports only PS5 **14.00, 14.10, 14.20, 14.22 and 14.23**. On 13.60, `src/main.js` logs `Firmware X is not supported by HenKatio`, sets the status to `Unsupported firmware` and aborts the chain — offsets and calibration exist only for those five versions. The rest of Ph5ve still works on 13.60: DNS hijack of the User's Guide address, the HTTPS host, the update firewall, Hive Proxy and OpenNP. For a 13.60 jailbreak you supply a 13.60 host page/chain you trust, and Ph5ve serves it through the same hijacked HTTPS name.
 
 **This folder.** `index.html` is a static shell page (no external dependencies, relative links only, dark Ph5ve palette). It detects the firmware from the PS5 user-agent, checks `./files/index.html` with a `HEAD` request, lists `./payloads.json` (shape in the HTML comment and in `payloads.example.json`), writes a timestamped log and always ends in `FIM`.
 
@@ -18,7 +18,7 @@
 
 - **Settings > Network > Set Up Internet Connection**: set **Primary DNS** to the hive IP (secondary empty).
 - Optional proxy: **hive IP:8088**. With `-proxy-mode closed` the hive itself is always allowed, so the PS5 can still load the page.
-- Open **Settings > User's Guide** — Ph5ve answers for `manuals.playstation.net` and serves the 13.60 page (or your host, depending on the option above).
+- Open **Settings > User's Guide** — Ph5ve answers for the User's Guide address and serves the 13.60 page (or your host, depending on the option above).
 
 ### Files
 
@@ -30,7 +30,7 @@
 
 ## PT
 
-**Porque 13.60 precisa de um host externo.** A cadeia HenKatio embutida no Ph5ve só suporta PS5 **14.00, 14.10, 14.20, 14.22 e 14.23**. Em 13.60, `src/main.js` registra `Firmware X is not supported by HenKatio`, põe o estado em `Unsupported firmware` e aborta a cadeia — offsets e calibração só existem para essas cinco versões. O resto do Ph5ve continua a funcionar em 13.60: DNS hijack de `manuals.playstation.net`, host HTTPS, firewall de updates, Hive Proxy e OpenNP. Para um jailbreak 13.60 forneces tu uma página/cadeia 13.60 em que confies, e o Ph5ve serve-a através do mesmo nome HTTPS sequestrado.
+**Porque 13.60 precisa de um host externo.** A cadeia HenKatio embutida no Ph5ve só suporta PS5 **14.00, 14.10, 14.20, 14.22 e 14.23**. Em 13.60, `src/main.js` registra `Firmware X is not supported by HenKatio`, põe o estado em `Unsupported firmware` e aborta a cadeia — offsets e calibração só existem para essas cinco versões. O resto do Ph5ve continua a funcionar em 13.60: DNS hijack do endereço do Manual do utilizador, host HTTPS, firewall de updates, Hive Proxy e OpenNP. Para um jailbreak 13.60 forneces tu uma página/cadeia 13.60 em que confies, e o Ph5ve serve-a através do mesmo nome HTTPS sequestrado.
 
 **Esta pasta.** `index.html` é uma página estática de entrada (sem dependências externas, só links relativos, paleta escura Ph5ve). Deteta o firmware pelo user-agent da PS5, verifica `./files/index.html` com um pedido `HEAD`, lista `./payloads.json` (formato no comentário do HTML e em `payloads.example.json`), escreve um registo com horas e termina sempre em `FIM`.
 
@@ -44,7 +44,7 @@
 
 - **Definições > Rede > Configurar ligação à Internet**: **DNS primário** = IP da hive (secundário vazio).
 - Proxy opcional: **IP da hive:8088**. Com `-proxy-mode closed` a própria hive é sempre permitida, por isso a PS5 continua a conseguir carregar a página.
-- Abre **Definições > Guia do Utilizador** — o Ph5ve responde por `manuals.playstation.net` e serve a página 13.60 (ou o teu host, conforme a opção acima).
+- Abre **Definições > Guia do Utilizador** — o Ph5ve responde pelo endereço do Manual do utilizador e serve a página 13.60 (ou o teu host, conforme a opção acima).
 
 ### Ficheiros
 
@@ -56,7 +56,7 @@
 
 ## DE
 
-**Warum 13.60 einen externen Host braucht.** Die in Ph5ve eingebettete HenKatio-Kette unterstützt nur PS5 **14.00, 14.10, 14.20, 14.22 und 14.23**. Auf 13.60 protokolliert `src/main.js` `Firmware X is not supported by HenKatio`, setzt den Status auf `Unsupported firmware` und bricht die Kette ab — Offsets und Kalibrierung existieren nur für diese fünf Versionen. Der Rest von Ph5ve funktioniert auf 13.60 weiter: DNS-Hijack von `manuals.playstation.net`, der HTTPS-Host, die Update-Firewall, Hive Proxy und OpenNP. Für einen 13.60-Jailbreak lieferst du selbst eine vertrauenswürdige 13.60-Hostseite/Kette; Ph5ve serviert sie über denselben gehijackten HTTPS-Namen.
+**Warum 13.60 einen externen Host braucht.** Die in Ph5ve eingebettete HenKatio-Kette unterstützt nur PS5 **14.00, 14.10, 14.20, 14.22 und 14.23**. Auf 13.60 protokolliert `src/main.js` `Firmware X is not supported by HenKatio`, setzt den Status auf `Unsupported firmware` und bricht die Kette ab — Offsets und Kalibrierung existieren nur für diese fünf Versionen. Der Rest von Ph5ve funktioniert auf 13.60 weiter: DNS-Hijack von der Adresse des Benutzerhandbuchs, der HTTPS-Host, die Update-Firewall, Hive Proxy und OpenNP. Für einen 13.60-Jailbreak lieferst du selbst eine vertrauenswürdige 13.60-Hostseite/Kette; Ph5ve serviert sie über denselben gehijackten HTTPS-Namen.
 
 **Dieser Ordner.** `index.html` ist eine statische Einstiegsseite (keine externen Abhängigkeiten, nur relative Links, dunkle Ph5ve-Palette). Sie erkennt die Firmware aus dem PS5-User-Agent, prüft `./files/index.html` per `HEAD`-Anfrage, listet `./payloads.json` (Format im HTML-Kommentar und in `payloads.example.json`), schreibt ein Zeitstempel-Log und endet immer mit `FIM`.
 
@@ -70,7 +70,7 @@
 
 - **Einstellungen > Netzwerk > Internetverbindung einrichten**: **Primärer DNS** = Hive-IP (sekundär leer).
 - Optionaler Proxy: **Hive-IP:8088**. Bei `-proxy-mode closed` ist die Hive selbst immer erlaubt, damit die PS5 die Seite weiterhin laden kann.
-- **Einstellungen > Benutzerhandbuch** öffnen — Ph5ve antwortet für `manuals.playstation.net` und liefert die 13.60-Seite aus (oder deinen Host, je nach Option oben).
+- **Einstellungen > Benutzerhandbuch** öffnen — Ph5ve antwortet für die Adresse des Benutzerhandbuchs und liefert die 13.60-Seite aus (oder deinen Host, je nach Option oben).
 
 ### Dateien
 

@@ -6,8 +6,8 @@
 
 Always-on DNS box for the PS5 network (`Ph5veDns/Ph5veDns.ino`):
 
-- redirects `manuals.playstation.net` to `HIJACK_IP` (the PC/phone running the Ph5ve core, which serves the jailbreak);
-- blocks PS5/PS4 update download servers (`d*01.ps{4,5}.update.playstation.net` + update CDN) with NXDOMAIN;
+- redirects the User's Guide address to `HIJACK_IP` (the PC/phone running the Ph5ve core, which serves the jailbreak);
+- blocks PS5/PS4 update download servers (+ update CDN) with NXDOMAIN;
 - forwards everything else to `UPSTREAM_DNS`, so the PS5 keeps internet;
 - falls back to an emergency SoftAP `Ph5ve` (`192.168.4.1`) when WiFi fails.
 
@@ -26,8 +26,8 @@ Then set the PS5 DNS to the ESP32 IP.
 
 Caixa DNS sempre ligada para a rede da PS5 (`Ph5veDns/Ph5veDns.ino`):
 
-- desvia `manuals.playstation.net` para `HIJACK_IP` (o PC/telemóvel que corre o core Ph5ve, que serve o jailbreak);
-- bloqueia os servidores de download de atualizações PS5/PS4 (`d*01.ps{4,5}.update.playstation.net` + CDN) com NXDOMAIN;
+- desvia o endereço do Manual do utilizador para `HIJACK_IP` (o PC/telemóvel que corre o core Ph5ve, que serve o jailbreak);
+- bloqueia os servidores de download de atualizações PS5/PS4 (+ CDN) com NXDOMAIN;
 - reencaminha o resto para `UPSTREAM_DNS`, para a PS5 manter internet;
 - fallback para SoftAP de emergência `Ph5ve` (`192.168.4.1`) se o WiFi falhar.
 
@@ -46,8 +46,8 @@ Depois põe o DNS da PS5 = IP do ESP32.
 
 Immer aktive DNS-Box für das PS5-Netz (`Ph5veDns/Ph5veDns.ino`):
 
-- leitet `manuals.playstation.net` auf `HIJACK_IP` um (PC/Handy mit dem Ph5ve-Core, der den Jailbreak ausliefert);
-- blockiert PS5/PS4-Update-Downloadserver (`d*01.ps{4,5}.update.playstation.net` + Update-CDN) mit NXDOMAIN;
+- leitet die Adresse des Benutzerhandbuchs auf `HIJACK_IP` um (PC/Handy mit dem Ph5ve-Core, der den Jailbreak ausliefert);
+- blockiert PS5/PS4-Update-Downloadserver (+ Update-CDN) mit NXDOMAIN;
 - leitet alles andere an `UPSTREAM_DNS` weiter, damit die PS5 Internet behält;
 - fällt bei WiFi-Ausfall auf einen Notfall-SoftAP `Ph5ve` (`192.168.4.1`) zurück.
 

@@ -36,7 +36,7 @@ Já está no core (`core/internal/np`): marca/paleta, contas, presença, lobbies
 - Ideias seguintes: QS Tile "Ligar Ph5ve", notificação com contadores, modo hotspot automático (ligar AP ao iniciar), `-np-state` na pasta da app.
 
 ### ESP32 / ESP8266 — sketch DNS incluído (não testado em hardware)
-- DNS "sempre ligado": desvia `manuals.playstation.net` para o IP do host Ph5ve, bloqueia `d*01.ps4/ps5.update.playstation.net` e CDN, reencaminha o resto.
+- DNS "sempre ligado": desvia o endereço do Manual do utilizador para o IP do host Ph5ve, bloqueia os servidores de download de firmware e CDN, reencaminha o resto.
 - Modo AP de emergência `Ph5ve` (`192.168.4.1`) quando não há WiFi.
 - Evoluções: portal cativo para configurar WiFi/senha sem recompilar; LED de estado; sincronizar a lista bloqueada por HTTP (`/api/export/hosts.txt`) a partir do PC; versão com Ethernet/W5500 para router; **só em ESP32-S3 com PSRAM** se um dia quiseres servir também HTTPS/página (os assets ~1,1 MB não cabem num ESP32 normal).
 - Alternativa mais ambiciosa: ESP32 como **AP+STA com captive portal** para redes sem router configurável.

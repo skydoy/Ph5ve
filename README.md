@@ -27,8 +27,8 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 
 | Component | Purpose |
 |---|---|
-| **DNS (port 53, UDP+TCP)** | `manuals.playstation.net` → this machine's IP (User's Guide opens the jailbreak). PS5/PS4 update download servers → NXDOMAIN. In `firewall` mode everything else is forwarded to the upstream (PSN/games keep working). |
-| **HTTPS (443)** | Serves the HenKatio page (certificate for `manuals.playstation.net`) with `elfldr.elf` and all assets embedded, or an external jailbreak page folder given with `-jb-dir` (any static site with `index.html`). `/document/...` redirects to `/`. Sensitive files (`cert.pem`, `key.pem`, etc.) are never served. |
+| **DNS (port 53, UDP+TCP)** | The User's Guide address → this machine's IP (User's Guide opens the jailbreak). PS5/PS4 update download servers → NXDOMAIN. In `firewall` mode everything else is forwarded to the upstream (PSN/games keep working). |
+| **HTTPS (443)** | Serves the HenKatio page (certificate for the User's Guide address) with `elfldr.elf` and all assets embedded, or an external jailbreak page folder given with `-jb-dir` (any static site with `index.html`). `/document/...` redirects to `/`. Sensitive files (`cert.pem`, `key.pem`, etc.) are never served. |
 | **HTTP (80)** | Redirects to HTTPS (can be disabled). |
 | **Local panel (`http://IP:8080/`)** | Live status, counters, logs, the IP to type on the PS5, the **Hive Proxy** card (policy buttons, allowlist, flows, `GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`) and **ready-made exports**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) and `lg-tv-hosts.txt` (LG TV). |
 | **Hive Proxy (8088)** | One TCP listener for the PS5: HTTP proxy (`CONNECT` + absolute-URI HTTP), plain HTTP and transparent TLS with SNI sniffing (no decryption). `closed` = closed hive (only the hive/OpenNP and the allowlist); `open` = everything except the blocklists. Linux gateway script in `platform/linux/gateway/` forces all PS5 traffic (including what ignores a proxy) through the hive. |
@@ -37,7 +37,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 ### Modes
 
 - **`offline`** (default): the PS5 only talks to this device — no internet, no updates.
-- **`firewall`**: the PS5 keeps internet (PSN, store, games), but firmware update servers are unreachable. The list blocks only `d<region>01.ps{4,5}.update.playstation.net` and the Akamai CDN; update-list hosts (`f...`) are left alone so the PSN connection test does not fail with `NW-102312-9`.
+- **`firewall`**: the PS5 keeps internet (PSN, store, games), but firmware update servers are unreachable. The list blocks only the firmware download servers and the Akamai CDN; update-list hosts (`f...`) are left alone so the PSN connection test does not fail with `NW-102312-9`.
 
 ### Hive Proxy (closed hive)
 
@@ -212,7 +212,7 @@ The script copies `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/
 
 ## Security and limits
 
-- TLS certificate with embedded private key (same model as `JB-Henkatio/V1.0`): LAN-only, for the self-signed `manuals.playstation.net` certificate.
+- TLS certificate with embedded private key (same model as `JB-Henkatio/V1.0`): LAN-only, for the self-signed User's Guide certificate.
 - The OpenNP mini-hub uses salted SHA-256 passwords (stdlib) and in-memory tokens: it is a phase 0/1 LAN hub, not a production federated account system.
 - The Hive Proxy does not decrypt HTTPS: it filters and logs by domain/SNI/DNS/IP (metadata + bytes).
 - Nothing here bypasses licensing or DRM or distributes protected content; do not redistribute firmware or Sony keys.

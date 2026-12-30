@@ -24,7 +24,7 @@
 
 | Funktion | Auf 13.60 |
 |---|---|
-| DNS-Hijack (DND) von `manuals.playstation.net` | funktioniert |
+| DNS-Hijack (DND) von der Adresse des Benutzerhandbuchs | funktioniert |
 | Lokaler HTTPS-Server (Jailbreak-Seite) | funktioniert |
 | Update-Firewall (DNS + Router-Exporte) | funktioniert |
 | Hive Proxy (`closed` / `open`) | funktioniert |

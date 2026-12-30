@@ -27,8 +27,8 @@ Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.gith
 
 | Komponente | Zweck |
 |---|---|
-| **DNS (Port 53, UDP+TCP)** | `manuals.playstation.net` → IP dieses Geräts (Benutzerhandbuch öffnet den Jailbreak). PS5/PS4-Update-Downloadserver → NXDOMAIN. Im Modus `firewall` geht alles andere an den Upstream (PSN/Spiele funktionieren weiter). |
-| **HTTPS (443)** | Liefert die HenKatio-Seite (Zertifikat für `manuals.playstation.net`) mit `elfldr.elf` und allen Assets eingebettet, oder einen externen Jailbreak-Seitenordner aus `-jb-dir` (jede statische Seite mit `index.html`). `/document/...` leitet auf `/` um. Sensible Dateien (`cert.pem`, `key.pem` usw.) werden nie ausgeliefert. |
+| **DNS (Port 53, UDP+TCP)** | Die Adresse des Benutzerhandbuchs → IP dieses Geräts (Benutzerhandbuch öffnet den Jailbreak). PS5/PS4-Update-Downloadserver → NXDOMAIN. Im Modus `firewall` geht alles andere an den Upstream (PSN/Spiele funktionieren weiter). |
+| **HTTPS (443)** | Liefert die HenKatio-Seite (Zertifikat für die Adresse des Benutzerhandbuchs) mit `elfldr.elf` und allen Assets eingebettet, oder einen externen Jailbreak-Seitenordner aus `-jb-dir` (jede statische Seite mit `index.html`). `/document/...` leitet auf `/` um. Sensible Dateien (`cert.pem`, `key.pem` usw.) werden nie ausgeliefert. |
 | **HTTP (80)** | Leitet auf HTTPS um (abschaltbar). |
 | **Lokales Panel (`http://IP:8080/`)** | Live-Status, Zähler, Logs, die IP für die PS5, die **Hive-Proxy**-Karte (Policy-Buttons, Whitelist, Flows, `GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`) und **fertige Exporte**: `dnsmasq.conf`, `adguard-home.txt`, `hosts.txt` (Pi-hole/hosts) und `lg-tv-hosts.txt` (LG-TV). |
 | **Hive Proxy (8088)** | Ein TCP-Listener für die PS5: HTTP-Proxy (`CONNECT` + absolute-URI-HTTP), reines HTTP und transparentes TLS mit SNI-Sniffing (keine Entschlüsselung). `closed` = geschlossener Hive (nur Hive/OpenNP und Whitelist); `open` = alles außer den Blocklisten. Linux-Gateway-Skript in `platform/linux/gateway/` zwingt den gesamten PS5-Verkehr (auch was einen Proxy ignoriert) durch den Hive. |
@@ -37,7 +37,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Projektseite: **https://skydoy.gith
 ### Modi
 
 - **`offline`** (Standard): die PS5 spricht nur mit diesem Gerät — kein Internet, keine Updates.
-- **`firewall`**: die PS5 behält Internet (PSN, Store, Spiele), aber Firmware-Update-Server sind unerreichbar. Die Liste blockiert nur `d<region>01.ps{4,5}.update.playstation.net` und das Akamai-CDN; Update-Listen-Hosts (`f...`) bleiben frei, damit der PSN-Verbindungstest nicht mit `NW-102312-9` scheitert.
+- **`firewall`**: die PS5 behält Internet (PSN, Store, Spiele), aber Firmware-Update-Server sind unerreichbar. Die Liste blockiert nur die Firmware-Downloadserver und das Akamai-CDN; Update-Listen-Hosts (`f...`) bleiben frei, damit der PSN-Verbindungstest nicht mit `NW-102312-9` scheitert.
 
 ### Hive Proxy (geschlossener Hive)
 
@@ -198,7 +198,7 @@ Das Skript kopiert `../JB-Henkatio/V1.0` (Seite: `index.html`, `styles.css`, `sr
 
 ## Sicherheit und Grenzen
 
-- TLS-Zertifikat mit eingebettetem privatem Schlüssel (gleiches Modell wie `JB-Henkatio/V1.0`): nur LAN, für das selbstsignierte Zertifikat `manuals.playstation.net`.
+- TLS-Zertifikat mit eingebettetem privatem Schlüssel (gleiches Modell wie `JB-Henkatio/V1.0`): nur LAN, für das selbstsignierte Zertifikat des Benutzerhandbuchs.
 - Der OpenNP-Mini-Hub nutzt gesalzene SHA-256-Passwörter (stdlib) und Tokens im Speicher: ein LAN-Hub der Phase 0/1, kein produktives föderiertes Kontosystem.
 - Der Hive Proxy entschlüsselt kein HTTPS: Filterung und Logging nach Domain/SNI/DNS/IP (Metadaten + Bytes).
 - Nichts hier umgeht Lizenzierung oder DRM oder verbreitet geschützte Inhalte; Firmware oder Sony-Schlüssel nicht weiterverbreiten.

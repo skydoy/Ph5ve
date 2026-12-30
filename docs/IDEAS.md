@@ -36,7 +36,7 @@ Already in the core (`core/internal/np`): brand/palette, accounts, presence, lob
 - Next: Quick Settings tile, counters in the notification, auto-enable hotspot, `-np-state` in the app folder.
 
 ### ESP32 / ESP8266 — DNS sketch included (not tested on hardware)
-- Always-on DNS: `manuals.playstation.net` → host IP, `d*01.ps4/ps5.update.playstation.net` + CDN blocked, rest forwarded.
+- Always-on DNS: the User's Guide address → host IP, the firmware download servers + CDN blocked, rest forwarded.
 - Emergency AP `Ph5ve` (`192.168.4.1`) when there is no WiFi.
 - Evolution: captive portal to configure WiFi, status LED, fetch the blocklist from `/api/export/hosts.txt`, Ethernet/W5500 variant. Only ESP32-S3 with PSRAM if it ever serves HTTPS/page (~1.1 MB assets).
 

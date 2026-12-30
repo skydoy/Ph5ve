@@ -24,7 +24,7 @@
 
 | Capacidade | No 13.60 |
 |---|---|
-| Sequestro DNS (DND) de `manuals.playstation.net` | funciona |
+| Sequestro DNS (DND) do endereço do Manual do utilizador | funciona |
 | Servidor HTTPS local (página de jailbreak) | funciona |
 | Firewall de atualizações (DNS + exports para router) | funciona |
 | Hive Proxy (`closed` / `open`) | funciona |

@@ -73,7 +73,7 @@
           <span slot="not-allowed">Web Serial is not allowed here (HTTPS required).</span>
         </esp-web-install-button>
       </p>
-      <p class="note warn">The online flash needs the compiled firmware binary published in Releases (<code>Ph5ve-ESP32-DNS-esp32dev.bin</code>). If the install button reports a missing file, use the "Build from source" option below or download the package.</p>
+      <p class="note warn">This installs the firmware without your Wi-Fi settings, so the ESP32 only opens its own network: <code>Ph5ve</code>, password <code>ph5vehive</code>, no internet. To use it on your home network, build it with your settings (see "Build from source" below).</p>
     </div>
 
     <div class="card">

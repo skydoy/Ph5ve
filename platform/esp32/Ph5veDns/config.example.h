@@ -7,7 +7,7 @@
 
 // Emergency AP mode (used when no WiFi is configured or the connection fails).
 #define AP_SSID "Ph5ve"
-#define AP_PASSWORD "ph5ve" // at least 8 characters
+#define AP_PASSWORD "ph5vehive" // at least 8 characters
 
 // IP of the device running Ph5ve (PC/phone). It receives the traffic for
 // manuals.playstation.net (the PS5 User's Guide).

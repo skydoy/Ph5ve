@@ -107,7 +107,7 @@ const LANGS={
 <script>
 // Public hubs, e.g. 'https://hub1.example.org'. Must be https (this page is https) and answer
 // GET /api/v1/stats with {"accounts":n,"online":n} and Access-Control-Allow-Origin: *.
-const HUBS=[];
+const HUBS=['https://2-30-162-138.sslip.io'];
 async function refreshStats(){
   const all=await Promise.all(HUBS.map(h=>fetch(h+'/api/v1/stats',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)));
   const up=all.filter(Boolean);

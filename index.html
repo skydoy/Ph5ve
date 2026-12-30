@@ -63,7 +63,7 @@
   <h2 data-i18n="qs_title" data-html><span>Quick</span> start (Windows)</h2>
   <div class="grid two">
     <div class="card"><h3 data-i18n="q1t">1 · On your computer</h3><ol data-i18n="q1" data-html><li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li></ol></div>
-    <div class="card"><h3 data-i18n="q2t">2 · On the PS5</h3><ol data-i18n="q2" data-html><li>Go to <b>Settings → Network → Set Up Internet Connection</b> and edit your connection.</li><li>In <b>Primary DNS</b>, type the number. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide</b>. The jailbreak starts by itself.</li></ol></div>
+    <div class="card"><h3 data-i18n="q2t">2 · On the PS5</h3><ol data-i18n="q2" data-html><li>Go to <b>Settings → Network → Settings → Set Up Internet Connection</b>, choose your network and open <b>Advanced Settings</b>.</li><li>Change <b>DNS</b> to <b>Manual</b> and type the number in <b>Primary DNS</b>. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide, Health and Safety, and Other Information → User's Guide</b>. The jailbreak starts by itself.</li></ol></div>
   </div>
   <p style="color:var(--muted);font-size:13px;margin-top:10px" data-i18n="q_end">When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.</p>
 </div></section>
@@ -163,7 +163,7 @@ const LANGS={
     q1t:'1 · On your computer',
     q1:'<li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li>',
     q2t:'2 · On the PS5',
-    q2:"<li>Go to <b>Settings → Network → Set Up Internet Connection</b> and edit your connection.</li><li>In <b>Primary DNS</b>, type the number. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide</b>. The jailbreak starts by itself.</li>",
+    q2:"<li>Go to <b>Settings → Network → Settings → Set Up Internet Connection</b>, choose your network and open <b>Advanced Settings</b>.</li><li>Change <b>DNS</b> to <b>Manual</b> and type the number in <b>Primary DNS</b>. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide, Health and Safety, and Other Information → User's Guide</b>. The jailbreak starts by itself.</li>",
     q_end:'When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.',
     adv:'Advanced options',
     hero_title:'<b>Ph</b><i>5</i>ve — the PS5 hive',
@@ -200,7 +200,7 @@ const LANGS={
     q1t:'1 · No computador',
     q1:'<li>Descarrega o Ph5ve e extrai o ficheiro.</li><li>Faz duplo clique em <b>INICIAR-Ph5ve</b> e escolhe <b>Sim</b> quando o Windows perguntar.</li><li>Abre <code>http://localhost:8080</code> no browser. O número grande no topo é o que precisas.</li>',
     q2t:'2 · Na PS5',
-    q2:'<li>Vai a <b>Definições → Rede → Configurar ligação à Internet</b> e edita a tua ligação.</li><li>Em <b>DNS primário</b>, escreve o número. Deixa o <b>DNS secundário</b> vazio e guarda.</li><li>Abre <b>Definições → Guia do Utilizador</b>. O jailbreak começa sozinho.</li>',
+    q2:'<li>Vai a <b>Definições → Rede → Definições → Configurar ligação à internet</b>, escolhe a tua rede e abre <b>Definições avançadas</b>.</li><li>Muda <b>DNS</b> para <b>Manual</b> e escreve o número em <b>DNS primário</b>. Deixa o <b>DNS secundário</b> vazio e guarda.</li><li>Abre <b>Definições → Manual do utilizador, Saúde e segurança e Outras Informações → Manual do utilizador</b>. O jailbreak começa sozinho.</li>',
     q_end:'Quando acabares, volta a pôr o DNS da PS5 em Automático para teres internet. A partir daí o Ph5ve já não bloqueia as atualizações, por isso recusa qualquer uma.',
     adv:'Opções avançadas',
     hero_title:'<b>Ph</b><i>5</i>ve — a colmeia da PS5',
@@ -216,7 +216,7 @@ const LANGS={
     c_macm_t:'macOS (Apple Silicon)', c_macm_d:'Para Macs M1/M2/M3/M4.',
     c_maci_t:'macOS (Intel)', c_maci_d:'Para Macs Intel.',
     c_and_t:'Android (Termux)', c_and_d:'Avançado: corre o binário Linux arm64 dentro do Termux. Projeto APK em <code>platform/android/</code> (compilar com Android Studio).',
-    c_esp_t:'ESP32 (instalador/helper DNS)', c_esp_d:"Guard DNS ESP32 para a rede da PS5 (redireciona o Guia do Utilizador + bloqueia servidores de atualização). <b>Não</b> serve a página do jailbreak; corre o Ph5ve num PC/telemóvel e define <code>HIJACK_IP</code> para esse dispositivo."
+    c_esp_t:'ESP32 (instalador/helper DNS)', c_esp_d:"Guard DNS ESP32 para a rede da PS5 (redireciona o Manual do utilizador + bloqueia servidores de atualização). <b>Não</b> serve a página do jailbreak; corre o Ph5ve num PC/telemóvel e define <code>HIJACK_IP</code> para esse dispositivo."
   },
   de:{
     hero_desc:'Jailbreake deine PS5 von deinem eigenen Computer aus. Öffne ein Programm, gib eine Zahl auf der PS5 ein, fertig. Ph5ve blockiert auch PS5-Updates, solange du es benutzt.',
@@ -237,7 +237,7 @@ const LANGS={
     q1t:'1 · Am Computer',
     q1:'<li>Lade Ph5ve herunter und entpacke es.</li><li>Doppelklicke auf <b>INICIAR-Ph5ve</b> und wähle <b>Ja</b>, wenn Windows fragt.</li><li>Öffne <code>http://localhost:8080</code> im Browser. Die große Zahl oben ist die, die du brauchst.</li>',
     q2t:'2 · Auf der PS5',
-    q2:'<li>Gehe zu <b>Einstellungen → Netzwerk → Internetverbindung einrichten</b> und bearbeite deine Verbindung.</li><li>Gib die Zahl bei <b>Primärer DNS</b> ein. Lass <b>Sekundärer DNS</b> leer und speichere.</li><li>Öffne <b>Einstellungen → Benutzerhandbuch</b>. Der Jailbreak startet von selbst.</li>',
+    q2:'<li>Gehe zu <b>Einstellungen → Netzwerk → Einstellungen → Internetverbindung einrichten</b>, wähle dein Netzwerk und öffne <b>Erweiterte Einstellungen</b>.</li><li>Stelle <b>DNS</b> auf <b>Manuell</b> und gib die Zahl bei <b>Primärer DNS</b> ein. Lass <b>Sekundärer DNS</b> leer und speichere.</li><li>Öffne <b>Einstellungen → Benutzerhandbuch, Gesundheit und Sicherheit und andere Informationen → Benutzerhandbuch</b>. Der Jailbreak startet von selbst.</li>',
     q_end:'Stelle danach den DNS der PS5 wieder auf Automatisch, um Internet zu haben. Ab dann blockiert Ph5ve keine Updates mehr, lehne also jedes Update ab.',
     adv:'Erweiterte Optionen',
     hero_title:'<b>Ph</b><i>5</i>ve — der PS5-Hive',

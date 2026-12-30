@@ -38,7 +38,7 @@ func dnsQuery(name string) []byte {
 
 func TestAdminEndpoints(t *testing.T) {
 	bus := logbus.New(50, nil)
-	bus.Add("APP", "info", "teste de arranque")
+	bus.Add("APP", "info", "startup test")
 
 	dnsSrv := dns.NewServer(dns.ModeOffline, &dns.Rules{
 		HijackIP: net.ParseIP("192.168.1.50"),
@@ -46,7 +46,7 @@ func TestAdminEndpoints(t *testing.T) {
 		Block:    []string{"dus01.ps5.update.playstation.net"},
 	}, nil, time.Second, bus)
 	if resp := dnsSrv.Handle(dnsQuery("manuals.playstation.net")); resp == nil {
-		t.Fatal("DNS não respondeu")
+		t.Fatal("DNS did not answer")
 	}
 
 	site := web.NewSite(fstest.MapFS{
@@ -55,7 +55,7 @@ func TestAdminEndpoints(t *testing.T) {
 	rec := httptest.NewRecorder()
 	site.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 	if rec.Code != http.StatusOK {
-		t.Fatalf("GET / no site = %d", rec.Code)
+		t.Fatalf("GET / on the site = %d", rec.Code)
 	}
 
 	opts := Options{
@@ -97,13 +97,13 @@ func TestAdminEndpoints(t *testing.T) {
 		t.Fatalf("json status: %v", err)
 	}
 	if st.App != "Ph5ve" || st.Version != "0.1.0" || st.Mode != "offline" || st.IP != "192.168.1.50" {
-		t.Errorf("status inesperado: %+v", st)
+		t.Errorf("unexpected status: %+v", st)
 	}
 	if !st.PS5Seen || st.DNS.Hijacked != 1 || st.DNS.Queries != 1 {
-		t.Errorf("DNS stats inesperadas: %+v", st.DNS)
+		t.Errorf("unexpected DNS stats: %+v", st.DNS)
 	}
 	if st.NP == nil || st.NP.Hub != "OpenNP "+np.Version {
-		t.Errorf("NP stats inesperadas: %+v", st.NP)
+		t.Errorf("unexpected NP stats: %+v", st.NP)
 	}
 	// OpenNP endpoints are mounted under /np/.
 	rec = httptest.NewRecorder()
@@ -112,7 +112,7 @@ func TestAdminEndpoints(t *testing.T) {
 		t.Errorf("GET /np/api/stats = %d %s", rec.Code, rec.Body.String())
 	}
 	if !st.JBServed || st.Web.OK != 1 {
-		t.Errorf("Web stats inesperadas: %+v", st.Web)
+		t.Errorf("unexpected web stats: %+v", st.Web)
 	}
 	if st.UptimeSeconds < 4 {
 		t.Errorf("uptime = %d", st.UptimeSeconds)
@@ -128,7 +128,7 @@ func TestAdminEndpoints(t *testing.T) {
 		t.Fatalf("json logs: %v", err)
 	}
 	if len(logs.Entries) != 1 {
-		t.Fatalf("logs = %d entradas, quero 1", len(logs.Entries))
+		t.Fatalf("logs = %d entries, want 1", len(logs.Entries))
 	}
 
 	// Exports.
@@ -150,13 +150,13 @@ func TestAdminEndpoints(t *testing.T) {
 
 	// Unknown export and unknown path.
 	rec = httptest.NewRecorder()
-	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/export/nao-existe", nil))
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/export/missing", nil))
 	if rec.Code != 404 {
-		t.Errorf("export inexistente = %d, quero 404", rec.Code)
+		t.Errorf("missing export = %d, want 404", rec.Code)
 	}
 	rec = httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/outra-coisa", nil))
 	if rec.Code != 404 {
-		t.Errorf("caminho desconhecido = %d, quero 404", rec.Code)
+		t.Errorf("unknown path = %d, want 404", rec.Code)
 	}
 }

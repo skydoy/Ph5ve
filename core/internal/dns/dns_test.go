@@ -36,7 +36,7 @@ type parsedAnswer struct {
 func parseResponse(t *testing.T, msg []byte) (int, []parsedAnswer) {
 	t.Helper()
 	if len(msg) < 12 {
-		t.Fatalf("resposta curta: %d bytes", len(msg))
+		t.Fatalf("short response: %d bytes", len(msg))
 	}
 	rcode := int(msg[3] & 0x0f)
 	qd := int(binary.BigEndian.Uint16(msg[4:6]))
@@ -45,7 +45,7 @@ func parseResponse(t *testing.T, msg []byte) (int, []parsedAnswer) {
 	for i := 0; i < qd; i++ {
 		_, next, ok := readName(msg, off)
 		if !ok {
-			t.Fatalf("nome inválido na pergunta")
+			t.Fatalf("invalid name in the question")
 		}
 		off = next + 4
 	}
@@ -53,18 +53,18 @@ func parseResponse(t *testing.T, msg []byte) (int, []parsedAnswer) {
 	for i := 0; i < an; i++ {
 		_, next, ok := readName(msg, off)
 		if !ok {
-			t.Fatalf("nome inválido na resposta")
+			t.Fatalf("invalid name in the answer")
 		}
 		off = next
 		if off+10 > len(msg) {
-			t.Fatalf("resposta truncada")
+			t.Fatalf("truncated response")
 		}
 		typ := binary.BigEndian.Uint16(msg[off : off+2])
 		ttl := binary.BigEndian.Uint32(msg[off+4 : off+8])
 		rdlen := int(binary.BigEndian.Uint16(msg[off+8 : off+10]))
 		off += 10
 		if off+rdlen > len(msg) {
-			t.Fatalf("rdata truncado")
+			t.Fatalf("truncated rdata")
 		}
 		out = append(out, parsedAnswer{Type: typ, TTL: ttl, Data: append([]byte(nil), msg[off:off+rdlen]...)})
 		off += rdlen
@@ -107,7 +107,7 @@ func TestRulesClassify(t *testing.T) {
 	}
 	for _, tc := range cases {
 		if got := r.Classify(tc.host); got != tc.want {
-			t.Errorf("Classify(%q) = %v, quero %v", tc.host, got, tc.want)
+			t.Errorf("Classify(%q) = %v, want %v", tc.host, got, tc.want)
 		}
 	}
 }
@@ -118,27 +118,27 @@ func TestHijackAnswers(t *testing.T) {
 	q := buildQuery(0x1234, "manuals.playstation.net", TypeA)
 	resp := srv.Handle(q)
 	if resp == nil {
-		t.Fatal("sem resposta")
+		t.Fatal("no answer")
 	}
 	if resp[0] != 0x12 || resp[1] != 0x34 {
-		t.Fatalf("ID não preservado: %x", resp[:2])
+		t.Fatalf("ID not preserved: %x", resp[:2])
 	}
 	if resp[2]&0x80 == 0 {
-		t.Fatalf("bit QR não definido")
+		t.Fatalf("QR bit not set")
 	}
 	rcode, answers := parseResponse(t, resp)
 	if rcode != rcodeNoError {
-		t.Fatalf("rcode = %d, quero 0", rcode)
+		t.Fatalf("rcode = %d, want 0", rcode)
 	}
 	if len(answers) != 1 || answers[0].Type != TypeA || !net.IP(answers[0].Data).Equal(net.ParseIP("192.168.1.50")) {
-		t.Fatalf("resposta A inesperada: %+v", answers)
+		t.Fatalf("unexpected A answer: %+v", answers)
 	}
 
 	// Case-insensitive and trailing dot.
 	for _, name := range []string{"MANUALS.PLAYSTATION.NET", "manuals.playstation.net."} {
 		_, ans := parseResponse(t, srv.Handle(buildQuery(7, name, TypeA)))
 		if len(ans) != 1 || !net.IP(ans[0].Data).Equal(net.ParseIP("192.168.1.50")) {
-			t.Errorf("%q: resposta A inesperada: %+v", name, ans)
+			t.Errorf("%q: unexpected A answer: %+v", name, ans)
 		}
 	}
 
@@ -146,14 +146,14 @@ func TestHijackAnswers(t *testing.T) {
 	for _, qt := range []uint16{TypeAAAA, TypeHTTPS, TypeSVCB} {
 		rc, ans := parseResponse(t, srv.Handle(buildQuery(9, "manuals.playstation.net", qt)))
 		if rc != rcodeNoError || len(ans) != 0 {
-			t.Errorf("tipo %d: rcode=%d answers=%d, quero NOERROR/0", qt, rc, len(ans))
+			t.Errorf("type %d: rcode=%d answers=%d, want NOERROR/0", qt, rc, len(ans))
 		}
 	}
 
 	// ANY returns the A record.
 	_, ans := parseResponse(t, srv.Handle(buildQuery(10, "manuals.playstation.net", TypeANY)))
 	if len(ans) != 1 || ans[0].Type != TypeA {
-		t.Errorf("ANY: respostas inesperadas: %+v", ans)
+		t.Errorf("ANY: unexpected answers: %+v", ans)
 	}
 }
 
@@ -168,7 +168,7 @@ func TestBlockedUpdates(t *testing.T) {
 		resp := srv.Handle(buildQuery(1, name, TypeA))
 		rc, ans := parseResponse(t, resp)
 		if rc != rcodeNameError || len(ans) != 0 {
-			t.Errorf("%q: rcode=%d answers=%d, quero NXDOMAIN sem respostas", name, rc, len(ans))
+			t.Errorf("%q: rcode=%d answers=%d, want NXDOMAIN without answers", name, rc, len(ans))
 		}
 	}
 	if got := srv.Stats.Snapshot(); got.Blocked != 4 || got.Forwarded != 0 {
@@ -186,13 +186,13 @@ func TestOfflineModeBlocksEverythingElse(t *testing.T) {
 	resp := srv.Handle(buildQuery(0x2222, "www.google.com", TypeA))
 	rc, ans := parseResponse(t, resp)
 	if rc != rcodeNameError || len(ans) != 0 {
-		t.Fatalf("rcode=%d answers=%d, quero NXDOMAIN", rc, len(ans))
+		t.Fatalf("rcode=%d answers=%d, want NXDOMAIN", rc, len(ans))
 	}
 	if n := up.count.Load(); n != 0 {
-		t.Fatalf("upstream foi contactado %d vezes em modo offline", n)
+		t.Fatalf("upstream was contacted %d times in offline mode", n)
 	}
 	if got := srv.Stats.OfflineNX.Load(); got != 1 {
-		t.Fatalf("offline_nxdomain = %d, quero 1", got)
+		t.Fatalf("offline_nxdomain = %d, want 1", got)
 	}
 }
 
@@ -207,23 +207,23 @@ func TestFirewallModeForwardsAndCaches(t *testing.T) {
 	resp1 := srv.Handle(buildQuery(0x0101, "example.com", TypeA))
 	rc, ans := parseResponse(t, resp1)
 	if rc != rcodeNoError || len(ans) != 1 || !net.IP(ans[0].Data).Equal(net.ParseIP("93.184.215.14")) {
-		t.Fatalf("1ª resposta inesperada: rcode=%d ans=%+v", rc, ans)
+		t.Fatalf("unexpected 1st response: rcode=%d ans=%+v", rc, ans)
 	}
 	if resp1[0] != 0x01 || resp1[1] != 0x01 {
-		t.Fatalf("ID da 1ª resposta errado")
+		t.Fatalf("wrong ID in the 1st response")
 	}
 
 	// Second query with a different ID must be served from cache with the new ID.
 	resp2 := srv.Handle(buildQuery(0x0202, "example.com", TypeA))
 	if resp2[0] != 0x02 || resp2[1] != 0x02 {
-		t.Fatalf("ID da 2ª resposta não foi corrigido: %x", resp2[:2])
+		t.Fatalf("ID of the 2nd response was not corrected: %x", resp2[:2])
 	}
 	rc, ans = parseResponse(t, resp2)
 	if rc != rcodeNoError || len(ans) != 1 || !net.IP(ans[0].Data).Equal(net.ParseIP("93.184.215.14")) {
-		t.Fatalf("2ª resposta inesperada: rcode=%d ans=%+v", rc, ans)
+		t.Fatalf("unexpected 2nd response: rcode=%d ans=%+v", rc, ans)
 	}
 	if n := up.count.Load(); n != 1 {
-		t.Fatalf("upstream contactado %d vezes, quero 1 (cache)", n)
+		t.Fatalf("upstream contacted %d times, want 1 (cache)", n)
 	}
 	st := srv.Stats.Snapshot()
 	if st.Forwarded != 2 || st.CacheHits != 1 || st.ForwardErrs != 0 {
@@ -237,10 +237,10 @@ func TestFirewallModeUpstreamFailure(t *testing.T) {
 	resp := srv.Handle(buildQuery(0x3333, "example.com", TypeA))
 	rc, ans := parseResponse(t, resp)
 	if rc != rcodeServFail || len(ans) != 0 {
-		t.Fatalf("rcode=%d answers=%d, quero SERVFAIL", rc, len(ans))
+		t.Fatalf("rcode=%d answers=%d, want SERVFAIL", rc, len(ans))
 	}
 	if srv.Stats.ForwardErrs.Load() != 1 {
-		t.Fatalf("forward_errors = %d, quero 1", srv.Stats.ForwardErrs.Load())
+		t.Fatalf("forward_errors = %d, want 1", srv.Stats.ForwardErrs.Load())
 	}
 }
 
@@ -262,28 +262,28 @@ func TestMalformedQueriesAreIgnored(t *testing.T) {
 	srv := NewServer(ModeOffline, testRules(), nil, time.Second, nil)
 
 	if resp := srv.Handle([]byte{1, 2, 3}); resp != nil {
-		t.Error("pacote curto devia ser ignorado")
+		t.Error("short packet should be ignored")
 	}
 	// QR=1 (it is a response, not a query).
 	resp := buildQuery(1, "manuals.playstation.net", TypeA)
 	resp[2] |= 0x80
 	if srv.Handle(resp) != nil {
-		t.Error("resposta DNS não devia ser processada como pergunta")
+		t.Error("DNS response should not be handled as a question")
 	}
 	// QDCOUNT=0
 	q := buildQuery(1, "manuals.playstation.net", TypeA)
 	q[4], q[5] = 0, 0
 	if srv.Handle(q) != nil {
-		t.Error("QDCOUNT=0 devia ser ignorado")
+		t.Error("QDCOUNT=0 should be ignored")
 	}
 	// Truncated name: label says 10 bytes but nothing follows.
 	if srv.Handle([]byte{0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 10, 'a'}) != nil {
-		t.Error("nome truncado devia ser ignorado")
+		t.Error("truncated name should be ignored")
 	}
 	// Compression loop.
 	loop := []byte{0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0xc0, 12, 0, 1, 0, 1}
 	if srv.Handle(loop) != nil {
-		t.Error("ciclo de compressão devia ser ignorado")
+		t.Error("compression loop should be ignored")
 	}
 }
 
@@ -347,7 +347,7 @@ func TestListenUDPAndTCP(t *testing.T) {
 	cancel()
 	time.Sleep(50 * time.Millisecond)
 	if _, err := net.DialTimeout("tcp", l.TCPAddr().String(), 200*time.Millisecond); err == nil {
-		t.Error("socket TCP ainda aceita ligações depois de cancelar")
+		t.Error("TCP socket still accepts connections after cancelling")
 	}
 }
 
@@ -361,7 +361,7 @@ func TestNormalizeUpstreamAndNormalize(t *testing.T) {
 	}
 	for in, want := range cases {
 		if got := NormalizeUpstream(in); got != want {
-			t.Errorf("NormalizeUpstream(%q) = %q, quero %q", in, got, want)
+			t.Errorf("NormalizeUpstream(%q) = %q, want %q", in, got, want)
 		}
 	}
 	if got := Normalize("  Manuals.PlayStation.NET. "); got != "manuals.playstation.net" {
@@ -374,12 +374,12 @@ func TestMinTTL(t *testing.T) {
 	resp := upstreamAnswerMixedTTL(t, q, 300, 90)
 	ttl, ok := minTTL(resp)
 	if !ok || ttl != 90 {
-		t.Fatalf("minTTL = %d, %v; quero 90, true", ttl, ok)
+		t.Fatalf("minTTL = %d, %v; want 90, true", ttl, ok)
 	}
 	// NXDOMAIN with no answers -> ok=false.
 	nx := buildNX(t, q)
 	if _, ok := minTTL(nx); ok {
-		t.Fatal("minTTL não devia encontrar respostas num NXDOMAIN")
+		t.Fatal("minTTL should not find answers in an NXDOMAIN")
 	}
 }
 
@@ -403,7 +403,7 @@ func questionEnd(t *testing.T, q []byte) int {
 	t.Helper()
 	_, off, ok := readName(q, 12)
 	if !ok {
-		t.Fatal("pergunta inválida no helper")
+		t.Fatal("invalid question in the helper")
 	}
 	return off + 4
 }

@@ -1,21 +1,21 @@
-// Copia este ficheiro para config.h e ajusta os valores.
+// Copy this file to config.h and adjust the values.
 #pragma once
 
-// WiFi de casa (modo STA). Deixa vazio para arrancar só em SoftAP "Ph5ve".
+// Home WiFi (STA mode). Leave empty to start only as the "Ph5ve" SoftAP.
 #define WIFI_SSID ""
 #define WIFI_PASSWORD ""
 
-// Modo AP de emergência (usado quando não há WiFi configurado ou a ligação falha).
+// Emergency AP mode (used when no WiFi is configured or the connection fails).
 #define AP_SSID "Ph5ve"
-#define AP_PASSWORD "ph5ve" // minimo 8 caracteres
+#define AP_PASSWORD "ph5ve" // at least 8 characters
 
-// IP do aparelho que corre o Ph5ve (PC/telemóvel). Para lá é desviado
-// manuals.playstation.net (o Guia do Utilizador da PS5).
-// Ex.: "192.168.1.50". Vazio = usa o proprio IP do ESP32 (so para testes).
+// IP of the device running Ph5ve (PC/phone). It receives the traffic for
+// manuals.playstation.net (the PS5 User's Guide).
+// E.g. "192.168.1.50". Empty = use the ESP32's own IP (for tests only).
 #define HIJACK_IP ""
 
-// DNS upstream para os restantes nomes (o router ou um publico).
+// Upstream DNS for all other names (the router or a public one).
 #define UPSTREAM_DNS "9.9.9.9"
 
-// Tempo maximo a esperar pelo upstream (ms).
+// Maximum time to wait for the upstream (ms).
 #define UPSTREAM_TIMEOUT_MS 1500

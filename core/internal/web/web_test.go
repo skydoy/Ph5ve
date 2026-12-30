@@ -71,15 +71,15 @@ func TestServeSite(t *testing.T) {
 			t.Errorf("GET %s = %d", path, rec.Code)
 		}
 		if ct := rec.Header().Get("Content-Type"); ct != want {
-			t.Errorf("GET %s Content-Type = %q, quero %q", path, ct, want)
+			t.Errorf("GET %s Content-Type = %q, want %q", path, ct, want)
 		}
 	}
 
 	// Unknown paths (e.g. the User's Guide /document/pt/ps5/) redirect to /.
-	for _, path := range []string{"/document/pt/ps5/", "/document/en/ps5", "/nao-existe"} {
+	for _, path := range []string{"/document/pt/ps5/", "/document/en/ps5", "/missing"} {
 		rec := get(http.MethodGet, path)
 		if rec.Code != http.StatusFound || rec.Header().Get("Location") != "/" {
-			t.Errorf("GET %s = %d Location=%q, quero 302 /", path, rec.Code, rec.Header().Get("Location"))
+			t.Errorf("GET %s = %d Location=%q, want 302 /", path, rec.Code, rec.Header().Get("Location"))
 		}
 	}
 
@@ -87,30 +87,30 @@ func TestServeSite(t *testing.T) {
 	for _, path := range []string{"/cert.pem", "/key.pem", "/logs/server.log", "/.git/config", "/../cert.pem", "/src/../../cert.pem"} {
 		rec := get(http.MethodGet, path)
 		if rec.Code == http.StatusOK {
-			t.Errorf("GET %s devia ser negado, veio 200", path)
+			t.Errorf("GET %s should be denied, got 200", path)
 		}
 		if strings.Contains(rec.Body.String(), "SEGREDO") {
-			t.Errorf("GET %s expôs material secreto", path)
+			t.Errorf("GET %s exposed secret material", path)
 		}
 	}
 
 	// HEAD has no body.
 	rec = get(http.MethodHead, "/")
 	if rec.Code != http.StatusOK || rec.Body.Len() != 0 {
-		t.Errorf("HEAD / = %d com %d bytes no corpo", rec.Code, rec.Body.Len())
+		t.Errorf("HEAD / = %d with %d bytes in the body", rec.Code, rec.Body.Len())
 	}
 	if rec.Header().Get("Content-Length") == "" {
-		t.Error("HEAD / sem Content-Length")
+		t.Error("HEAD / without Content-Length")
 	}
 
 	// POST is refused.
 	if rec := get(http.MethodPost, "/"); rec.Code != http.StatusMethodNotAllowed {
-		t.Errorf("POST / = %d, quero 405", rec.Code)
+		t.Errorf("POST / = %d, want 405", rec.Code)
 	}
 
 	st := site.Stats.Snapshot()
 	if st.Requests == 0 || st.OK == 0 || st.Redirects != 3 {
-		t.Errorf("stats inesperadas: %+v", st)
+		t.Errorf("unexpected stats: %+v", st)
 	}
 }
 
@@ -122,10 +122,10 @@ func TestTLSConfig(t *testing.T) {
 		t.Fatalf("TLSConfig: %v", err)
 	}
 	if cfg.MinVersion != tls.VersionTLS12 {
-		t.Errorf("MinVersion = %x, quero TLS 1.2", cfg.MinVersion)
+		t.Errorf("MinVersion = %x, want TLS 1.2", cfg.MinVersion)
 	}
 	if len(cfg.Certificates) != 1 {
-		t.Fatalf("certificados = %d", len(cfg.Certificates))
+		t.Fatalf("certificates = %d", len(cfg.Certificates))
 	}
 
 	// A real TLS handshake using the config.
@@ -145,7 +145,7 @@ func TestTLSConfig(t *testing.T) {
 	}
 
 	if _, err := TLSConfig([]byte("lixo"), []byte("lixo")); err == nil {
-		t.Error("TLSConfig devia falhar com PEM inválido")
+		t.Error("TLSConfig should fail with an invalid PEM")
 	}
 }
 
@@ -175,13 +175,13 @@ func TestRedirectHandler(t *testing.T) {
 	rec = httptest.NewRecorder()
 	h2.ServeHTTP(rec, req)
 	if loc := rec.Header().Get("Location"); loc != "https://192.168.1.50:8443/document/pt/ps5/" {
-		t.Fatalf("Location porta 8443 = %q", loc)
+		t.Fatalf("Location port 8443 = %q", loc)
 	}
 	req = httptest.NewRequest(http.MethodGet, "http://[::1]:8080/x", nil)
 	rec = httptest.NewRecorder()
 	h2.ServeHTTP(rec, req)
 	if loc := rec.Header().Get("Location"); loc != "https://[::1]:8443/x" {
-		t.Fatalf("Location IPv6 porta 8443 = %q", loc)
+		t.Fatalf("Location IPv6 port 8443 = %q", loc)
 	}
 }
 

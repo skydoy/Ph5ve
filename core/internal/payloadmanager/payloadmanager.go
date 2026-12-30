@@ -1,6 +1,6 @@
-// Package payloadmanager gerencia payloads (ELF, binários, etc.) para o Ph5ve.
-// Suporta upload via API, listagem e serving sobre o HTTPS jailbreak site.
-// Compatível com firmware 14.x (via HenKatio embed) e 13.60+ (via -jb-dir).
+// Package payloadmanager manages payloads (ELF, binaries, etc.) for Ph5ve.
+// It supports upload through the API, listing and serving over the HTTPS jailbreak site.
+// Works with firmware 14.x (built-in HenKatio) and 13.60+ (through -jb-dir).
 package payloadmanager
 
 import (
@@ -20,22 +20,22 @@ import (
 	"ph5ve/internal/logbus"
 )
 
-// DefaultSendPort é a porta TCP clássica do elf loader da PS5.
+// DefaultSendPort is the classic TCP port of the PS5 ELF loader.
 const DefaultSendPort = 9021
 
-// DefaultSendTimeout é o timeout (dial + escrita) usado ao enviar um payload.
+// DefaultSendTimeout is the timeout (dial + write) used to send a payload.
 const DefaultSendTimeout = 15 * time.Second
 
-// Erros sentinela de Send/SendWithPort, para o handler HTTP mapear para
-// 400 (pedido inválido/payload inexistente) vs 502 (falha de entrega).
+// Sentinel errors of Send/SendWithPort, which the HTTP handler maps to
+// 400 (invalid request/missing payload) or 502 (delivery failure).
 var (
-	// ErrInvalidSend indica nome/IP inválidos ou pedido malformado.
+	// ErrInvalidSend means an invalid name/IP or a malformed request.
 	ErrInvalidSend = errors.New("invalid send request")
-	// ErrPayloadNotFound indica que não existe payload/ficheiro com esse nome.
+	// ErrPayloadNotFound means there is no payload/file with that name.
 	ErrPayloadNotFound = errors.New("payload not found")
 )
 
-// Payload representa um payload carregado.
+// Payload is a loaded payload.
 type Payload struct {
 	Name    string `json:"name"`
 	File    string `json:"file"` // relative to files/
@@ -44,22 +44,22 @@ type Payload struct {
 	Created string `json:"created,omitempty"`
 }
 
-// PayloadManager gerencia a lista de payloads em memória + persistência em disco.
+// PayloadManager manages the in-memory payload list and its files on disk.
 type PayloadManager struct {
-	filesDir string // pasta files/ relativa ao working directory
+	filesDir string // files/ folder relative to the working directory
 	mu       sync.RWMutex
 	payloads map[string]*Payload // name -> Payload
 	log      *logbus.Bus
 
-	// sendPort/sendTimeout configuram a entrega à consola (Send). sendPort
-	// tem default DefaultSendPort (9021); são injetáveis via SetSendPort /
-	// SetSendTimeout (e SendWithPort) para permitir portas de teste.
+	// sendPort/sendTimeout configure the delivery to the console (Send). sendPort
+	// defaults to DefaultSendPort (9021); both can be set with SetSendPort /
+	// SetSendTimeout (and SendWithPort) so tests can use other ports.
 	sendPort    int
 	sendTimeout time.Duration
 }
 
-// New cria um novo PayloadManager apontando para a pasta files/.
-// Se a pasta não existir, é criada automaticamente.
+// New creates a PayloadManager for the files/ folder.
+// The folder is created if it does not exist.
 func New(filesDir string) *PayloadManager {
 	pm := &PayloadManager{
 		filesDir:    filesDir,
@@ -73,7 +73,7 @@ func New(filesDir string) *PayloadManager {
 	return pm
 }
 
-// SetSendPort define a porta TCP usada por Send (0 repõe DefaultSendPort).
+// SetSendPort sets the TCP port used by Send (0 restores DefaultSendPort).
 func (pm *PayloadManager) SetSendPort(port int) {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -83,7 +83,7 @@ func (pm *PayloadManager) SetSendPort(port int) {
 	pm.sendPort = port
 }
 
-// SetSendTimeout define o timeout de envio usado por Send (<=0 repõe o default).
+// SetSendTimeout sets the timeout used by Send (<=0 restores the default).
 func (pm *PayloadManager) SetSendTimeout(d time.Duration) {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -111,14 +111,14 @@ func (pm *PayloadManager) sendTimeoutOrDefault() time.Duration {
 	return DefaultSendTimeout
 }
 
-// ensureDir garante que a pasta files/ existe.
+// ensureDir makes sure the files/ folder exists.
 func (pm *PayloadManager) ensureDir() {
 	if err := os.MkdirAll(pm.filesDir, 0755); err != nil {
 		pm.log.Add("PAYLOAD", "error", "cannot create folder %s: %v", pm.filesDir, err)
 	}
 }
 
-// scanDir escaneia a pasta files/ e popula a lista interna.
+// scanDir scans the files/ folder and fills the internal list.
 func (pm *PayloadManager) scanDir() {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -147,7 +147,7 @@ func (pm *PayloadManager) scanDir() {
 	}
 }
 
-// List retorna todos os payloads conhecidos.
+// List returns all known payloads.
 func (pm *PayloadManager) List() []*Payload {
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()
@@ -158,16 +158,16 @@ func (pm *PayloadManager) List() []*Payload {
 	return list
 }
 
-// Get retorna um payload pelo nome, ou nil se não encontrado.
+// Get returns a payload by name, or nil if it is not found.
 func (pm *PayloadManager) Get(name string) *Payload {
 	pm.mu.RLock()
 	defer pm.mu.RUnlock()
 	return pm.payloads[name]
 }
 
-// Upload recebe um corpo multipart/form-data com o ficheiro e opcionalmente
-// campos "name" e "note". Se "name" vier vazio, usa o nome do ficheiro.
-// "note" é aceite (persistido se fornecido). Retorna o nome lógico do payload.
+// Upload takes a multipart/form-data body with the file and, optionally,
+// the "name" and "note" fields. If "name" is empty, the file name is used.
+// "note" is kept if given. It returns the logical name of the payload.
 func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -191,9 +191,9 @@ func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 	}
 	note := strings.TrimSpace(r.FormValue("note"))
 
-	// Safe filename: remove path separators, limit chars. Logical name usa a
-	// mesma base saneada para não guardar chaves com traversal/caracteres fora
-	// do esperado (expostos em List/Snapshot/Delete/Send).
+	// Safe filename: remove path separators, limit chars. The logical name uses
+	// the same sanitized base, so no key with traversal or unexpected characters
+	// is stored (keys are exposed in List/Snapshot/Delete/Send).
 	safeBase := sanitizeFilename(base)
 	if safeBase == "" {
 		safeBase = "payload"
@@ -235,7 +235,7 @@ func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 	return safeBase, nil
 }
 
-// Remove remove um payload pelo nome.
+// Remove deletes a payload by name.
 func (pm *PayloadManager) Remove(name string) bool {
 	pm.mu.Lock()
 	defer pm.mu.Unlock()
@@ -246,7 +246,7 @@ func (pm *PayloadManager) Remove(name string) bool {
 	}
 	pm.log.Add("PAYLOAD", "info", "payload remove: %s", name)
 
-	// Remove ficheiro do disco
+	// Remove the file from disk
 	filePath := filepath.Join(pm.filesDir, p.File)
 	os.Remove(filePath)
 
@@ -254,18 +254,18 @@ func (pm *PayloadManager) Remove(name string) bool {
 	return true
 }
 
-// Send entrega um payload (ELF) à consola, abrindo uma ligação TCP para
-// consoleIP:porta (9021 por defeito, ou a definida com SetSendPort) e
-// escrevendo o ficheiro completo. Devolve erro se o nome/IP forem inválidos
-// (ErrInvalidSend), se o payload não existir (ErrPayloadNotFound) ou se a
-// entrega falhar. O envio é registado via pm.log.
+// Send delivers a payload (ELF) to the console by opening a TCP connection to
+// consoleIP:port (9021 by default, or the one set with SetSendPort) and
+// writing the whole file. It returns an error if the name/IP is invalid
+// (ErrInvalidSend), if the payload does not exist (ErrPayloadNotFound) or if
+// the delivery fails. The delivery is logged through pm.log.
 func (pm *PayloadManager) Send(name, consoleIP string) error {
 	_, err := pm.send(name, consoleIP, 0)
 	return err
 }
 
-// SendWithPort é como Send, mas usa explicitamente a porta indicada
-// (<=0 usa a porta configurada/default) e devolve o nº de bytes enviados.
+// SendWithPort is like Send, but uses the given port
+// (<=0 uses the configured/default port) and returns the number of bytes sent.
 func (pm *PayloadManager) SendWithPort(name, consoleIP string, port int) (int64, error) {
 	return pm.send(name, consoleIP, port)
 }
@@ -325,9 +325,9 @@ func (pm *PayloadManager) send(name, consoleIP string, port int) (int64, error) 
 	return n, nil
 }
 
-// resolvePayloadFile valida name (sem path traversal) e devolve o caminho
-// completo do ficheiro em disco. Aceita o nome lógico do payload
-// ("test") ou o nome do ficheiro ("test.elf").
+// resolvePayloadFile validates name (no path traversal) and returns the full
+// path of the file on disk. It accepts the logical name of the payload
+// ("test") or the file name ("test.elf").
 func (pm *PayloadManager) resolvePayloadFile(name string) (string, error) {
 	name = strings.TrimSpace(name)
 	if name == "" {
@@ -409,7 +409,7 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 			}
 			writeJSONStatus(w, 200, map[string]any{"ok": true, "name": name})
 		case http.MethodDelete:
-			// Aceita o nome por query (?name=) ou por body JSON {"name":"..."}.
+			// Accepts the name as a query (?name=) or as a JSON body {"name":"..."}.
 			name := strings.TrimSpace(r.URL.Query().Get("name"))
 			if name == "" && r.Body != nil {
 				var body struct {
@@ -432,7 +432,7 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 		}
 	})
 
-	// Entrega um payload à consola: POST /api/payloads/send {"name":"...","ip":"..."}
+	// Delivers a payload to the console: POST /api/payloads/send {"name":"...","ip":"..."}
 	mux.HandleFunc("/api/payloads/send", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeJSONStatus(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})

@@ -41,18 +41,18 @@ func writeList(b *strings.Builder, prefix func(domain string) string, domains []
 // "address=/domain/#"; the hijacked name points at HostIP.
 func DNSMasq(o Options) string {
 	var b strings.Builder
-	b.WriteString("# Ph5ve - configuração dnsmasq\n")
-	b.WriteString("# Cola no fim de /etc/dnsmasq.conf (ou em /etc/dnsmasq.d/ph5ve.conf) e reinicia o dnsmasq.\n")
-	b.WriteString("#\n# Guia do Utilizador da PS5 → esta máquina (jailbreak automático):\n")
+	b.WriteString("# Ph5ve - dnsmasq configuration\n")
+	b.WriteString("# Paste at the end of /etc/dnsmasq.conf (or into /etc/dnsmasq.d/ph5ve.conf) and restart dnsmasq.\n")
+	b.WriteString("#\n# PS5 User's Guide → this machine (automatic jailbreak):\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("address=/%s/%s", d, o.HostIP) }, o.Hijack)
 
-	b.WriteString("\n# Servidores de download de atualizações (PS5/PS4) - NXDOMAIN:\n")
+	b.WriteString("\n# Update download servers (PS5/PS4) - NXDOMAIN:\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("address=/%s/#", d) }, o.BlockUpdates)
 
-	b.WriteString("\n# (opcional) Todos os serviços PlayStation/PSN/Sony (corta PSN, loja e downloads de jogos):\n")
+	b.WriteString("\n# (optional) All PlayStation/PSN/Sony services (cuts PSN, the store and game downloads):\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("# address=/%s/#", d) }, o.BlockAll)
 
-	b.WriteString("\n# (opcional) TV LG webOS - atualizações, telemetria e anúncios:\n")
+	b.WriteString("\n# (optional) LG webOS TV - updates, telemetry and ads:\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("# address=/%s/#", d) }, o.BlockLGTV)
 	return b.String()
 }
@@ -62,17 +62,17 @@ func DNSMasq(o Options) string {
 func AdGuard(o Options) string {
 	var b strings.Builder
 	b.WriteString("! Ph5ve - AdGuard Home\n")
-	b.WriteString("! Filtros → DNS → Adicionar bloco de regras personalizado (ou Filtros → Listas de bloqueio → custom).\n")
-	b.WriteString("!\n! Guia do Utilizador (DNS rewrite, criar na interface):\n")
+	b.WriteString("! Filters → Custom filtering rules: paste this there (or add it as a custom DNS blocklist).\n")
+	b.WriteString("!\n! User's Guide (DNS rewrite, create it in the interface):\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("!   %s → %s", d, o.HostIP) }, o.Hijack)
 
-	b.WriteString("\n! Servidores de download de atualizações (PS5/PS4):\n")
+	b.WriteString("\n! Update download servers (PS5/PS4):\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("||%s^", d) }, o.BlockUpdates)
 
-	b.WriteString("\n! (opcional) Todos os serviços PlayStation/PSN/Sony:\n")
+	b.WriteString("\n! (optional) All PlayStation/PSN/Sony services:\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("! ||%s^", d) }, o.BlockAll)
 
-	b.WriteString("\n! (opcional) TV LG webOS - atualizações, telemetria e anúncios:\n")
+	b.WriteString("\n! (optional) LG webOS TV - updates, telemetry and ads:\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("! ||%s^", d) }, o.BlockLGTV)
 	return b.String()
 }
@@ -81,17 +81,17 @@ func AdGuard(o Options) string {
 // Works for hosts files, Pi-hole "Local DNS" style adlists and many routers.
 func Hosts(o Options) string {
 	var b strings.Builder
-	b.WriteString("# Ph5ve - ficheiro hosts / lista de bloqueio\n")
-	b.WriteString("# Guia do Utilizador da PS5 → esta máquina:\n")
+	b.WriteString("# Ph5ve - hosts file / blocklist\n")
+	b.WriteString("# PS5 User's Guide → this machine:\n")
 	writeList(&b, func(d string) string { return fmt.Sprintf("%s %s", o.HostIP, d) }, o.Hijack)
 
-	b.WriteString("\n# Servidores de download de atualizações (PS5/PS4):\n")
+	b.WriteString("\n# Update download servers (PS5/PS4):\n")
 	writeList(&b, func(d string) string { return "0.0.0.0 " + d }, o.BlockUpdates)
 
-	b.WriteString("\n# (opcional) Todos os serviços PlayStation/PSN/Sony:\n")
+	b.WriteString("\n# (optional) All PlayStation/PSN/Sony services:\n")
 	writeList(&b, func(d string) string { return "# 0.0.0.0 " + d }, o.BlockAll)
 
-	b.WriteString("\n# (opcional) TV LG webOS - atualizações, telemetria e anúncios:\n")
+	b.WriteString("\n# (optional) LG webOS TV - updates, telemetry and ads:\n")
 	writeList(&b, func(d string) string { return "# 0.0.0.0 " + d }, o.BlockLGTV)
 	return b.String()
 }
@@ -101,9 +101,9 @@ func Hosts(o Options) string {
 // list, with a header.
 func LGTVHosts(o Options) string {
 	var b strings.Builder
-	b.WriteString("# Ph5ve - proteção da TV LG webOS\n")
-	b.WriteString("# Bloqueia atualizações de firmware, telemetria e publicidade da LG.\n")
-	b.WriteString("# NÃO bloquear (necessários para relógio NTP, login e arranque):\n")
+	b.WriteString("# Ph5ve - LG webOS TV protection\n")
+	b.WriteString("# Blocks LG firmware updates, telemetry and ads.\n")
+	b.WriteString("# Do NOT block (needed for the NTP clock, login and startup):\n")
 	b.WriteString("#   lgtvsdp.com, lgeapi.com, netflix.lge.com, eic.common.lgthinq.com\n\n")
 	writeList(&b, func(d string) string { return "0.0.0.0 " + d }, o.BlockLGTV)
 	return b.String()

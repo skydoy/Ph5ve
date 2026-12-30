@@ -48,10 +48,10 @@ func dnsQuery(name string) []byte {
 // HTTPS and the admin panel, and shuts it down again.
 func TestRunLifecycle(t *testing.T) {
 	if len(webroot.CertPEM()) == 0 || len(webroot.KeyPEM()) == 0 {
-		t.Skip("assets embutidos nÃ£o gerados; corre build/build.ps1 (ou build.sh) antes dos testes")
+		t.Skip("embedded assets not generated; run build/build.ps1 (or build.sh) before the tests")
 	}
 	if _, err := webroot.JB(); err != nil {
-		t.Skipf("pÃ¡gina de jailbreak embutida em falta: %v", err)
+		t.Skipf("built-in jailbreak page is missing: %v", err)
 	}
 
 	dnsPort := freeUDPPort(t)
@@ -90,7 +90,7 @@ func TestRunLifecycle(t *testing.T) {
 		}
 		if time.Now().After(deadline) {
 			cancel()
-			t.Fatalf("painel admin nÃ£o respondeu a tempo: %v", err)
+			t.Fatalf("admin panel did not answer in time: %v", err)
 		}
 		time.Sleep(50 * time.Millisecond)
 	}
@@ -111,10 +111,10 @@ func TestRunLifecycle(t *testing.T) {
 	}
 	resp := buf[:n]
 	if resp[3]&0x0f != 0 || int(resp[7]) != 1 {
-		t.Fatalf("resposta DNS inesperada: rcode=%d ancount=%d", resp[3]&0x0f, resp[7])
+		t.Fatalf("unexpected DNS response: rcode=%d ancount=%d", resp[3]&0x0f, resp[7])
 	}
 	if !strings.Contains(string(resp), string([]byte{10, 11, 12, 13})) {
-		t.Fatalf("resposta DNS nÃ£o contÃ©m o IP anunciado 10.11.12.13: %x", resp)
+		t.Fatalf("DNS response does not contain the advertised IP 10.11.12.13: %x", resp)
 	}
 	uc.Close()
 
@@ -130,7 +130,7 @@ func TestRunLifecycle(t *testing.T) {
 		t.Fatalf("read dns 2: %v", err)
 	}
 	if got := buf[3] & 0x0f; got != 3 {
-		t.Fatalf("update server: rcode=%d, quero NXDOMAIN (3)", got)
+		t.Fatalf("update server: rcode=%d, want NXDOMAIN (3)", got)
 	}
 	uc.Close()
 
@@ -162,7 +162,7 @@ func TestRunLifecycle(t *testing.T) {
 	body, _ = io.ReadAll(hresp.Body)
 	hresp.Body.Close()
 	if hresp.StatusCode == 200 || strings.Contains(string(body), "PRIVATE KEY") || strings.Contains(string(body), "BEGIN CERTIFICATE") {
-		t.Fatalf("GET /cert.pem = %d, material TLS exposto!", hresp.StatusCode)
+		t.Fatalf("GET /cert.pem = %d, TLS material exposed!", hresp.StatusCode)
 	}
 
 	// User's Guide paths redirect to /.
@@ -201,13 +201,13 @@ func TestRunLifecycle(t *testing.T) {
 		t.Fatalf("status json: %v (%s)", err, body)
 	}
 	if st.IP != "10.11.12.13" || st.Mode != "offline" || !st.PS5Seen || !st.JBServed {
-		t.Errorf("status inesperado: %+v", st)
+		t.Errorf("unexpected status: %+v", st)
 	}
 	if st.DNS.Hijacked != 1 || st.DNS.Blocked != 1 || st.DNS.Queries != 2 {
-		t.Errorf("dns stats inesperadas: %+v", st.DNS)
+		t.Errorf("unexpected dns stats: %+v", st.DNS)
 	}
 	if st.Web.OK < 1 {
-		t.Errorf("web stats inesperadas: %+v", st.Web)
+		t.Errorf("unexpected web stats: %+v", st.Web)
 	}
 
 	// --- Hive Proxy: endpoint + listener + banner ---
@@ -224,7 +224,7 @@ func TestRunLifecycle(t *testing.T) {
 	// The proxy listener must be accepting connections.
 	pc, err := net.DialTimeout("tcp", "127.0.0.1:"+itoa(proxyPort), time.Second)
 	if err != nil {
-		t.Fatalf("Hive Proxy não aceita ligações em 127.0.0.1:%d: %v", proxyPort, err)
+		t.Fatalf("Hive Proxy does not accept connections on 127.0.0.1:%d: %v", proxyPort, err)
 	}
 	_ = pc.Close()
 	// /api/status exposes the proxy address advertised to the PS5.
@@ -246,14 +246,14 @@ func TestRunLifecycle(t *testing.T) {
 		t.Fatalf("status json (proxy): %v (%s)", err, body)
 	}
 	if pst.ProxyAddr != "10.11.12.13:"+itoa(proxyPort) {
-		t.Errorf("proxy_addr = %q, quero 10.11.12.13:%d", pst.ProxyAddr, proxyPort)
+		t.Errorf("proxy_addr = %q, want 10.11.12.13:%d", pst.ProxyAddr, proxyPort)
 	}
 	if pst.Proxy == nil || pst.Proxy.Stats.Mode != "closed" {
-		t.Errorf("proxy em falta no status: %+v", pst.Proxy)
+		t.Errorf("proxy missing from the status: %+v", pst.Proxy)
 	}
 	// The banner tells the user how to configure the proxy on the PS5.
-	if b := banner(cfg, "test", cfg.IP, nil, "dns", "https", "http", "admin", "", "0.0.0.0:"+itoa(proxyPort), "site"); !strings.Contains(b, "Servidor proxy = 10.11.12.13 : "+itoa(proxyPort)) {
-		t.Errorf("banner sem instrução do proxy:\n%s", b)
+	if b := banner(cfg, "test", cfg.IP, nil, "dns", "https", "http", "admin", "", "0.0.0.0:"+itoa(proxyPort), "site"); !strings.Contains(b, "Proxy Server = 10.11.12.13 : "+itoa(proxyPort)) {
+		t.Errorf("banner without the proxy instruction:\n%s", b)
 	}
 
 	// --- OpenNP mini-hub mounted on the admin server ---
@@ -282,10 +282,10 @@ func TestRunLifecycle(t *testing.T) {
 	select {
 	case err := <-errCh:
 		if err != nil {
-			t.Fatalf("Run devolveu erro no shutdown: %v", err)
+			t.Fatalf("Run returned an error on shutdown: %v", err)
 		}
 	case <-time.After(5 * time.Second):
-		t.Fatal("Run nÃ£o terminou depois de cancelar o contexto")
+		t.Fatal("Run did not stop after the context was cancelled")
 	}
 
 	// DNS must be closed after shutdown.
@@ -294,7 +294,7 @@ func TestRunLifecycle(t *testing.T) {
 		_ = uc.SetDeadline(time.Now().Add(300 * time.Millisecond))
 		_, _ = uc.Write(dnsQuery("manuals.playstation.net"))
 		if _, err := uc.Read(buf); err == nil {
-			t.Error("DNS ainda responde depois do shutdown")
+			t.Error("DNS still answers after the shutdown")
 		}
 		uc.Close()
 	}
@@ -304,7 +304,7 @@ func TestRunLifecycle(t *testing.T) {
 // already taken.
 func TestRunPortInUse(t *testing.T) {
 	if len(webroot.CertPEM()) == 0 {
-		t.Skip("assets embutidos nÃ£o gerados")
+		t.Skip("embedded assets not generated")
 	}
 	blocker, err := net.ListenPacket("udp", "0.0.0.0:0")
 	if err != nil {
@@ -322,8 +322,8 @@ func TestRunPortInUse(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	err = Run(ctx, cfg, "test")
-	if err == nil || !strings.Contains(err.Error(), "abrir o servidor DNS") {
-		t.Fatalf("erro = %v, quero mensagem clara sobre a porta DNS ocupada", err)
+	if err == nil || !strings.Contains(err.Error(), "open the DNS server") {
+		t.Fatalf("error = %v, want a clear message about the busy DNS port", err)
 	}
 }
 

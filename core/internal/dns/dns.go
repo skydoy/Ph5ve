@@ -261,16 +261,16 @@ func (s *Server) HandleNetwork(query []byte, network string) []byte {
 		}
 		// AAAA, HTTPS, SVCB and anything else: NOERROR with no answers so the
 		// console does not wait for a timeout.
-		s.logf("info", "%s → %s (jailbreak, tipo %d)", host, s.Rules.HijackIP, qtype)
+		s.logf("info", "%s → %s (jailbreak, type %d)", host, s.Rules.HijackIP, qtype)
 		return buildLocal(query, qEnd, rcodeNoError, answers)
 
 	case VerdictBlock:
 		s.Stats.Blocked.Add(1)
 		if s.NullIP {
-			s.logf("info", "%s → %s (bloqueado)", host, nullDescription(qtype))
+			s.logf("info", "%s → %s (blocked)", host, nullDescription(qtype))
 			return buildLocal(query, qEnd, rcodeNoError, nullAnswers(qtype))
 		}
-		s.logf("info", "%s → NXDOMAIN (bloqueado)", host)
+		s.logf("info", "%s → NXDOMAIN (blocked)", host)
 		return buildLocal(query, qEnd, rcodeNameError, nil)
 	}
 
@@ -293,7 +293,7 @@ func (s *Server) HandleNetwork(query []byte, network string) []byte {
 	}
 	s.Stats.Forwarded.Add(1)
 	s.cache.put(host, qtype, resp)
-	s.logf("debug", "%s → reencaminhado (tipo %d)", host, qtype)
+	s.logf("debug", "%s → forwarded (type %d)", host, qtype)
 	return resp
 }
 
@@ -315,7 +315,7 @@ func nullDescription(qtype uint16) string {
 	case TypeAAAA:
 		return "::"
 	default:
-		return "sem resposta"
+		return "no answer"
 	}
 }
 
@@ -420,7 +420,7 @@ func (s *Server) forward(query []byte, network string) ([]byte, error) {
 		return resp, nil
 	}
 	if lastErr == nil {
-		lastErr = errors.New("nenhum servidor DNS upstream configurado")
+		lastErr = errors.New("no upstream DNS server configured")
 	}
 	return nil, lastErr
 }
@@ -436,7 +436,7 @@ func exchange(query []byte, upstream, network string, timeout time.Duration) ([]
 
 	if network == "tcp" {
 		if len(query) > 0xffff {
-			return nil, errors.New("pergunta DNS demasiado grande")
+			return nil, errors.New("DNS question too large")
 		}
 		buf := make([]byte, 2+len(query))
 		binary.BigEndian.PutUint16(buf[:2], uint16(len(query)))
@@ -453,7 +453,7 @@ func exchange(query []byte, upstream, network string, timeout time.Duration) ([]
 			return nil, err
 		}
 		if len(resp) < 12 || resp[0] != query[0] || resp[1] != query[1] {
-			return nil, errors.New("resposta DNS inválida do upstream")
+			return nil, errors.New("invalid DNS response from upstream")
 		}
 		return resp, nil
 	}
@@ -468,7 +468,7 @@ func exchange(query []byte, upstream, network string, timeout time.Duration) ([]
 	}
 	resp := buf[:n]
 	if len(resp) < 12 || resp[0] != query[0] || resp[1] != query[1] {
-		return nil, errors.New("resposta DNS inválida do upstream")
+		return nil, errors.New("invalid DNS response from upstream")
 	}
 	return resp, nil
 }

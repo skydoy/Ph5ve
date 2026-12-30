@@ -44,7 +44,7 @@ Paths: a relative `file` resolves against the page URL; `/…` and absolute URLs
 
 - Requires the jailbreak **once** first — it runs after the chain, never instead of it.
 - PS5 **13.60 has no chain here**, so the autoloader never runs there.
-- **TODO(validar-na-consola):** no payload-dispatch (elfldr handoff) primitive is confirmed in the HenKatio page yet; fetching a file ≠ executing it until that handoff is confirmed on hardware (see `dispatchPayload()` in `autoloader.js`).
+- **TODO(validate-on-console):** no payload-dispatch (elfldr handoff) primitive is confirmed in the HenKatio page yet; fetching a file ≠ executing it until that handoff is confirmed on hardware (see `dispatchPayload()` in `autoloader.js`).
 - Validate on real hardware before trusting it.
 
 ## PT
@@ -91,7 +91,7 @@ Caminhos: `file` relativo resolve-se face ao URL da page; `/…` e URLs absoluto
 
 - Requer o jailbreak **uma vez** primeiro — corre depois da chain, nunca em vez dela.
 - Na PS5 **13.60 não há chain aqui**, logo o autoloader nunca corre aí.
-- **TODO(validar-na-consola):** nenhuma primitiva de dispatch (handoff para o elfldr) está confirmada na page HenKatio; descarregar um ficheiro ≠ executá-lo até esse handoff ser confirmado em hardware (ver `dispatchPayload()` em `autoloader.js`).
+- **TODO(validate-on-console):** nenhuma primitiva de dispatch (handoff para o elfldr) está confirmada na page HenKatio; descarregar um ficheiro ≠ executá-lo até esse handoff ser confirmado em hardware (ver `dispatchPayload()` em `autoloader.js`).
 - Validar em hardware real antes de confiar.
 
 ## DE
@@ -138,5 +138,5 @@ Pfade: Relative `file`-Angaben lösen gegen die Seiten-URL auf; `/…` und absol
 
 - Erfordert einmalig zuerst den Jailbreak — läuft nach der Chain, nie statt ihr.
 - PS5 **13.60 hat hier keine Chain**, der Autoloader läuft dort nie.
-- **TODO(validar-na-consola):** Noch ist kein Payload-Dispatch-Primitiv (Übergabe an elfldr) in der HenKatio-Seite bestätigt; eine Datei zu laden ≠ sie auszuführen, bis diese Übergabe auf Hardware bestätigt ist (siehe `dispatchPayload()` in `autoloader.js`).
+- **TODO(validate-on-console):** Noch ist kein Payload-Dispatch-Primitiv (Übergabe an elfldr) in der HenKatio-Seite bestätigt; eine Datei zu laden ≠ sie auszuführen, bis diese Übergabe auf Hardware bestätigt ist (siehe `dispatchPayload()` in `autoloader.js`).
 - Vor dem Vertrauen auf echter Hardware validieren.

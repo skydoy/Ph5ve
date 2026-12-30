@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-# Ajusta o caminho e os flags (ex.: -mode firewall -block updates)
+# Adjust the path and the flags (e.g. -mode firewall -block updates)
 ExecStart=/opt/ph5ve/ph5ve -mode offline
 Restart=on-failure
 RestartSec=3

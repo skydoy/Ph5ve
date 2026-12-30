@@ -2,16 +2,16 @@
 # Ph5ve - build script (Linux / macOS)
 # -----------------------------------------------------------------------------
 # 1. Copies the HenKatio site (../JB-Henkatio/V1.0) and TLS certificate to
-#    core/internal/webroot/assets (embutido no binário com go:embed).
+#    core/internal/webroot/assets (embedded in the binary with go:embed).
 # 2. Builds the core (Go) for the requested targets.
 #
 # Usage:
 #   ./build/build.sh                         # linux-amd64
 #   ./build/build.sh all                     # all platforms
-#   VERSION=0.1.0 ./build/build.sh linux-amd64,linux-arm64,android-arm64
+#   VERSION=0.1.1 ./build/build.sh linux-amd64,linux-arm64,android-arm64
 set -euo pipefail
 
-VERSION="${VERSION:-0.1.0}"
+VERSION="${VERSION:-0.1.1}"
 TARGETS="${1:-linux-amd64}"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -25,7 +25,7 @@ DIST="$ROOT/dist"
 
 GO_BIN="${GO:-$(command -v go || true)}"
 if [ -z "$GO_BIN" ] || [ ! -x "$GO_BIN" ]; then
-  echo "Erro: Go não encontrado. Instala o Go (https://go.dev/dl/) ou define GO=/caminho/para/go" >&2
+  echo "Error: Go not found. Install Go (https://go.dev/dl/) or set GO=/path/to/go" >&2
   exit 1
 fi
 echo "[*] Go: $GO_BIN"
@@ -52,7 +52,7 @@ cp "$JB_SRC/key.pem" "$TLS_DEST/key.pem"
 
 for f in index.html styles.css elfldr.elf src/main.js; do
   if [ ! -f "$JB_DEST/$f" ]; then
-    echo "Erro: asset obrigatório em falta depois da cópia: $f" >&2
+    echo "Error: required asset missing after the copy: $f" >&2
     exit 1
   fi
 done
@@ -84,7 +84,7 @@ for name in "${LIST[@]}"; do
     android-arm64) build_one "$name" linux   arm64 "$ROOT/platform/android/app/src/main/jniLibs/arm64-v8a/libph5ve.so" ;;
     android-arm)   build_one "$name" linux   arm   "$ROOT/platform/android/app/src/main/jniLibs/armeabi-v7a/libph5ve.so" ;;
     android-amd64) build_one "$name" linux   amd64 "$ROOT/platform/android/app/src/main/jniLibs/x86_64/libph5ve.so" ;;
-    *) echo "Erro: unknown target: $name" >&2; exit 1 ;;
+    *) echo "Error: unknown target: $name" >&2; exit 1 ;;
   esac
 done
 
@@ -96,4 +96,4 @@ if [ -d "$DIST/windows-amd64" ] && [ -d "$ROOT/platform/windows" ]; then
   cp -r "$ROOT/platform/windows/." "$DIST/windows-amd64/" 2>/dev/null || true
 fi
 
-echo "[+] Build concluído (versão $VERSION)."
+echo "[+] Build finished (version $VERSION)."

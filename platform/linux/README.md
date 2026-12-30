@@ -4,11 +4,11 @@
 
 ## EN
 
-Linux binaries are built by `./build/build.sh linux-amd64,linux-arm64,linux-arm` from the repo root. `instalar.sh` installs `ph5ve` as a systemd service in `/opt/ph5ve`:
+Linux binaries are built by `./build/build.sh linux-amd64,linux-arm64,linux-arm` from the repo root. `install.sh` installs `ph5ve` as a systemd service in `/opt/ph5ve`:
 
 ```bash
 cd platform/linux
-sudo ./instalar.sh ./ph5ve        # or: sudo ./instalar.sh ../../dist/linux-amd64/ph5ve
+sudo ./install.sh ./ph5ve        # or: sudo ./install.sh ../../dist/linux-amd64/ph5ve
 ```
 
 It copies the binary and `ph5ve.service`, grants `cap_net_bind_service` so ports 53/443 work without root, enables and starts the unit. The unit runs `ph5ve -mode offline`; edit `ExecStart` in `ph5ve.service` (for example `-mode firewall`) and run `sudo systemctl daemon-reload && sudo systemctl restart ph5ve` to change it.
@@ -20,11 +20,11 @@ It copies the binary and `ph5ve.service`, grants `cap_net_bind_service` so ports
 
 ## PT
 
-Os binários Linux são compilados com `./build/build.sh linux-amd64,linux-arm64,linux-arm` na raiz do repo. O `instalar.sh` instala o `ph5ve` como serviço systemd em `/opt/ph5ve`:
+Os binários Linux são compilados com `./build/build.sh linux-amd64,linux-arm64,linux-arm` na raiz do repo. O `install.sh` instala o `ph5ve` como serviço systemd em `/opt/ph5ve`:
 
 ```bash
 cd platform/linux
-sudo ./instalar.sh ./ph5ve        # ou: sudo ./instalar.sh ../../dist/linux-amd64/ph5ve
+sudo ./install.sh ./ph5ve        # ou: sudo ./install.sh ../../dist/linux-amd64/ph5ve
 ```
 
 Copia o binário e o `ph5ve.service`, dá `cap_net_bind_service` para as portas 53/443 funcionarem sem root, ativa e arranca a unidade. A unidade corre `ph5ve -mode offline`; edita o `ExecStart` em `ph5ve.service` (por exemplo `-mode firewall`) e corre `sudo systemctl daemon-reload && sudo systemctl restart ph5ve` para mudar.
@@ -36,11 +36,11 @@ Copia o binário e o `ph5ve.service`, dá `cap_net_bind_service` para as portas 
 
 ## DE
 
-Linux-Binaries werden im Repo-Root mit `./build/build.sh linux-amd64,linux-arm64,linux-arm` gebaut. `instalar.sh` installiert `ph5ve` als systemd-Service unter `/opt/ph5ve`:
+Linux-Binaries werden im Repo-Root mit `./build/build.sh linux-amd64,linux-arm64,linux-arm` gebaut. `install.sh` installiert `ph5ve` als systemd-Service unter `/opt/ph5ve`:
 
 ```bash
 cd platform/linux
-sudo ./instalar.sh ./ph5ve        # oder: sudo ./instalar.sh ../../dist/linux-amd64/ph5ve
+sudo ./install.sh ./ph5ve        # oder: sudo ./install.sh ../../dist/linux-amd64/ph5ve
 ```
 
 Es kopiert Binary und `ph5ve.service`, setzt `cap_net_bind_service` damit Ports 53/443 ohne root funktionieren, aktiviert und startet die Unit. Die Unit startet `ph5ve -mode offline`; `ExecStart` in `ph5ve.service` anpassen (z. B. `-mode firewall`) und `sudo systemctl daemon-reload && sudo systemctl restart ph5ve` ausführen.

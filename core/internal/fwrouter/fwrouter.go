@@ -1,13 +1,13 @@
-// Package fwrouter serve uma pasta estática de jailbreak diferente consoante
-// o firmware da PS5 detetado no User-Agent HTTP.
+// Package fwrouter serves a different static jailbreak folder depending on
+// the PS5 firmware found in the HTTP User-Agent.
 //
-// A ideia é simples: cada firmware tem os seus próprios offsets e exploits,
-// por isso o HenKatio embutido só cobre 14.00/14.10/14.20/14.22/14.23. Para
-// outro firmware (por exemplo 13.60) o utilizador coloca uma pasta própria em
-// <root>/<versão>/index.html e este router entrega essa pasta quando o
-// User-Agent diz "PlayStation 5/<versão>". Sem pasta correspondente (ou sem
-// User-Agent, ou firmware desconhecido) a resposta vem do handler de fallback
-// (normalmente o site HenKatio embutido).
+// The idea is simple: every firmware has its own offsets and exploits,
+// so the built-in HenKatio only covers 14.00/14.10/14.20/14.22/14.23. For
+// another firmware (for example 13.60) the user puts their own folder in
+// <root>/<version>/index.html and this router serves that folder when the
+// User-Agent says "PlayStation 5/<version>". Without a matching folder (or
+// User-Agent, or with an unknown firmware) the fallback handler answers
+// (normally the built-in HenKatio site).
 package fwrouter
 
 import (
@@ -24,18 +24,18 @@ import (
 )
 
 var (
-	// versionRE valida nomes de pasta/versão: apenas "major.minor" numérico.
-	// Isto impede path traversal (ex.: "../../etc") em ?fw= ou em nomes de
-	// subpastas do root.
+	// versionRE validates folder/version names: numeric "major.minor" only.
+	// This prevents path traversal (e.g. "../../etc") in ?fw= or in names of
+	// subfolders of root.
 	versionRE = regexp.MustCompile(`^\d+\.\d+$`)
-	// uaRE extrai a versão do User-Agent da PS5. Aceita "PlayStation 5/14.22"
-	// e também "PS5/14.22", sem distinguir maiúsculas/minúsculas.
+	// uaRE extracts the version from the PS5 User-Agent. Accepts "PlayStation 5/14.22"
+	// and also "PS5/14.22", case-insensitively.
 	uaRE = regexp.MustCompile(`(?i)(?:PlayStation\s*5|PS5)\s*/\s*(\d+\.\d+)`)
 )
 
-// ParseFirmware devolve a versão de firmware PS5 presente no User-Agent
-// (ex.: "14.22"), ou "" se não houver User-Agent de PS5 reconhecível.
-// User-Agents de PS4 ("PlayStation 4/11.00") devolvem "".
+// ParseFirmware returns the PS5 firmware version present in the User-Agent
+// (e.g. "14.22"), or "" if there is no recognizable PS5 User-Agent.
+// PS4 User-Agents ("PlayStation 4/11.00") return "".
 func ParseFirmware(ua string) string {
 	m := uaRE.FindStringSubmatch(ua)
 	if len(m) < 2 {
@@ -47,8 +47,8 @@ func ParseFirmware(ua string) string {
 	return m[1]
 }
 
-// Router escolhe a pasta de jailbreak por firmware e cai no fallback quando
-// não existe pasta para a versão detetada.
+// Router picks the jailbreak folder by firmware and uses the fallback when
+// there is no folder for the detected version.
 type Router struct {
 	root     string
 	fallback http.Handler
@@ -59,9 +59,9 @@ type Router struct {
 	logged   map[string]bool
 }
 
-// New cria um Router que procura subpastas <versão>/index.html dentro de root.
-// fallback é servido quando nenhuma pasta corresponde (pode ser nil, caso em
-// que o router responde 404).
+// New creates a Router that looks for <version>/index.html subfolders in root.
+// fallback is served when no folder matches (it may be nil, in which case
+// the router answers 404).
 func New(root string, fallback http.Handler, log *logbus.Bus) *Router {
 	return &Router{
 		root:     root,
@@ -78,7 +78,7 @@ func (rt *Router) logf(level, format string, args ...any) {
 	}
 }
 
-// logOnce escreve no log uma única vez por chave.
+// logOnce writes to the log only once per key.
 func (rt *Router) logOnce(key, level, format string, args ...any) {
 	rt.mu.Lock()
 	if rt.logged[key] {
@@ -90,7 +90,7 @@ func (rt *Router) logOnce(key, level, format string, args ...any) {
 	rt.logf(level, format, args...)
 }
 
-// isLoopback indica se o RemoteAddr vem da própria máquina (127.0.0.0/8 ou ::1).
+// isLoopback tells whether RemoteAddr is this machine (127.0.0.0/8 or ::1).
 func isLoopback(remoteAddr string) bool {
 	host := remoteAddr
 	if h, _, err := net.SplitHostPort(remoteAddr); err == nil {
@@ -108,23 +108,23 @@ func trimBrackets(s string) string {
 	return s
 }
 
-// firmwareFor devolve o firmware efetivo do pedido. O override ?fw=<versão>
-// só é aceite quando o pedido vem de loopback (debug local); versões que não
-// passem em versionRE são ignoradas.
+// firmwareFor returns the effective firmware of the request. The ?fw=<version>
+// override is only accepted from loopback (local debugging); versions that do
+// not match versionRE are ignored.
 func (rt *Router) firmwareFor(r *http.Request) string {
 	fw := ParseFirmware(r.UserAgent())
 	if q := r.URL.Query().Get("fw"); q != "" && isLoopback(r.RemoteAddr) {
 		if versionRE.MatchString(q) {
 			fw = q
 		} else {
-			rt.logOnce("badfw:"+q, "debug", "override ?fw=%q ignorado (versão inválida)", q)
+			rt.logOnce("badfw:"+q, "debug", "override ?fw=%q ignored (invalid version)", q)
 		}
 	}
 	return fw
 }
 
-// handlerFor devolve (e guarda em cache) o handler da pasta <root>/<fw>.
-// Devolve nil se a pasta ou o index.html não existirem.
+// handlerFor returns (and caches) the handler of the <root>/<fw> folder.
+// It returns nil if the folder or index.html does not exist.
 func (rt *Router) handlerFor(fw string) http.Handler {
 	rt.mu.RLock()
 	h := rt.handlers[fw]
@@ -147,16 +147,16 @@ func (rt *Router) handlerFor(fw string) http.Handler {
 	rt.handlers[fw] = h
 	if !rt.logged["serve:"+fw] {
 		rt.logged["serve:"+fw] = true
-		rt.logf("info", "firmware %s -> pasta %s escolhida pelo User-Agent", fw, dir)
+		rt.logf("info", "firmware %s -> folder %s picked by the User-Agent", fw, dir)
 	}
 	return h
 }
 
 func (rt *Router) serveFallback(w http.ResponseWriter, r *http.Request, fw string) {
 	if fw == "" {
-		rt.logOnce("fb:", "debug", "sem firmware PS5 no User-Agent; a usar fallback")
+		rt.logOnce("fb:", "debug", "no PS5 firmware in the User-Agent; using the fallback")
 	} else {
-		rt.logOnce("fb:"+fw, "debug", "firmware %s sem pasta em %q; a usar fallback", fw, rt.root)
+		rt.logOnce("fb:"+fw, "debug", "firmware %s has no folder in %q; using the fallback", fw, rt.root)
 	}
 	if rt.fallback == nil {
 		http.NotFound(w, r)
@@ -165,7 +165,7 @@ func (rt *Router) serveFallback(w http.ResponseWriter, r *http.Request, fw strin
 	rt.fallback.ServeHTTP(w, r)
 }
 
-// ServeHTTP responde de acordo com o firmware detetado no User-Agent.
+// ServeHTTP answers according to the firmware found in the User-Agent.
 func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	fw := rt.firmwareFor(r)
 	if fw == "" || rt.root == "" {
@@ -173,7 +173,7 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if info, err := os.Stat(rt.root); err != nil || !info.IsDir() {
-		rt.logOnce("badroot:"+rt.root, "debug", "root %q não é uma pasta; a usar fallback", rt.root)
+		rt.logOnce("badroot:"+rt.root, "debug", "root %q is not a folder; using the fallback", rt.root)
 		rt.serveFallback(w, r, fw)
 		return
 	}
@@ -185,8 +185,8 @@ func (rt *Router) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h.ServeHTTP(w, r)
 }
 
-// Versions lista, por ordem, as subpastas de root com nome de versão válido
-// ("major.minor") que contêm index.html.
+// Versions lists, in order, the subfolders of root with a valid version name
+// ("major.minor") that contain index.html.
 func (rt *Router) Versions() []string {
 	if rt.root == "" {
 		return nil

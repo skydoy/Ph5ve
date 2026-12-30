@@ -8,11 +8,11 @@ Protects an LG TV from firmware updates, telemetry and ads using the same list a
 
 **Recommended — without root:** export `lg-tv-hosts.txt`, `dnsmasq.conf` or `adguard-home.txt` from the Ph5ve panel (`http://HIVE_IP:8080/`) and apply it on the router / Pi-hole / AdGuard Home. The TV just needs the router as DNS. Also turn off automatic updates in the TV settings for a second layer.
 
-**Rooted webOS (Homebrew Channel + ssh):** `instalar-bloqueio-lg-tv.sh` writes a managed block into `/etc/hosts` of the TV, with a one-time backup in `/mnt/usr/openps5ive/hosts.backup`:
+**Rooted webOS (Homebrew Channel + ssh):** `install-lg-tv-block.sh` writes a managed block into `/etc/hosts` of the TV, with a one-time backup in `/mnt/usr/openps5ive/hosts.backup`:
 
 ```sh
-sh instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt   # apply
-sh instalar-bloqueio-lg-tv.sh remover                    # remove
+sh install-lg-tv-block.sh install lg-tv-hosts.txt   # apply
+sh install-lg-tv-block.sh remove                    # remove
 ```
 
 Do not block: `lgtvsdp.com`, `lgeapi.com`, `netflix.lge.com`, `eic.common.lgthinq.com` (NTP, login, boot). LG streaming apps (LG Channels, Pluto, Xumo) may stop working.
@@ -25,11 +25,11 @@ Protege uma TV LG de atualizações de firmware, telemetria e anúncios com a me
 
 **Recomendado — sem root:** exporta `lg-tv-hosts.txt`, `dnsmasq.conf` ou `adguard-home.txt` do painel Ph5ve (`http://IP_DO_HIVE:8080/`) e aplica no router / Pi-hole / AdGuard Home. A TV só precisa de ter o router como DNS. Desliga também as atualizações automáticas nas definições da TV como segunda camada.
 
-**webOS com root (Homebrew Channel + ssh):** o `instalar-bloqueio-lg-tv.sh` escreve um bloco gerido em `/etc/hosts` da TV, com backup único em `/mnt/usr/openps5ive/hosts.backup`:
+**webOS com root (Homebrew Channel + ssh):** o `install-lg-tv-block.sh` escreve um bloco gerido em `/etc/hosts` da TV, com backup único em `/mnt/usr/openps5ive/hosts.backup`:
 
 ```sh
-sh instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt   # aplicar
-sh instalar-bloqueio-lg-tv.sh remover                    # remover
+sh install-lg-tv-block.sh install lg-tv-hosts.txt   # aplicar
+sh install-lg-tv-block.sh remove                    # remover
 ```
 
 Não bloquear: `lgtvsdp.com`, `lgeapi.com`, `netflix.lge.com`, `eic.common.lgthinq.com` (relógio NTP, login, arranque). Apps de streaming da LG (LG Channels, Pluto, Xumo) podem deixar de funcionar.
@@ -42,11 +42,11 @@ Schützt einen LG-TV vor Firmware-Updates, Telemetrie und Werbung mit derselben 
 
 **Empfohlen — ohne Root:** `lg-tv-hosts.txt`, `dnsmasq.conf` oder `adguard-home.txt` aus dem Ph5ve-Panel (`http://HIVE_IP:8080/`) exportieren und am Router / Pi-hole / AdGuard Home anwenden. Der TV braucht nur den Router als DNS. Zusätzlich automatische Updates in den TV-Einstellungen ausschalten.
 
-**Gerootetes webOS (Homebrew Channel + ssh):** `instalar-bloqueio-lg-tv.sh` schreibt einen verwalteten Block in `/etc/hosts` des TVs, mit einmaligem Backup in `/mnt/usr/openps5ive/hosts.backup`:
+**Gerootetes webOS (Homebrew Channel + ssh):** `install-lg-tv-block.sh` schreibt einen verwalteten Block in `/etc/hosts` des TVs, mit einmaligem Backup in `/mnt/usr/openps5ive/hosts.backup`:
 
 ```sh
-sh instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt   # anwenden
-sh instalar-bloqueio-lg-tv.sh remover                    # entfernen
+sh install-lg-tv-block.sh install lg-tv-hosts.txt   # anwenden
+sh install-lg-tv-block.sh remove                    # entfernen
 ```
 
 Nicht blockieren: `lgtvsdp.com`, `lgeapi.com`, `netflix.lge.com`, `eic.common.lgthinq.com` (NTP, Login, Start). LG-Streaming-Apps (LG Channels, Pluto, Xumo) können ausfallen.

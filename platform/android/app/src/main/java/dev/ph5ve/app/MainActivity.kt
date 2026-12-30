@@ -17,8 +17,8 @@ import java.net.NetworkInterface
 import java.util.Collections
 
 /**
- * Tela única do instalador: mostra o IP do telemóvel, deixa escolher o modo
- * (offline ou firewall), arranca o core em foregound service e abre o painel.
+ * Single screen of the installer: shows the phone IP, lets the user pick the mode
+ * (offline or firewall), starts the core as a foreground service and opens the panel.
  */
 class MainActivity : Activity() {
 
@@ -42,28 +42,28 @@ class MainActivity : Activity() {
         }
 
         col.addView(label("Ph5ve", 26f, cyan, true))
-        col.addView(label("Installer offline + firewall para PS5", 14f, muted, false))
+        col.addView(label("Offline installer + firewall for PS5", 14f, muted, false))
 
-        col.addView(label("IP para a PS5", 12f, muted, true).apply { setPadding(0, dp(18), 0, 0) })
+        col.addView(label("IP for the PS5", 12f, muted, true).apply { setPadding(0, dp(18), 0, 0) })
         ipText = label("…", 32f, text, true)
         col.addView(ipText)
-        col.addView(label("Na PS5: Definições > Rede > Configurar ligação > DNS primário = este IP, secundário vazio > depois Definições > Guia do Utilizador.", 13f, muted, false))
+        col.addView(label("On the PS5: Settings > Network > Settings > Set Up Internet Connection > your network > Advanced Settings > Primary DNS = this IP, Secondary DNS empty. Then open the User's Guide in Settings.", 13f, muted, false))
 
         val rootDetected = hasRoot()
         col.addView(label(
-            if (rootDetected) "Root detetado: o DNS 53 e o HTTPS 443 são usados diretamente."
-            else "Sem root: o jailbreak fica em https://IP:8443/ (abre esse endereço no browser da PS5). Para o DNS 53/443 usa o painel e exporta o firewall para o router.",
+            if (rootDetected) "Root detected: DNS 53 and HTTPS 443 are used directly."
+            else "No root: the jailbreak is at https://IP:8443/ (open that address in the PS5 browser). For DNS 53/443, use the panel and export the firewall to the router.",
             13f, if (rootDetected) Color.parseColor("#64f5a6") else Color.parseColor("#ffc857"), true
         ).apply { setPadding(0, dp(12), 0, 0) })
 
         val firewall = CheckBox(this).apply {
             setTextColor(text)
-            text = "Modo firewall (manter internet, só bloquear atualizações)"
+            text = "Firewall mode (keep internet, only block updates)"
             setPadding(0, dp(14), 0, 0)
         }
         col.addView(firewall)
 
-        val start = button("Iniciar", cyan) {
+        val start = button("Start", cyan) {
             val ip = lanIp()
             val mode = if (firewall.isChecked) "firewall" else "offline"
             val dnsPort = if (rootDetected) 53 else 5353
@@ -75,22 +75,22 @@ class MainActivity : Activity() {
                 .putExtra(CoreService.EXTRA_ARGS, args)
                 .putExtra(CoreService.EXTRA_ROOT, rootDetected)
             startForegroundService(i)
-            modeText.text = "A arrancar: $args"
+            modeText.text = "Starting: $args"
         }
         col.addView(start)
 
-        openPanel = button("Abrir painel", pink) {
+        openPanel = button("Open panel", pink) {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("http://127.0.0.1:8080/")))
         }
         col.addView(openPanel)
 
-        col.addView(button("Parar", Color.parseColor("#ff557d")) {
+        col.addView(button("Stop", Color.parseColor("#ff557d")) {
             startService(Intent(this@MainActivity, CoreService::class.java).setAction(CoreService.ACTION_STOP))
-            modeText.text = "Parado."
+            modeText.text = "Stopped."
         })
 
-        col.addView(label("Jailbreak direto (sem DNS): abre na PS5 o browser em https://<IP>:443/ ou :8443/ conforme o modo acima.", 13f, muted, false).apply { setPadding(0, dp(12), 0, 0) })
-        modeText = label("Pronto.", 13f, text, true).apply { setPadding(0, dp(10), 0, 0) }
+        col.addView(label("Direct jailbreak (no DNS): open the PS5 browser at https://<IP>:443/ or :8443/, depending on the mode above.", 13f, muted, false).apply { setPadding(0, dp(12), 0, 0) })
+        modeText = label("Ready.", 13f, text, true).apply { setPadding(0, dp(10), 0, 0) }
         col.addView(modeText)
 
         val scroll = ScrollView(this).apply { addView(col) }

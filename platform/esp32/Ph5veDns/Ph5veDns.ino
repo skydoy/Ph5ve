@@ -1,19 +1,19 @@
 /*
- * Ph5ve DNS (ESP32 / ESP32-S3 / ESP8266 com Ethernet ou WiFi)
+ * Ph5ve DNS (ESP32 / ESP32-S3 / ESP8266 with Ethernet or WiFi)
  * -----------------------------------------------------------------
- * Caixa de DNS para a rede da PS5:
- *   - desvia manuals.playstation.net para o IP do aparelho que corre o
- *     Ph5ve (jailbreak abre no Guia do Utilizador da PS5);
- *   - bloqueia os servidores de download de atualizacoes (NXDOMAIN);
- *   - reencaminha o resto para UPSTREAM_DNS (a PS5 mantem internet).
+ * DNS box for the PS5 network:
+ *   - redirects manuals.playstation.net to the IP of the device running
+ *     Ph5ve (the jailbreak opens in the PS5 User's Guide);
+ *   - blocks the update download servers (NXDOMAIN);
+ *   - forwards everything else to UPSTREAM_DNS (the PS5 keeps internet).
  *
- * E a peca "firewall sempre ligado" da ideia: o ESP32 fica na tomada e a
- * protecao contra atualizacoes aplica-se mesmo com o PC desligado.
+ * This is the "always-on firewall" part of the idea: the ESP32 stays plugged
+ * in and the update protection works even with the PC turned off.
  *
- * NOTA HONESTA: este sketch nao foi testado em hardware neste repositorio.
- * Compila com Arduino IDE (placas ESP32) ou PlatformIO (platformio.ini).
- * NAO serve HTTPS nem a pagina do jailbreak - para isso corre o core
- * Ph5ve no PC/telemovel e aponta HIJACK_IP para ele.
+ * HONEST NOTE: this sketch has not been tested on hardware in this repository.
+ * It builds with Arduino IDE (ESP32 boards) or PlatformIO (platformio.ini).
+ * It does NOT serve HTTPS or the jailbreak page - for that, run the Ph5ve
+ * core on a PC/phone and point HIJACK_IP to it.
  */
 
 #include <WiFi.h>
@@ -23,15 +23,15 @@
 #if __has_include("config.h")
 #include "config.h"
 #else
-#error "Copia config.example.h para config.h e ajusta os valores."
+#error "Copy config.example.h to config.h and adjust the values."
 #endif
 
-// Dominios desviados para HIJACK_IP (o Guia do Utilizador).
+// Domains redirected to HIJACK_IP (the User's Guide).
 static const char *kHijack[] = {
   "manuals.playstation.net",
 };
 
-// Servidores de download de atualizacoes PS5 + PS4 (mesma lista do core).
+// PS5 + PS4 update download servers (same list as the core).
 static const char *kBlock[] = {
   "dau01.ps5.update.playstation.net", "dbr01.ps5.update.playstation.net",
   "dcn01.ps5.update.playstation.net", "deu01.ps5.update.playstation.net",
@@ -62,7 +62,7 @@ IPAddress upstreamIp;
 uint32_t statQueries = 0, statHijack = 0, statBlocked = 0, statForwarded = 0, statErrors = 0;
 uint32_t lastStatsMs = 0;
 
-// Le um nome DNS (sem compressao na pergunta) e devolve o offset depois do nome.
+// Reads a DNS name (no compression in the question) and returns the offset after it.
 static int readName(const uint8_t *buf, int len, int off, char *out, size_t outLen) {
   int pos = off;
   size_t w = 0;
@@ -70,7 +70,7 @@ static int readName(const uint8_t *buf, int len, int off, char *out, size_t outL
   while (pos < len) {
     uint8_t l = buf[pos++];
     if (l == 0) break;
-    if (l & 0xC0) return -1;           // ponteiro na pergunta: nao suportado aqui
+    if (l & 0xC0) return -1;           // pointer in the question: not supported here
     if (pos + l > len) return -1;
     if (total > 0 && w + 1 < outLen) out[w++] = '.';
     for (int i = 0; i < l && w + 1 < outLen; i++) {
@@ -87,7 +87,7 @@ static int readName(const uint8_t *buf, int len, int off, char *out, size_t outL
 }
 
 static bool domainMatches(const char *host, const char *rule) {
-  // regra "example.com" bloqueia example.com e *.example.com
+  // the rule "example.com" blocks example.com and *.example.com
   size_t hl = strlen(host), rl = strlen(rule);
   if (hl == rl) return strcmp(host, rule) == 0;
   if (hl > rl && host[hl - rl - 1] == '.') return strcmp(host + hl - rl, rule) == 0;
@@ -108,12 +108,12 @@ static bool exactInList(const char *const *list, size_t n, const char *host) {
   return false;
 }
 
-// Constroi uma resposta local. answers: 0 = sem respostas (NOERROR), 1 = A hijack.
+// Builds a local response. answers: 0 = no answers (NOERROR), 1 = A hijack.
 static int buildLocalResponse(const uint8_t *q, int qLen, int qEnd, uint8_t rcode,
                               bool answerHijack, uint8_t *out) {
   if (qEnd + 0 > qLen || qLen < 12) return 0;
   memcpy(out, q, qEnd);
-  out[2] = 0x81;                         // QR=1, RD copiado?
+  out[2] = 0x81;                         // QR=1, RD copied?
   out[2] = (q[2] & 0x01) | 0x80;
   out[3] = 0x80 | (rcode & 0x0F);        // RA=1, rcode
   uint16_t an = answerHijack ? 1 : 0;
@@ -121,9 +121,9 @@ static int buildLocalResponse(const uint8_t *q, int qLen, int qEnd, uint8_t rcod
   out[8] = 0; out[9] = 0; out[10] = 0; out[11] = 0;
   int pos = qEnd;
   if (answerHijack) {
-    out[pos++] = 0xC0; out[pos++] = 0x0C;            // nome = pergunta
-    out[pos++] = 0x00; out[pos++] = 0x01;            // tipo A
-    out[pos++] = 0x00; out[pos++] = 0x01;            // classe IN
+    out[pos++] = 0xC0; out[pos++] = 0x0C;            // name = question
+    out[pos++] = 0x00; out[pos++] = 0x01;            // type A
+    out[pos++] = 0x00; out[pos++] = 0x01;            // class IN
     out[pos++] = 0; out[pos++] = 0; out[pos++] = 0; out[pos++] = 60;  // TTL 60 s
     out[pos++] = 0x00; out[pos++] = 0x04;
     out[pos++] = hijackIp[0]; out[pos++] = hijackIp[1];
@@ -133,7 +133,7 @@ static int buildLocalResponse(const uint8_t *q, int qLen, int qEnd, uint8_t rcod
 }
 
 static void handlePacket(const uint8_t *pkt, int len, IPAddress clientIp, uint16_t clientPort) {
-  if (len < 12 || (pkt[2] & 0x80)) return;              // nao e pergunta
+  if (len < 12 || (pkt[2] & 0x80)) return;              // not a question
   uint16_t qd = (pkt[4] << 8) | pkt[5];
   if (qd != 1) return;
   char host[256];
@@ -163,7 +163,7 @@ static void handlePacket(const uint8_t *pkt, int len, IPAddress clientIp, uint16
     return;
   }
 
-  // Reencaminhar para o upstream e esperar pela resposta.
+  // Forward to the upstream and wait for the answer.
   if (upstreamUdp.beginPacket(upstreamIp, 53) == 0) { statErrors++; return; }
   upstreamUdp.write(pkt, len);
   upstreamUdp.endPacket();
@@ -175,7 +175,7 @@ static void handlePacket(const uint8_t *pkt, int len, IPAddress clientIp, uint16
       int rn = upstreamUdp.read(resp, sizeof(resp));
       if (rn > 0) {
         statForwarded++;
-        if (rn >= 2) { resp[0] = pkt[0]; resp[1] = pkt[1]; }  // restaura o ID
+        if (rn >= 2) { resp[0] = pkt[0]; resp[1] = pkt[1]; }  // restore the ID
         dnsUdp.beginPacket(clientIp, clientPort);
         dnsUdp.write(resp, rn);
         dnsUdp.endPacket();
@@ -229,7 +229,7 @@ void setup() {
 
   if (hijackIp == IPAddress(0, 0, 0, 0)) {
     hijackIp = (WiFi.getMode() == WIFI_AP) ? WiFi.softAPIP() : WiFi.localIP();
-    Serial.print("HIJACK_IP vazio: a usar o proprio IP ");
+    Serial.print("HIJACK_IP is empty: using own IP ");
     Serial.println(hijackIp);
   }
   Serial.print("manuals.playstation.net -> ");
@@ -238,8 +238,8 @@ void setup() {
   Serial.println(upstreamIp);
 
   dnsUdp.begin(kDnsPort);
-  upstreamUdp.begin(0);  // porta efemera para as respostas do upstream
-  Serial.println("DNS a escutar na porta 53");
+  upstreamUdp.begin(0);  // ephemeral port for the upstream answers
+  Serial.println("DNS listening on port 53");
 }
 
 void loop() {

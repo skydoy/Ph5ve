@@ -37,11 +37,11 @@ func TestPolicyDecisions(t *testing.T) {
 		port int
 		want bool
 	}{
-		{"closed desconhecido", "unknown.example", 443, false},
-		{"closed desconhecido www", "www.google.com", 80, false},
-		{"local IP do LocalIP", "192.168.1.50", 443, true},
-		{"outro IP do LocalIP", "10.0.0.7", 8080, true},
-		{"outro IP local nao listado", "10.0.0.8", 443, false},
+		{"closed unknown", "unknown.example", 443, false},
+		{"closed unknown www", "www.google.com", 80, false},
+		{"local IP from LocalIP", "192.168.1.50", 443, true},
+		{"other IP from LocalIP", "10.0.0.7", 8080, true},
+		{"other local IP not listed", "10.0.0.8", 443, false},
 		{"loopback", "127.0.0.1", 8080, true},
 		{"localhost", "localhost", 80, true},
 		{"sub.localhost", "app.localhost", 80, true},
@@ -50,24 +50,24 @@ func TestPolicyDecisions(t *testing.T) {
 		{"allowlist exato", "allowed.example", 443, true},
 		{"allowlist subdominio", "sub.allowed.example", 443, true},
 		{"allowlist subdominio profundo", "a.b.allowed.example", 443, true},
-		{"allowlist nao cobre sufixo parecido", "notallowed.example", 443, false},
+		{"allowlist does not cover a similar suffix", "notallowed.example", 443, false},
 		{"allowlist exacto = so o host", "exact.example", 443, true},
-		{"allowlist exacto = nao cobre sub", "sub.exact.example", 443, false},
-		{"allowlist com porta certa", "port.example", 8443, true},
-		{"allowlist com porta errada", "port.example", 443, false},
-		{"bloqueado", "blocked.example", 443, false},
-		{"bloqueado subdominio", "sub.blocked.example", 443, false},
-		{"bloqueado updates", "dus01.ps5.update.playstation.net", 443, false},
-		{"bloqueio exacto = cobre o host", "only.example", 443, false},
-		{"bloqueio exacto = nao cobre sub", "sub.only.example", 443, false},
-		{"host vazio", "", 443, false},
+		{"exact = allowlist does not cover sub", "sub.exact.example", 443, false},
+		{"allowlist with right port", "port.example", 8443, true},
+		{"allowlist with wrong port", "port.example", 443, false},
+		{"blocked", "blocked.example", 443, false},
+		{"blocked subdomain", "sub.blocked.example", 443, false},
+		{"blocked updates", "dus01.ps5.update.playstation.net", 443, false},
+		{"exact = block covers the host", "only.example", 443, false},
+		{"exact = block does not cover sub", "sub.only.example", 443, false},
+		{"empty host", "", 443, false},
 		{"host so espacos", "   ", 443, false},
-		{"host com maiusculas e ponto final", "ALLOWED.EXAMPLE.", 443, true},
+		{"host with capitals and trailing dot", "ALLOWED.EXAMPLE.", 443, true},
 	}
 	for _, tc := range cases {
 		got, reason := srv.decide(tc.host, tc.port)
 		if got != tc.want {
-			t.Errorf("%s: decide(%q, %d) = %v (%s), quero %v", tc.name, tc.host, tc.port, got, reason, tc.want)
+			t.Errorf("%s: decide(%q, %d) = %v (%s), want %v", tc.name, tc.host, tc.port, got, reason, tc.want)
 		}
 	}
 
@@ -75,8 +75,8 @@ func TestPolicyDecisions(t *testing.T) {
 	if err := srv.AddAllow("blocked.example"); err != nil {
 		t.Fatalf("AddAllow: %v", err)
 	}
-	if ok, reason := srv.decide("blocked.example", 443); ok || reason != "lista de bloqueio" {
-		t.Errorf("bloqueio devia ganhar a allowlist: ok=%v reason=%q", ok, reason)
+	if ok, reason := srv.decide("blocked.example", 443); ok || reason != "blocklist" {
+		t.Errorf("block should win over the allowlist: ok=%v reason=%q", ok, reason)
 	}
 
 	// Open mode: everything except the blocklist (and the empty host).
@@ -84,98 +84,98 @@ func TestPolicyDecisions(t *testing.T) {
 		t.Fatalf("SetMode(open): %v", err)
 	}
 	if ok, _ := srv.decide("unknown.example", 443); !ok {
-		t.Error("modo aberto devia permitir host desconhecido")
+		t.Error("open mode should allow an unknown host")
 	}
 	if ok, _ := srv.decide("www.google.com", 80); !ok {
-		t.Error("modo aberto devia permitir www.google.com")
+		t.Error("open mode should allow www.google.com")
 	}
-	if ok, reason := srv.decide("blocked.example", 443); ok || reason != "lista de bloqueio" {
-		t.Errorf("modo aberto: bloqueio devia ganhar: ok=%v reason=%q", ok, reason)
+	if ok, reason := srv.decide("blocked.example", 443); ok || reason != "blocklist" {
+		t.Errorf("open mode: block should win: ok=%v reason=%q", ok, reason)
 	}
-	if ok, reason := srv.decide("sub.blocked.example", 443); ok || reason != "lista de bloqueio" {
-		t.Errorf("modo aberto: bloqueio de subdominio devia ganhar: ok=%v reason=%q", ok, reason)
+	if ok, reason := srv.decide("sub.blocked.example", 443); ok || reason != "blocklist" {
+		t.Errorf("open mode: subdomain block should win: ok=%v reason=%q", ok, reason)
 	}
-	if ok, reason := srv.decide("dus01.ps5.update.playstation.net", 443); ok || reason != "lista de bloqueio" {
-		t.Errorf("modo aberto: updates devia continuar bloqueado: ok=%v reason=%q", ok, reason)
+	if ok, reason := srv.decide("dus01.ps5.update.playstation.net", 443); ok || reason != "blocklist" {
+		t.Errorf("open mode: updates should stay blocked: ok=%v reason=%q", ok, reason)
 	}
 	if ok, _ := srv.decide("", 443); ok {
-		t.Error("host vazio devia ser negado mesmo em modo aberto")
+		t.Error("empty host should be denied even in open mode")
 	}
 
 	// Back to closed: unknown is denied again.
 	if err := srv.SetMode(ModeClosed); err != nil {
 		t.Fatalf("SetMode(closed): %v", err)
 	}
-	if ok, reason := srv.decide("unknown.example", 443); ok || reason != "colmeia fechada" {
+	if ok, reason := srv.decide("unknown.example", 443); ok || reason != "closed hive" {
 		t.Errorf("closed: ok=%v reason=%q", ok, reason)
 	}
 }
 
 func TestAllowlistAndMode(t *testing.T) {
 	if _, err := New(Config{Mode: "turbo"}); err == nil {
-		t.Fatal("New devia rejeitar modo inválido")
+		t.Fatal("New should reject an invalid mode")
 	}
 	srv, err := New(Config{Mode: ""}) // empty mode -> closed
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 	if srv.Mode() != ModeClosed {
-		t.Fatalf("modo por omissão = %q, quero closed", srv.Mode())
+		t.Fatalf("default mode = %q, want closed", srv.Mode())
 	}
 
-	for _, raw := range []string{"", "   ", "com espaco.example", "com/slash.example", "a\tb", strings.Repeat("a", 254)} {
+	for _, raw := range []string{"", "   ", "with space.example", "with/slash.example", "a\tb", strings.Repeat("a", 254)} {
 		if err := srv.AddAllow(raw); err == nil {
-			t.Errorf("AddAllow(%q) devia falhar", raw)
+			t.Errorf("AddAllow(%q) should fail", raw)
 		}
 	}
 	if got := srv.Allowlist(); len(got) != 0 {
-		t.Fatalf("allowlist devia estar vazia: %v", got)
+		t.Fatalf("allowlist should be empty: %v", got)
 	}
 
 	if err := srv.AddAllow("  Example.COM. "); err != nil {
 		t.Fatalf("AddAllow: %v", err)
 	}
 	if err := srv.AddAllow("*.example.com"); err != nil {
-		t.Fatalf("AddAllow duplicado: %v", err)
+		t.Fatalf("duplicate AddAllow: %v", err)
 	}
 	got := srv.Allowlist()
 	if len(got) != 1 || got[0] != "example.com" {
-		t.Fatalf("allowlist = %v, quero [example.com]", got)
+		t.Fatalf("allowlist = %v, want [example.com]", got)
 	}
 	if ok, _ := srv.decide("example.com", 443); !ok {
-		t.Error("example.com devia estar permitido")
+		t.Error("example.com should be allowed")
 	}
 	if ok, _ := srv.decide("cdn.example.com", 443); !ok {
-		t.Error("sub.exemplo devia estar permitido")
+		t.Error("sub.example should be allowed")
 	}
 
 	// The snapshot's allowlist is a copy.
 	got[0] = "mutado.example"
 	if again := srv.Allowlist(); len(again) != 1 || again[0] != "example.com" {
-		t.Fatalf("Allowlist devolveu slice interno: %v", again)
+		t.Fatalf("Allowlist returned its internal slice: %v", again)
 	}
 
 	if !srv.RemoveAllow("EXAMPLE.COM") {
-		t.Error("RemoveAllow devia encontrar example.com")
+		t.Error("RemoveAllow should find example.com")
 	}
 	if srv.RemoveAllow("example.com") {
-		t.Error("RemoveAllow repetido devia devolver false")
+		t.Error("repeated RemoveAllow should return false")
 	}
 	if ok, _ := srv.decide("example.com", 443); ok {
-		t.Error("example.com não devia estar permitido depois de removido")
+		t.Error("example.com should not be allowed after removal")
 	}
 
 	if err := srv.SetMode("OPEN"); err != nil {
 		t.Fatalf("SetMode(OPEN): %v", err)
 	}
 	if srv.Mode() != ModeOpen {
-		t.Errorf("Mode() = %q, quero open", srv.Mode())
+		t.Errorf("Mode() = %q, want open", srv.Mode())
 	}
 	if err := srv.SetMode("bogus"); err == nil {
-		t.Error("SetMode(bogus) devia falhar")
+		t.Error("SetMode(bogus) should fail")
 	}
 	if srv.Mode() != ModeOpen {
-		t.Errorf("modo mudou após SetMode inválido: %q", srv.Mode())
+		t.Errorf("mode changed after an invalid SetMode: %q", srv.Mode())
 	}
 	if err := srv.SetMode("closed"); err != nil {
 		t.Fatalf("SetMode(closed): %v", err)
@@ -183,7 +183,7 @@ func TestAllowlistAndMode(t *testing.T) {
 
 	snap := srv.Snapshot(10)
 	if snap.Stats.Mode != ModeClosed || snap.Stats.Total != 0 {
-		t.Errorf("snapshot inesperado: %+v", snap.Stats)
+		t.Errorf("unexpected snapshot: %+v", snap.Stats)
 	}
 }
 
@@ -220,7 +220,7 @@ func TestParseSNI(t *testing.T) {
 		t.Errorf("parseSNI(example.com) = %q, %v", got, ok)
 	}
 	if got, ok := parseSNI(buildClientHello("Example.COM", true)); !ok || got != "example.com" {
-		t.Errorf("parseSNI(Example.COM com extensão extra) = %q, %v", got, ok)
+		t.Errorf("parseSNI(Example.COM with extra extension) = %q, %v", got, ok)
 	}
 
 	// Negative cases.
@@ -228,15 +228,15 @@ func TestParseSNI(t *testing.T) {
 		name string
 		rec  []byte
 	}{
-		{"vazio", nil},
-		{"curto", []byte{0x16, 0x03}},
-		{"nao handshake", []byte{0x17, 0x03, 0x03, 0x00, 0x05, 1, 2, 3, 4, 5}},
+		{"empty", nil},
+		{"short", []byte{0x16, 0x03}},
+		{"not a handshake", []byte{0x17, 0x03, 0x03, 0x00, 0x05, 1, 2, 3, 4, 5}},
 		{"application data", append([]byte{0x17, 0x03, 0x03, 0x00, 0x04}, buildClientHello("example.com", false)[5:]...)},
-		{"truncado", buildClientHello("example.com", false)[:20]},
-		{"sem server_name", []byte{0x16, 0x03, 0x01, 0x00, 0x04, 0x01, 0x00, 0x00, 0x00}},
+		{"truncated", buildClientHello("example.com", false)[:20]},
+		{"no server_name", []byte{0x16, 0x03, 0x01, 0x00, 0x04, 0x01, 0x00, 0x00, 0x00}},
 	} {
 		if got, ok := parseSNI(tc.rec); ok {
-			t.Errorf("%s: parseSNI = %q, %v; quero falha", tc.name, got, ok)
+			t.Errorf("%s: parseSNI = %q, %v; want failure", tc.name, got, ok)
 		}
 	}
 
@@ -252,18 +252,18 @@ func TestParseSNI(t *testing.T) {
 	hdr := make([]byte, 5)
 	if _, err := io.ReadFull(s, hdr); err != nil {
 		s.Close()
-		t.Fatalf("ler cabeçalho TLS: %v", err)
+		t.Fatalf("read TLS header: %v", err)
 	}
 	rec := make([]byte, 5+int(binary.BigEndian.Uint16(hdr[3:5])))
 	copy(rec, hdr)
 	if _, err := io.ReadFull(s, rec[5:]); err != nil {
 		s.Close()
-		t.Fatalf("ler ClientHello: %v", err)
+		t.Fatalf("read ClientHello: %v", err)
 	}
 	s.Close()
 	<-done
 	if got, ok := parseSNI(rec); !ok || got != "example.com" {
-		t.Errorf("parseSNI(ClientHello real) = %q, %v", got, ok)
+		t.Errorf("parseSNI(real ClientHello) = %q, %v", got, ok)
 	}
 }
 
@@ -296,7 +296,7 @@ func waitFlow(t *testing.T, srv *Server, what string, pred func(Flow) bool) Flow
 			}
 		}
 		if time.Now().After(deadline) {
-			t.Fatalf("fluxo não encontrado a tempo (%s); fluxos=%+v", what, srv.Snapshot(50).Flows)
+			t.Fatalf("flow not found in time (%s); flows=%+v", what, srv.Snapshot(50).Flows)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
@@ -319,7 +319,7 @@ func TestProxyPlainHTTP(t *testing.T) {
 	}
 
 	// 127.0.0.1 is local => allowed even in closed mode.
-	resp, err := client.Get(backend.URL + "/teste")
+	resp, err := client.Get(backend.URL + "/test")
 	if err != nil {
 		t.Fatalf("GET via proxy: %v", err)
 	}
@@ -328,28 +328,28 @@ func TestProxyPlainHTTP(t *testing.T) {
 	if resp.StatusCode != 200 || string(body) != "ola-hive" {
 		t.Fatalf("GET via proxy = %d %q", resp.StatusCode, body)
 	}
-	f := waitFlow(t, srv, "http permitido", func(f Flow) bool {
+	f := waitFlow(t, srv, "http allowed", func(f Flow) bool {
 		return f.Proto == "http" && f.Verdict == "allowed" && f.Host == "127.0.0.1" &&
 			f.State == "done" && f.BytesDown >= int64(len("ola-hive"))
 	})
 	if f.State != "done" || f.BytesDown < int64(len("ola-hive")) {
-		t.Errorf("fluxo http inesperado: %+v", f)
+		t.Errorf("unexpected http flow: %+v", f)
 	}
 	if snap := srv.Snapshot(10); snap.Stats.Allowed < 1 || snap.Stats.Total < 1 {
-		t.Errorf("contadores inesperados: %+v", snap.Stats)
+		t.Errorf("unexpected counters: %+v", snap.Stats)
 	}
 
 	// A blocked/unknown host over plain HTTP is refused with 403, no dial.
 	resp, err = client.Get("http://unknown.example/")
 	if err != nil {
-		t.Fatalf("GET bloqueado via proxy: %v", err)
+		t.Fatalf("blocked GET via proxy: %v", err)
 	}
 	body, _ = io.ReadAll(resp.Body)
 	resp.Body.Close()
-	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(body), "Bloqueado") {
-		t.Fatalf("GET bloqueado = %d %q", resp.StatusCode, body)
+	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(body), "Blocked") {
+		t.Fatalf("blocked GET = %d %q", resp.StatusCode, body)
 	}
-	waitFlow(t, srv, "http bloqueado", func(f Flow) bool {
+	waitFlow(t, srv, "http blocked", func(f Flow) bool {
 		return f.Proto == "http" && f.Verdict == "blocked" && f.Host == "unknown.example"
 	})
 }
@@ -363,20 +363,20 @@ func rawConnect(t *testing.T, proxyAddr, target string) (net.Conn, *bufio.Reader
 	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
 	if _, err := io.WriteString(conn, "CONNECT "+target+" HTTP/1.1\r\nHost: "+target+"\r\n\r\n"); err != nil {
 		conn.Close()
-		t.Fatalf("escrever CONNECT: %v", err)
+		t.Fatalf("write CONNECT: %v", err)
 	}
 	br := bufio.NewReader(conn)
 	resp, err := http.ReadResponse(br, &http.Request{Method: http.MethodConnect})
 	if err != nil {
 		conn.Close()
-		t.Fatalf("ler resposta CONNECT: %v", err)
+		t.Fatalf("read CONNECT response: %v", err)
 	}
 	return conn, br, resp
 }
 
 func TestProxyConnect(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.WriteString(w, "tunel-ok")
+		_, _ = io.WriteString(w, "tunnel-ok")
 	}))
 	defer backend.Close()
 
@@ -391,10 +391,10 @@ func TestProxyConnect(t *testing.T) {
 	body, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	conn.Close()
-	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(body), "Bloqueado") {
-		t.Fatalf("CONNECT %s = %d %q, quero 403", updateHost, resp.StatusCode, body)
+	if resp.StatusCode != http.StatusForbidden || !strings.Contains(string(body), "Blocked") {
+		t.Fatalf("CONNECT %s = %d %q, want 403", updateHost, resp.StatusCode, body)
 	}
-	waitFlow(t, srv, "connect bloqueado (closed)", func(f Flow) bool {
+	waitFlow(t, srv, "connect blocked (closed)", func(f Flow) bool {
 		return f.Proto == "connect" && f.Verdict == "blocked" && f.Host == updateHost && f.Port == 443
 	})
 
@@ -406,24 +406,24 @@ func TestProxyConnect(t *testing.T) {
 	resp.Body.Close()
 	conn.Close()
 	if resp.StatusCode != http.StatusForbidden {
-		t.Fatalf("CONNECT %s em modo aberto = %d, quero 403", updateHost, resp.StatusCode)
+		t.Fatalf("CONNECT %s in open mode = %d, want 403", updateHost, resp.StatusCode)
 	}
-	f := waitFlow(t, srv, "connect bloqueado (open)", func(f Flow) bool {
-		return f.Proto == "connect" && f.Verdict == "blocked" && f.Host == updateHost && f.Reason == "lista de bloqueio"
+	f := waitFlow(t, srv, "connect blocked (open)", func(f Flow) bool {
+		return f.Proto == "connect" && f.Verdict == "blocked" && f.Host == updateHost && f.Reason == "blocklist"
 	})
-	if f.Reason != "lista de bloqueio" {
-		t.Errorf("razão = %q, quero lista de bloqueio", f.Reason)
+	if f.Reason != "blocklist" {
+		t.Errorf("reason = %q, want blocklist", f.Reason)
 	}
 	if err := srv.SetMode(ModeClosed); err != nil {
 		t.Fatalf("SetMode(closed): %v", err)
 	}
 
 	// Unknown host in closed mode: 403 without dialing.
-	conn, _, resp = rawConnect(t, proxyAddr, "desconhecido.example:443")
+	conn, _, resp = rawConnect(t, proxyAddr, "unknown.example:443")
 	resp.Body.Close()
 	conn.Close()
 	if resp.StatusCode != http.StatusForbidden {
-		t.Fatalf("CONNECT desconhecido = %d, quero 403", resp.StatusCode)
+		t.Fatalf("unknown CONNECT = %d, want 403", resp.StatusCode)
 	}
 
 	// (c) Allowed CONNECT to the local backend: 200 then tunnel data.
@@ -434,30 +434,30 @@ func TestProxyConnect(t *testing.T) {
 	conn, br, resp := rawConnect(t, proxyAddr, bu.Host)
 	if resp.StatusCode != 200 {
 		conn.Close()
-		t.Fatalf("CONNECT %s = %d, quero 200", bu.Host, resp.StatusCode)
+		t.Fatalf("CONNECT %s = %d, want 200", bu.Host, resp.StatusCode)
 	}
 	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
 	if _, err := io.WriteString(conn, "GET / HTTP/1.1\r\nHost: "+bu.Host+"\r\nConnection: close\r\n\r\n"); err != nil {
 		conn.Close()
-		t.Fatalf("escrever pedido no túnel: %v", err)
+		t.Fatalf("write request in the tunnel: %v", err)
 	}
 	inner, err := http.ReadResponse(br, &http.Request{Method: http.MethodGet})
 	if err != nil {
 		conn.Close()
-		t.Fatalf("ler resposta no túnel: %v", err)
+		t.Fatalf("read response in the tunnel: %v", err)
 	}
 	body, _ = io.ReadAll(inner.Body)
 	inner.Body.Close()
-	if inner.StatusCode != 200 || string(body) != "tunel-ok" {
+	if inner.StatusCode != 200 || string(body) != "tunnel-ok" {
 		conn.Close()
-		t.Fatalf("resposta no túnel = %d %q", inner.StatusCode, body)
+		t.Fatalf("response in the tunnel = %d %q", inner.StatusCode, body)
 	}
 	// Close the client side so the splice finishes and the flow is marked done.
 	conn.Close()
-	f = waitFlow(t, srv, "connect permitido", func(f Flow) bool {
+	f = waitFlow(t, srv, "connect allowed", func(f Flow) bool {
 		return f.Proto == "connect" && f.Verdict == "allowed" && f.Host == "127.0.0.1" && f.State == "done"
 	})
-	if f.BytesDown < int64(len("tunel-ok")) {
-		t.Errorf("bytes_down = %d, quero >= %d", f.BytesDown, len("tunel-ok"))
+	if f.BytesDown < int64(len("tunnel-ok")) {
+		t.Errorf("bytes_down = %d, want >= %d", f.BytesDown, len("tunnel-ok"))
 	}
 }

@@ -29,8 +29,8 @@ android {
         jvmTarget = "17"
     }
 
-    // O core Go (ph5ve) e embutido como libph5ve.so por ABI.
-    // build/build.sh (alvos android-*) coloca os ficheiros em src/main/jniLibs.
+    // The Go core (ph5ve) is embedded as libph5ve.so per ABI.
+    // build/build.sh (android-* targets) puts the files in src/main/jniLibs.
     packaging {
         jniLibs {
             useLegacyPackaging = true
@@ -39,5 +39,5 @@ android {
 }
 
 dependencies {
-    // Sem dependencias externas: so Android SDK + AndroidX basico do template.
+    // No external dependencies: only the Android SDK + the basic AndroidX of the template.
 }

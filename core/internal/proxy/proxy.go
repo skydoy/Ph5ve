@@ -115,7 +115,7 @@ func New(cfg Config) (*Server, error) {
 		mode = ModeClosed
 	}
 	if mode != ModeClosed && mode != ModeOpen {
-		return nil, fmt.Errorf("proxy mode inválido: %q (usa closed ou open)", cfg.Mode)
+		return nil, fmt.Errorf("invalid proxy mode: %q (use closed or open)", cfg.Mode)
 	}
 	if cfg.Timeout <= 0 {
 		cfg.Timeout = 15 * time.Second
@@ -243,21 +243,21 @@ func (s *Server) decide(host string, port int) (bool, string) {
 	s.mu.Unlock()
 
 	if host == "" {
-		return false, "destino desconhecido"
+		return false, "unknown destination"
 	}
 	if isLocalHost(host, s.localIP) {
 		return true, "hive / OpenNP"
 	}
 	if matchDomain(block, host, port) {
-		return false, "lista de bloqueio"
+		return false, "blocklist"
 	}
 	if mode == ModeOpen {
-		return true, "modo aberto"
+		return true, "open mode"
 	}
 	if matchDomain(allow, host, port) {
 		return true, "allowlist"
 	}
-	return false, "colmeia fechada"
+	return false, "closed hive"
 }
 
 func (s *Server) logf(level, format string, args ...any) {
@@ -279,12 +279,12 @@ func (s *Server) Mode() string {
 func (s *Server) SetMode(mode string) error {
 	mode = strings.ToLower(strings.TrimSpace(mode))
 	if mode != ModeClosed && mode != ModeOpen {
-		return fmt.Errorf("modo inválido: %q", mode)
+		return fmt.Errorf("invalid mode: %q", mode)
 	}
 	s.mu.Lock()
 	s.mode = mode
 	s.mu.Unlock()
-	s.logf("info", "modo do proxy: %s", mode)
+	s.logf("info", "proxy mode: %s", mode)
 	return nil
 }
 
@@ -299,10 +299,10 @@ func (s *Server) Allowlist() []string {
 func (s *Server) AddAllow(raw string) error {
 	e := normalizeEntry(raw)
 	if e == "" || strings.ContainsAny(e, " \t\r\n/\\") {
-		return errors.New("destino inválido")
+		return errors.New("invalid destination")
 	}
 	if len(e) > 253 {
-		return errors.New("destino demasiado longo")
+		return errors.New("destination too long")
 	}
 	s.mu.Lock()
 	if !contains(s.allow, e) {
@@ -408,9 +408,9 @@ func (s *Server) begin(client, host string, port int, proto string) (int64, bool
 	s.mu.Unlock()
 
 	if ok {
-		s.logf("info", "%s → %s:%d (%s) permitido (%s)", client, host, port, proto, reason)
+		s.logf("info", "%s → %s:%d (%s) allowed (%s)", client, host, port, proto, reason)
 	} else {
-		s.logf("warn", "%s → %s:%d (%s) BLOQUEADO (%s)", client, host, port, proto, reason)
+		s.logf("warn", "%s → %s:%d (%s) BLOCKED (%s)", client, host, port, proto, reason)
 	}
 	return id, ok
 }
@@ -463,7 +463,7 @@ func (s *Server) Serve(ctx context.Context, ln net.Listener) {
 func (s *Server) Start(ctx context.Context, addr string) (net.Addr, error) {
 	ln, err := net.Listen("tcp", addr)
 	if err != nil {
-		return nil, fmt.Errorf("Hive Proxy: não foi possível abrir a porta %s: %w", addr, err)
+		return nil, fmt.Errorf("Hive Proxy: could not open port %s: %w", addr, err)
 	}
 	s.mu.Lock()
 	s.addr = ln.Addr().String()
@@ -564,7 +564,7 @@ func (s *Server) handleConnect(c net.Conn, br *bufio.Reader, req *http.Request, 
 	host, port := splitHostPort(req.Host, 443)
 	id, ok := s.begin(client, host, port, "connect")
 	if !ok {
-		_, _ = io.WriteString(c, "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 41\r\nConnection: close\r\n\r\nBloqueado pelo Ph5ve (colmeia fechada).\r\n")
+		_, _ = io.WriteString(c, "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: 33\r\nConnection: close\r\n\r\nBlocked by Ph5ve (closed hive).\r\n")
 		return
 	}
 	start := time.Now()
@@ -586,7 +586,7 @@ func (s *Server) handleHTTP(c net.Conn, req *http.Request, client string) {
 	}
 	id, ok := s.begin(client, host, port, "http")
 	if !ok {
-		body := "Bloqueado pelo Ph5ve (colmeia fechada).\n"
+		body := "Blocked by Ph5ve (closed hive).\n"
 		_, _ = fmt.Fprintf(c, "HTTP/1.1 403 Forbidden\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: %d\r\nConnection: close\r\n\r\n%s", len(body), body)
 		return
 	}

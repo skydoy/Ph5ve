@@ -23,7 +23,7 @@ Vollständige Dokumentation (EN / PT / DE):
 
 - Erfordert einmalig zuerst den Jailbreak; läuft nach der Chain.
 - PS5 **13.60 hat hier keine Chain**, deshalb läuft er dort nie.
-- **TODO(validar-na-consola):** Das Dispatch-Primitiv (Übergabe an
+- **TODO(validate-on-console):** Das Dispatch-Primitiv (Übergabe an
   elfldr) ist in der HenKatio-Seite noch nicht bestätigt — eine Datei
   zu laden ist nicht dasselbe wie sie auszuführen. Auf Hardware testen.
 

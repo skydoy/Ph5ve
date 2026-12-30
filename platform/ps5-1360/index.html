@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ph5ve · host 13.60</title>
-<meta name="description" content="Ph5ve — slot de jailbreak 13.60 servido pela hive. Não inclui exploit 13.60.">
+<meta name="description" content="Ph5ve — 13.60 jailbreak slot served by the hive. No 13.60 exploit included.">
 <style>
   :root { --bg:#070b16; --panel:#0b1120; --cyan:#21d9f3; --pink:#ff2d91; --text:#eaf3ff; --muted:#8190aa; --line:#183449; --green:#64f5a6; --amber:#ffc857; }
   * { box-sizing:border-box; }
@@ -71,7 +71,7 @@
 <div class="wrap">
 
   <header class="hero">
-    <!-- Marca Ph5ve: hexágono + 5 (inline, sem ficheiros externos) -->
+    <!-- Ph5ve mark: hexagon + 5 (inline, no external files) -->
     <svg class="mark" viewBox="0 0 512 512" width="78" height="78" role="img" aria-label="Ph5ve">
       <defs>
         <linearGradient id="ph5ve-g" x1="0" y1="0" x2="1" y2="1">
@@ -87,68 +87,68 @@
     </svg>
     <div>
       <h1><b>Ph</b><i>5</i>ve · host 13.60</h1>
-      <p class="sub">Slot de jailbreak servido pela hive no endereço do Manual do utilizador (DNS + HTTPS).</p>
+      <p class="sub">Jailbreak slot served by the hive at the User's Guide address (DNS + HTTPS).</p>
     </div>
   </header>
 
-  <div class="disclaimer" role="note"><strong>Não inclui exploit 13.60.</strong> Usa apenas chains/hosts em que confies; só para a tua consola.</div>
+  <div class="disclaimer" role="note"><strong>No 13.60 exploit included.</strong> Only use chains/hosts you trust, and only on your own console.</div>
 
   <section class="card" id="firmware" aria-labelledby="firmware-h">
-    <h2 id="firmware-h">Deteção de firmware</h2>
+    <h2 id="firmware-h">Firmware detection</h2>
     <div class="fw">
       <span class="dot" aria-hidden="true"></span>
       <div>
         <div class="label">PlayStation 5 · user-agent</div>
-        <div id="fw-status" class="status muted" role="status" aria-live="polite">A detetar firmware…</div>
-        <div id="fw-ua" class="ua">user-agent: (à espera do JavaScript)</div>
+        <div id="fw-status" class="status muted" role="status" aria-live="polite">Detecting firmware…</div>
+        <div id="fw-ua" class="ua">user-agent: (waiting for JavaScript)</div>
       </div>
     </div>
-    <p class="muted">A cadeia <b>HenKatio</b> embutida no Ph5ve só suporta 14.00, 14.10, 14.20, 14.22 e 14.23. Em 13.60 (ou noutro firmware) o resto da hive continua a funcionar: DNS hijack, host HTTPS, firewall de updates, Hive Proxy e OpenNP.</p>
+    <p class="muted">The <b>HenKatio</b> chain built into Ph5ve only supports 14.00, 14.10, 14.20, 14.22 and 14.23. On 13.60 (or any other firmware) the rest of the hive keeps working: DNS hijack, HTTPS host, update firewall, Hive Proxy and OpenNP.</p>
   </section>
 
   <section class="card" id="host" aria-labelledby="host-h">
-    <h2 id="host-h"><span>1</span> · O teu host 13.60</h2>
-    <p>Esta página é só a porta de entrada: <b>não traz o exploit 13.60</b>. Coloca a tua página de host 13.60 (um <code>index.html</code> e os restantes ficheiros) dentro da pasta <code>files/</code> desta pasta. O botão abaixo abre <code>./files/index.html</code>.</p>
+    <h2 id="host-h"><span>1</span> · Your 13.60 host</h2>
+    <p>This page is only the front door: <b>it does not include the 13.60 exploit</b>. Put your 13.60 host page (an <code>index.html</code> and the other files) in the <code>files/</code> folder next to this page. The button below opens <code>./files/index.html</code>.</p>
     <div id="host-ok">
-      <a class="btn" id="host-link" href="./files/index.html">Abrir host 13.60</a>
+      <a class="btn" id="host-link" href="./files/index.html">Open 13.60 host</a>
     </div>
-    <!-- Mostrado quando ./files/index.html não existe (verificação HEAD). -->
-    <div id="host-warn" class="warn" role="alert" hidden><strong>Host 13.60 em falta.</strong> <span id="host-warn-text"></span></div>
-    <!-- Mostrado quando não é possível verificar (file://, sem resposta, tempo esgotado). -->
+    <!-- Shown when ./files/index.html does not exist (HEAD check). -->
+    <div id="host-warn" class="warn" role="alert" hidden><strong>13.60 host missing.</strong> <span id="host-warn-text"></span></div>
+    <!-- Shown when the check is not possible (file://, no answer, timeout). -->
     <div id="host-info" class="info" hidden></div>
-    <p class="muted">Alternativa: aponta o Ph5ve diretamente para a pasta do teu host com <code>ph5ve -jb-dir C:\caminho\host-1360</code> (aí esta página não é servida) ou usa <code>-jb-url https://…</code> para uma host 13.60 já existente.</p>
+    <p class="muted">Alternative: point Ph5ve straight at your host folder with <code>ph5ve -jb-dir C:\path\host-1360</code> (this page is then not served), or use <code>-jb-url https://…</code> for an existing 13.60 host.</p>
   </section>
 
   <!--
-    ./payloads.json (opcional) — lista JSON de payloads 13.60, ao lado desta página:
+    ./payloads.json (optional) — JSON list of 13.60 payloads, next to this page:
     [
-      { "name": "Payload de exemplo (ELF)", "file": "exemplo.elf", "note": "envia por porta 9021 ou coloca em files/exemplo.elf" }
+      { "name": "Example payload (ELF)", "file": "example.elf", "note": "send through port 9021 or put it in files/example.elf" }
     ]
-    - "name": texto do link
-    - "file": relativo à pasta ./files/ (o link final é ./files/<file>)
-    - "note": texto opcional por baixo do link
-    Vê payloads.example.json nesta pasta para copiar.
+    - "name": link text
+    - "file": relative to the ./files/ folder (the final link is ./files/<file>)
+    - "note": optional text below the link
+    See payloads.example.json in this folder to copy.
   -->
   <section class="card" id="payloads" aria-labelledby="payloads-h">
     <h2 id="payloads-h"><span>2</span> · Payloads</h2>
-    <p class="muted">Lista opcional lida de <code>./payloads.json</code>. Cada entrada liga a <code>./files/&lt;file&gt;</code>.</p>
+    <p class="muted">Optional list read from <code>./payloads.json</code>. Each entry links to <code>./files/&lt;file&gt;</code>.</p>
     <ul id="payload-list" class="payloads"></ul>
-    <p id="payloads-empty" class="muted">(coloca payloads.json nesta pasta com a lista de payloads 13.60)</p>
+    <p id="payloads-empty" class="muted">(put payloads.json in this folder with the list of 13.60 payloads)</p>
   </section>
 
   <section class="card" id="log-card" aria-labelledby="log-h">
     <div class="log-head">
-      <h2 id="log-h">Registo</h2>
+      <h2 id="log-h">Log</h2>
       <span id="state" class="chip" role="status" aria-live="polite">…</span>
     </div>
-    <pre id="log" class="log" aria-live="polite" aria-label="Registo de estado"></pre>
+    <pre id="log" class="log" aria-live="polite" aria-label="Status log"></pre>
   </section>
 
   <noscript>
-    <p class="warn">JavaScript desativado: a deteção de firmware, a verificação de <code>./files/index.html</code>, a lista de payloads e o registo não funcionam. O link para <code>./files/index.html</code> continua disponível acima.</p>
+    <p class="warn">JavaScript is off: firmware detection, the <code>./files/index.html</code> check, the payload list and the log do not work. The link to <code>./files/index.html</code> is still available above.</p>
   </noscript>
 
-  <footer>Ph5ve · slot 13.60 — sem exploit incluído. O HenKatio embutido só suporta 14.00, 14.10, 14.20, 14.22 e 14.23.</footer>
+  <footer>Ph5ve · slot 13.60 — no exploit included. The built-in HenKatio only supports 14.00, 14.10, 14.20, 14.22 and 14.23.</footer>
 
 </div>
 
@@ -156,8 +156,8 @@
 (function () {
   'use strict';
 
-  // A cadeia HenKatio embutida só suporta estes firmwares 14.x.
-  // PS5 13.60 NÃO está aqui: a chain embutida aborta com "Unsupported firmware".
+  // The built-in HenKatio chain only supports these 14.x firmwares.
+  // PS5 13.60 is NOT here: the built-in chain aborts with "Unsupported firmware".
   var HENKATIO_14 = ['14.00', '14.10', '14.20', '14.22', '14.23'];
   var SLOT = '13.60';
   var TIMEOUT_MS = 5000;
@@ -193,12 +193,12 @@
     stateEl.className = 'chip' + (kind ? ' ' + kind : '');
   }
 
-  // --- HTTP mínimo: fetch com fallback XHR e limite de tempo ----
+  // --- Minimal HTTP: fetch with XHR fallback and a time limit ----
   function request(method, url) {
     return new Promise(function (resolve, reject) {
       var finished = false;
       var timer = setTimeout(function () {
-        if (!finished) { finished = true; reject(new Error('tempo esgotado')); }
+        if (!finished) { finished = true; reject(new Error('timeout')); }
       }, TIMEOUT_MS);
       function finish(err, res) {
         if (finished) { return; }
@@ -214,45 +214,45 @@
           fetch(url, { method: method, cache: 'no-store' }).then(function (r) {
             if (method === 'HEAD') { finish(null, wrap(r.status, '')); return; }
             return r.text().then(function (t) { finish(null, wrap(r.status, t)); });
-          }).catch(function (e) { finish(e || new Error('erro de rede')); });
+          }).catch(function (e) { finish(e || new Error('network error')); });
         } else if (typeof XMLHttpRequest !== 'undefined') {
           var xhr = new XMLHttpRequest();
           xhr.open(method, url, true);
           xhr.onreadystatechange = function () {
             if (xhr.readyState !== 4) { return; }
-            if (xhr.status === 0) { finish(new Error('sem resposta')); return; }
+            if (xhr.status === 0) { finish(new Error('no answer')); return; }
             finish(null, wrap(xhr.status, method === 'HEAD' ? '' : xhr.responseText));
           };
-          xhr.onerror = function () { finish(new Error('erro de rede')); };
+          xhr.onerror = function () { finish(new Error('network error')); };
           xhr.send();
         } else {
-          finish(new Error('sem fetch/XHR neste browser'));
+          finish(new Error('no fetch/XHR in this browser'));
         }
       } catch (e) { finish(e); }
     });
   }
 
-  // --- Deteção de firmware --------------------------------------
+  // --- Firmware detection --------------------------------------
   function detectFirmware() {
     var ua = '';
     try { ua = (navigator && navigator.userAgent) ? String(navigator.userAgent) : ''; } catch (e) { ua = ''; }
-    // A UA da PS5 inclui "... PlayStation 5/14.22". Preferimos esse token;
-    // se não existir, usamos o primeiro (\d+\.\d+) do user-agent.
+    // The PS5 UA includes "... PlayStation 5/14.22". That token is preferred;
+    // without it, the first (\d+\.\d+) of the user-agent is used.
     var m = ua.match(/PlayStation\s*5\/(\d+\.\d+)/i) || ua.match(/(\d+\.\d+)/);
     return { ua: ua, version: m ? m[1] : null };
   }
 
   function firmwareVerdict(version) {
     if (!version) {
-      return { kind: 'muted', text: 'Firmware não detetado neste browser. Abre esta página na PS5 para a deteção automática.' };
+      return { kind: 'muted', text: 'Firmware not detected in this browser. Open this page on the PS5 for automatic detection.' };
     }
     if (HENKATIO_14.indexOf(version) !== -1) {
-      return { kind: 'amber', text: 'PS5 ' + version + ' detetada. Esta página é o slot 13.60; para 14.x usa o Ph5ve sem -jb-dir (HenKatio embutido).' };
+      return { kind: 'amber', text: 'PS5 ' + version + ' detected. This page is the 13.60 slot; for 14.x use Ph5ve without -jb-dir (built-in HenKatio).' };
     }
     if (version === SLOT) {
-      return { kind: 'ok', text: 'PS5 13.60 detetada — abre o teu host 13.60 em ./files/.' };
+      return { kind: 'ok', text: 'PS5 13.60 detected — open your 13.60 host in ./files/.' };
     }
-    return { kind: 'amber', text: 'PS5 ' + version + ' detetada — não está na lista do HenKatio embutido (14.00, 14.10, 14.20, 14.22, 14.23). Usa o teu próprio host em ./files/.' };
+    return { kind: 'amber', text: 'PS5 ' + version + ' detected — not on the built-in HenKatio list (14.00, 14.10, 14.20, 14.22, 14.23). Use your own host in ./files/.' };
   }
 
   // --- 1 · Host 13.60 (./files/index.html) ----------------------
@@ -263,39 +263,39 @@
   }
 
   function unknownHost() {
-    // file://, sem resposta ou tempo esgotado: mantém o link e avisa.
-    log('AVISO: não foi possível verificar ./files/index.html.');
+    // file://, no answer or timeout: keep the link and warn.
+    log('WARNING: could not check ./files/index.html.');
     hostWarn.hidden = true;
     hostInfo.hidden = false;
-    hostInfo.textContent = 'Não foi possível verificar ./files/index.html agora. Se ainda não colocaste o teu host 13.60 em files/, o botão acima não vai abrir. Servida pelo Ph5ve (https://…), a verificação é automática.';
+    hostInfo.textContent = 'Could not check ./files/index.html right now. If you have not put your 13.60 host in files/ yet, the button above will not open. When Ph5ve serves this page (https://…), the check is automatic.';
     return 'unknown';
   }
 
   function judgeHost(res) {
     if (res.ok) {
       showHostOk();
-      log('Host encontrado: ./files/index.html (HTTP ' + res.status + ').');
+      log('Host found: ./files/index.html (HTTP ' + res.status + ').');
       return 'ok';
     }
     hostOk.hidden = true;
     hostInfo.hidden = true;
     hostWarn.hidden = false;
-    hostWarnText.textContent = 'Não encontrei ./files/index.html (' + (res.status === 404 ? '404' : 'HTTP ' + res.status) + '). Coloca o teu host 13.60 em files/ (com index.html) ou usa ph5ve -jb-dir na pasta do teu host. Esta página não inclui exploit 13.60.';
-    log('AVISO: ./files/index.html não existe (HTTP ' + res.status + ').');
+    hostWarnText.textContent = 'Could not find ./files/index.html (' + (res.status === 404 ? '404' : 'HTTP ' + res.status) + '). Put your 13.60 host in files/ (with index.html) or use ph5ve -jb-dir on your host folder. This page does not include a 13.60 exploit.';
+    log('WARNING: ./files/index.html does not exist (HTTP ' + res.status + ').');
     return 'missing';
   }
 
   function checkHost() {
     if (location.protocol === 'file:') {
-      log('file:// — não dá para verificar ./files/index.html; o link fica disponível.');
+      log('file:// — ./files/index.html cannot be checked; the link stays available.');
       hostInfo.hidden = false;
-      hostInfo.textContent = 'Página aberta localmente (file://): não foi possível verificar ./files/index.html. O botão acima só funciona se o teu host estiver mesmo em files/index.html.';
+      hostInfo.textContent = 'Page opened locally (file://): could not check ./files/index.html. The button above only works if your host really is in files/index.html.';
       return Promise.resolve('unknown');
     }
-    log('A verificar ./files/index.html …');
+    log('Checking ./files/index.html …');
     return request('HEAD', './files/index.html').then(function (res) {
       if (res.status === 405 || res.status === 501) {
-        // Servidor sem HEAD: tenta com GET.
+        // Server without HEAD: try GET.
         return request('GET', './files/index.html').then(judgeHost, function () { return unknownHost(); });
       }
       return judgeHost(res);
@@ -345,53 +345,53 @@
   }
 
   function loadPayloads() {
-    log('A carregar ./payloads.json …');
+    log('Loading ./payloads.json …');
     return request('GET', './payloads.json').then(function (res) {
       if (!res.ok) {
         payloadsEmpty.hidden = false;
-        log('payloads.json ausente (HTTP ' + res.status + ') — sem lista de payloads.');
+        log('payloads.json missing (HTTP ' + res.status + ') — no payload list.');
         return 'missing';
       }
       var data;
       try { data = JSON.parse(res.text); } catch (e) { data = null; }
       if (Object.prototype.toString.call(data) !== '[object Array]') {
         payloadsEmpty.hidden = false;
-        log('AVISO: payloads.json não é uma lista JSON válida — ignorado.');
+        log('WARNING: payloads.json is not a valid JSON list — ignored.');
         return 'invalid';
       }
       var r = renderPayloads(data);
-      if (r.skipped > 0) { log('payloads.json: ' + r.skipped + ' entrada(s) ignorada(s) (sem "file" válido).'); }
-      log('payloads.json: ' + r.shown + ' payload(s) listado(s).');
+      if (r.skipped > 0) { log('payloads.json: ' + r.skipped + ' entry(ies) ignored (no valid "file").'); }
+      log('payloads.json: ' + r.shown + ' payload(s) listed.');
       return r.shown > 0 ? 'ok' : 'empty';
     }, function (err) {
       payloadsEmpty.hidden = false;
-      log('payloads.json não carregou (' + (err && err.message ? err.message : 'erro') + ') — sem lista de payloads.');
+      log('payloads.json did not load (' + (err && err.message ? err.message : 'error') + ') — no payload list.');
       return 'missing';
     });
   }
 
-  // --- Arranque --------------------------------------------------
+  // --- Startup --------------------------------------------------
   function boot() {
-    setState('a verificar…', '');
-    log('Ph5ve · host 13.60 — a iniciar.');
+    setState('checking…', '');
+    log('Ph5ve · host 13.60 — starting.');
 
     var fw = detectFirmware();
     var verdict = firmwareVerdict(fw.version);
     fwEl.textContent = verdict.text;
     fwEl.className = 'status ' + verdict.kind;
-    uaEl.textContent = 'user-agent: ' + (fw.ua || '(vazio)');
-    log(fw.version ? 'Firmware detetado no user-agent: ' + fw.version + '.' : 'Firmware não detetado no user-agent.');
+    uaEl.textContent = 'user-agent: ' + (fw.ua || '(empty)');
+    log(fw.version ? 'Firmware detected in the user-agent: ' + fw.version + '.' : 'Firmware not detected in the user-agent.');
     log(verdict.text);
 
     Promise.all([checkHost(), loadPayloads()]).then(function (results) {
       var host = results[0], payloads = results[1];
-      var hostTxt = host === 'ok' ? 'host ./files/index.html presente' : (host === 'missing' ? 'host ./files/index.html EM FALTA' : 'host ./files/index.html não verificado');
-      var payloadTxt = payloads === 'ok' ? 'payloads listados' : (payloads === 'empty' ? 'payloads.json vazio' : (payloads === 'invalid' ? 'payloads.json inválido' : 'payloads.json ausente'));
-      log('FIM — ' + hostTxt + '; ' + payloadTxt + '.');
-      setState('FIM', (host === 'ok' && payloads === 'ok') ? 'ok' : 'amber');
+      var hostTxt = host === 'ok' ? 'host ./files/index.html found' : (host === 'missing' ? 'host ./files/index.html MISSING' : 'host ./files/index.html not checked');
+      var payloadTxt = payloads === 'ok' ? 'payloads listed' : (payloads === 'empty' ? 'payloads.json empty' : (payloads === 'invalid' ? 'payloads.json invalid' : 'payloads.json missing'));
+      log('DONE — ' + hostTxt + '; ' + payloadTxt + '.');
+      setState('DONE', (host === 'ok' && payloads === 'ok') ? 'ok' : 'amber');
     }).catch(function (err) {
-      log('FIM — terminado com erro inesperado: ' + (err && err.message ? err.message : 'erro') + '.');
-      setState('FIM', 'amber');
+      log('DONE — ended with an unexpected error: ' + (err && err.message ? err.message : 'error') + '.');
+      setState('DONE', 'amber');
     });
   }
 

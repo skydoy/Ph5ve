@@ -62,7 +62,7 @@
 <section id="quickstart"><div class="wrap">
   <h2 data-i18n="qs_title" data-html><span>Quick</span> start (Windows)</h2>
   <div class="grid two">
-    <div class="card"><h3 data-i18n="q1t">1 · On your computer</h3><ol data-i18n="q1" data-html><li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li></ol></div>
+    <div class="card"><h3 data-i18n="q1t">1 · On your computer</h3><ol data-i18n="q1" data-html><li>Download Ph5ve and unzip it.</li><li>Double-click <b>START-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li></ol></div>
     <div class="card"><h3 data-i18n="q2t">2 · On the PS5</h3><ol data-i18n="q2" data-html><li>Go to <b>Settings → Network → Settings → Set Up Internet Connection</b>, choose your network and open <b>Advanced Settings</b>.</li><li>Change <b>DNS</b> to <b>Manual</b> and type the number in <b>Primary DNS</b>. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide, Health and Safety, and Other Information → User's Guide</b>. The jailbreak starts by itself.</li></ol></div>
   </div>
   <p style="color:var(--muted);font-size:13px;margin-top:10px" data-i18n="q_end">When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.</p>
@@ -72,7 +72,7 @@
   <h2><span data-i18n="dl_title">Choose your flavor</span></h2>
   <p style="color:var(--muted); margin:0 0 14px" data-i18n="dl_desc">Download the latest Ph5ve package for your platform. After downloading, follow the quick start above.</p>
   <div class="grid">
-    <div class="card"><img class="os" src="assets/os-windows.svg" alt=""><h3 data-i18n="c_win_t">Windows (x64)</h3><p data-i18n="c_win_d" data-html>Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.</p><p style="margin-top:10px"><a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-windows-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
+    <div class="card"><img class="os" src="assets/os-windows.svg" alt=""><h3 data-i18n="c_win_t">Windows (x64)</h3><p data-i18n="c_win_d" data-html>Recommended for most users. Includes <code>ph5ve.exe</code> + <code>START-Ph5ve.bat</code>.</p><p style="margin-top:10px"><a class="btn pink" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-windows-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
     <div class="card"><img class="os" src="assets/os-linux.svg" alt=""><h3 data-i18n="c_lx_t">Linux (x64)</h3><p data-i18n="c_lx_d" data-html>For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-amd64.zip" data-i18n="dl_latest">Download latest</a></p></div>
     <div class="card"><img class="os" src="assets/os-raspberrypi.svg" alt=""><h3 data-i18n="c_rpi_t">Linux (arm64) / Raspberry Pi</h3><p data-i18n="c_rpi_d">For Raspberry Pi 64-bit and arm64 devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm64.zip" data-i18n="dl_latest">Download latest</a></p></div>
     <div class="card"><img class="os" src="assets/os-linux.svg" alt=""><h3 data-i18n="c_arm_t">Linux (arm)</h3><p data-i18n="c_arm_d">For 32-bit ARM devices.</p><p style="margin-top:10px"><a class="btn" href="https://github.com/skydoy/Ph5ve/releases/latest/download/Ph5ve-linux-arm.zip" data-i18n="dl_latest">Download latest</a></p></div>
@@ -113,7 +113,7 @@
   <h2><span data-i18n="plat_title">Platform status</span></h2>
   <table>
     <tr><th>Platform</th><th>Status</th><th>How</th></tr>
-    <tr><td>Windows (x64)</td><td>Official build target / smoke-tested</td><td><code>dist/windows-amd64/</code> → <code>INICIAR-Ph5ve.bat</code></td></tr>
+    <tr><td>Windows (x64)</td><td>Official build target / smoke-tested</td><td><code>dist/windows-amd64/</code> → <code>START-Ph5ve.bat</code></td></tr>
     <tr><td>Linux (x64/arm64/arm)</td><td>Official build target + systemd</td><td><code>build/build.sh</code>, <code>platform/linux/</code></td></tr>
     <tr><td>macOS (x64/arm64)</td><td>Official build target</td><td><code>build/build.sh darwin-arm64</code></td></tr>
     <tr><td>Android (Termux)</td><td>Official build target (advanced)</td><td>Run Linux arm64 binary in Termux</td></tr>
@@ -127,7 +127,7 @@
 <section id="build"><div class="wrap">
   <h2 data-i18n="build_title" data-html><span>Build</span> from source</h2>
   <div class="grid two">
-    <div class="card"><h3>Windows (PowerShell)</h3><pre>.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64
+    <div class="card"><h3>Windows (PowerShell)</h3><pre>.\build\build.ps1 -Version 0.1.1 -Targets windows-amd64
 .\build\build.ps1 -Targets all</pre></div>
     <div class="card"><h3>Linux / macOS</h3><pre>./build/build.sh all
 cd core &amp;&amp; go test ./...</pre></div>
@@ -161,7 +161,7 @@ const LANGS={
     f6t:'Works on your device',
     f6d:'Windows, Mac, Linux, Raspberry Pi and Android.',
     q1t:'1 · On your computer',
-    q1:'<li>Download Ph5ve and unzip it.</li><li>Double-click <b>INICIAR-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li>',
+    q1:'<li>Download Ph5ve and unzip it.</li><li>Double-click <b>START-Ph5ve</b> and choose <b>Yes</b> when Windows asks.</li><li>Open <code>http://localhost:8080</code> in your browser. The big number at the top is the one you need.</li>',
     q2t:'2 · On the PS5',
     q2:"<li>Go to <b>Settings → Network → Settings → Set Up Internet Connection</b>, choose your network and open <b>Advanced Settings</b>.</li><li>Change <b>DNS</b> to <b>Manual</b> and type the number in <b>Primary DNS</b>. Leave <b>Secondary DNS</b> empty and save.</li><li>Open <b>Settings → User's Guide, Health and Safety, and Other Information → User's Guide</b>. The jailbreak starts by itself.</li>",
     q_end:'When you finish, set the PS5 DNS back to Automatic to get the internet back. From then on Ph5ve no longer blocks updates, so refuse any update.',
@@ -172,7 +172,7 @@ const LANGS={
     dl_title:'Choose your flavor', dl_desc:'Download the latest Ph5ve package for your platform. After downloading, follow the quick start above.',
     plat_title:'Platform status', dl_latest:'Download latest', esp32_online:'Open ESP32 online installer', rel_asset:'Release asset', android_proj:'Android project',
     what_title:'<span>What</span> it does', qs_title:'<span>Quick</span> start (Windows)', fw_title:'<span>Router</span> firewall (always on)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> from source',
-    c_win_t:'Windows (x64)', c_win_d:'Recommended for most users. Includes <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_win_t:'Windows (x64)', c_win_d:'Recommended for most users. Includes <code>ph5ve.exe</code> + <code>START-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'For PCs/servers. Run with <code>sudo</code> or setcap for ports 53/443.',
     c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'For Raspberry Pi 64-bit and arm64 devices.',
     c_arm_t:'Linux (arm)', c_arm_d:'For 32-bit ARM devices.',
@@ -198,7 +198,7 @@ const LANGS={
     f6t:'Funciona no teu aparelho',
     f6d:'Windows, Mac, Linux, Raspberry Pi e Android.',
     q1t:'1 · No computador',
-    q1:'<li>Descarrega o Ph5ve e extrai o ficheiro.</li><li>Faz duplo clique em <b>INICIAR-Ph5ve</b> e escolhe <b>Sim</b> quando o Windows perguntar.</li><li>Abre <code>http://localhost:8080</code> no browser. O número grande no topo é o que precisas.</li>',
+    q1:'<li>Descarrega o Ph5ve e extrai o ficheiro.</li><li>Faz duplo clique em <b>START-Ph5ve</b> e escolhe <b>Sim</b> quando o Windows perguntar.</li><li>Abre <code>http://localhost:8080</code> no browser. O número grande no topo é o que precisas.</li>',
     q2t:'2 · Na PS5',
     q2:'<li>Vai a <b>Definições → Rede → Definições → Configurar ligação à internet</b>, escolhe a tua rede e abre <b>Definições avançadas</b>.</li><li>Muda <b>DNS</b> para <b>Manual</b> e escreve o número em <b>DNS primário</b>. Deixa o <b>DNS secundário</b> vazio e guarda.</li><li>Abre <b>Definições → Manual do utilizador, Saúde e segurança e Outras Informações → Manual do utilizador</b>. O jailbreak começa sozinho.</li>',
     q_end:'Quando acabares, volta a pôr o DNS da PS5 em Automático para teres internet. A partir daí o Ph5ve já não bloqueia as atualizações, por isso recusa qualquer uma.',
@@ -209,7 +209,7 @@ const LANGS={
     dl_title:'Escolhe a tua versão', dl_desc:'Descarrega o pacote Ph5ve mais recente para a tua plataforma. Depois, segue o início rápido acima.',
     plat_title:'Estado das plataformas', dl_latest:'Descarregar última versão', esp32_online:'Abrir instalador online ESP32', rel_asset:'Asset da release', android_proj:'Projeto Android',
     what_title:'<span>O que</span> faz', qs_title:'<span>Início</span> rápido (Windows)', fw_title:'<span>Firewall</span> do router (sempre ativo)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Compilar</span> a partir do código',
-    c_win_t:'Windows (x64)', c_win_d:'Recomendado para a maioria. Inclui <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_win_t:'Windows (x64)', c_win_d:'Recomendado para a maioria. Inclui <code>ph5ve.exe</code> + <code>START-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'Para PCs/servidores. Corre com <code>sudo</code> ou setcap para portas 53/443.',
     c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'Para Raspberry Pi 64-bit e dispositivos arm64.',
     c_arm_t:'Linux (arm)', c_arm_d:'Para dispositivos ARM 32-bit.',
@@ -235,7 +235,7 @@ const LANGS={
     f6t:'Läuft auf deinem Gerät',
     f6d:'Windows, Mac, Linux, Raspberry Pi und Android.',
     q1t:'1 · Am Computer',
-    q1:'<li>Lade Ph5ve herunter und entpacke es.</li><li>Doppelklicke auf <b>INICIAR-Ph5ve</b> und wähle <b>Ja</b>, wenn Windows fragt.</li><li>Öffne <code>http://localhost:8080</code> im Browser. Die große Zahl oben ist die, die du brauchst.</li>',
+    q1:'<li>Lade Ph5ve herunter und entpacke es.</li><li>Doppelklicke auf <b>START-Ph5ve</b> und wähle <b>Ja</b>, wenn Windows fragt.</li><li>Öffne <code>http://localhost:8080</code> im Browser. Die große Zahl oben ist die, die du brauchst.</li>',
     q2t:'2 · Auf der PS5',
     q2:'<li>Gehe zu <b>Einstellungen → Netzwerk → Einstellungen → Internetverbindung einrichten</b>, wähle dein Netzwerk und öffne <b>Erweiterte Einstellungen</b>.</li><li>Stelle <b>DNS</b> auf <b>Manuell</b> und gib die Zahl bei <b>Primärer DNS</b> ein. Lass <b>Sekundärer DNS</b> leer und speichere.</li><li>Öffne <b>Einstellungen → Benutzerhandbuch, Gesundheit und Sicherheit und andere Informationen → Benutzerhandbuch</b>. Der Jailbreak startet von selbst.</li>',
     q_end:'Stelle danach den DNS der PS5 wieder auf Automatisch, um Internet zu haben. Ab dann blockiert Ph5ve keine Updates mehr, lehne also jedes Update ab.',
@@ -246,7 +246,7 @@ const LANGS={
     dl_title:'Wähle deine Version', dl_desc:'Lade das neueste Ph5ve-Paket für deine Plattform herunter. Folge danach dem Schnellstart oben.',
     plat_title:'Plattformstatus', dl_latest:'Neueste Version herunterladen', esp32_online:'ESP32-Online-Installer öffnen', rel_asset:'Release-Asset', android_proj:'Android-Projekt',
     what_title:'<span>Was</span> es macht', qs_title:'<span>Schnell</span>start (Windows)', fw_title:'<span>Router</span>-Firewall (immer aktiv)', np_title:'<span>OpenNP</span> — Play-Mesh', build_title:'<span>Build</span> aus Quellcode',
-    c_win_t:'Windows (x64)', c_win_d:'Empfohlen für die meisten Nutzer. Enthält <code>ph5ve.exe</code> + <code>INICIAR-Ph5ve.bat</code>.',
+    c_win_t:'Windows (x64)', c_win_d:'Empfohlen für die meisten Nutzer. Enthält <code>ph5ve.exe</code> + <code>START-Ph5ve.bat</code>.',
     c_lx_t:'Linux (x64)', c_lx_d:'Für PCs/Server. Mit <code>sudo</code> oder setcap für Ports 53/443 ausführen.',
     c_rpi_t:'Linux (arm64) / Raspberry Pi', c_rpi_d:'Für Raspberry Pi 64-bit und arm64-Geräte.',
     c_arm_t:'Linux (arm)', c_arm_d:'Für 32-bit ARM-Geräte.',

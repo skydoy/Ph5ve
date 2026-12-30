@@ -25,8 +25,8 @@ func main() {
 	setConsoleUTF8()
 	cfg, showVersion, err := app.ParseArgs(os.Args[1:])
 	if err != nil {
-		fmt.Fprintln(os.Stderr, "Erro:", err)
-		fmt.Fprintln(os.Stderr, "Uso:", app.Usage)
+		fmt.Fprintln(os.Stderr, "Error:", err)
+		fmt.Fprintln(os.Stderr, "Usage:", app.Usage)
 		os.Exit(2)
 	}
 	if showVersion {
@@ -38,7 +38,7 @@ func main() {
 	defer stop()
 
 	if err := app.Run(ctx, cfg, version); err != nil {
-		fmt.Fprintln(os.Stderr, "Erro:", err)
+		fmt.Fprintln(os.Stderr, "Error:", err)
 		os.Exit(1)
 	}
 }

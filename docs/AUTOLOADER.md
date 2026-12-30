@@ -23,7 +23,7 @@ Full documentation (EN / PT / DE):
 
 - Requires the jailbreak **once** first; it runs after the chain.
 - PS5 **13.60 has no chain here**, so it never runs there.
-- **TODO(validar-na-consola):** the payload-dispatch (elfldr handoff)
+- **TODO(validate-on-console):** the payload-dispatch (elfldr handoff)
   primitive is not confirmed in the HenKatio page yet — fetching a
   file is not the same as executing it. Validate on hardware.
 

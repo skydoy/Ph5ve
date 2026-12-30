@@ -16,14 +16,14 @@ Bereits im Core (`core/internal/np`): Marke/Palette, Konten, Präsenz, Lobbys, W
 
 **Geschlossener Hive (Standard, implementiert):** die PS5 darf nur mit Hive/OpenNP sprechen; alles andere wird abgelehnt, mit bearbeitbarer Whitelist im Panel.
 
-1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implementiert in `core/internal/proxy/`: ein TCP-Listener mit HTTP- + CONNECT-Proxy für die PS5-Einstellung „Proxy-Server", reinem HTTP und transparentem TLS mit SNI-Sniffing (keine Entschlüsselung; vom Gateway genutzt). `closed` erlaubt nur den Hive/lokale IPs + Whitelist; `open` erlaubt alles außer den Blocklisten (`-block updates,all` blockiert Firmware-Updates und alle Sony/PSN-Dienste). Jeder Flow (Zeit, Typ, Ziel, Urteil, Grund, Bytes) wird in der Panel-Karte **Hive Proxy · tráfego da PS5** protokolliert (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); Logs tragen die Quelle `PROXY`. Läuft überall, kein Root.
+1. **Hive Proxy** (`-proxy-port 8088`, `-proxy-mode closed|open`, `-proxy-allow host1,host2`) — implementiert in `core/internal/proxy/`: ein TCP-Listener mit HTTP- + CONNECT-Proxy für die PS5-Einstellung „Proxy-Server", reinem HTTP und transparentem TLS mit SNI-Sniffing (keine Entschlüsselung; vom Gateway genutzt). `closed` erlaubt nur den Hive/lokale IPs + Whitelist; `open` erlaubt alles außer den Blocklisten (`-block updates,all` blockiert Firmware-Updates und alle Sony/PSN-Dienste). Jeder Flow (Zeit, Typ, Ziel, Urteil, Grund, Bytes) wird in der Panel-Karte **Hive Proxy · PS5 traffic** protokolliert (`GET /api/proxy`, `POST /api/proxy/mode`, `/api/proxy/allow`, `/api/proxy/remove`); Logs tragen die Quelle `PROXY`. Läuft überall, kein Root.
 2. **Linux-Gateway** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; siehe `platform/linux/gateway/README.md` und `platform/linux/README.md`): der Hive wird zum Router der PS5 — DNS (53) auf den Hive-DNS umgeleitet, TCP 80/443 auf den Hive Proxy umgeleitet (SNI), UDP 443 (QUIC) verworfen und TCP 853 (DoT) verworfen; bei `closed` wird sonst nichts weitergeleitet, bei `open` wird die PS5 normal genattet. Deckt Verkehr ab, der einen Proxy ignoriert. Nur Linux/Raspberry Pi mit Root + nftables; unter Windows gilt die PS5-Proxy-Einstellung.
 3. Ehrliche Grenze: HTTPS-Inhalte werden nicht entschlüsselt (Retail-PS5 hat keinen eigenen CA-Store); Filterung nach Domain/SNI/DNS/IP, Logging sind Metadaten + Bytes.
 
 ## 4. Ideen pro Plattform
 
 ### Windows / Linux / macOS (PC) — läuft heute
-- `dist/windows-amd64/INICIAR-Ph5ve.bat` elevates zu Admin und startet.
+- `dist/windows-amd64/START-Ph5ve.bat` elevates zu Admin und startet.
 - **Watchdog/Autostart**: geplante Aufgabe mit `-mode firewall` (gleiches Muster wie `JB-Henkatio/V1.0/install-service.ps1`).
 - **System-Tray** mit Status (aus `/api/status`) und „Panel öffnen".
 - **Offline-Auto-Update**: `.zip` mit SHA-256-signierter `versions.json`.
@@ -42,7 +42,7 @@ Bereits im Core (`core/internal/np`): Marke/Palette, Konten, Präsenz, Lobbys, W
 
 ### LG webOS TV — Export + Skript enthalten
 - **Ohne Root (empfohlen)**: `dnsmasq.conf` / `lg-tv-hosts.txt` / `adguard-home.txt` am Router anwenden.
-- **Mit Root** (Homebrew Channel + ssh): `platform/lgtv/instalar-bloqueio-lg-tv.sh instalar lg-tv-hosts.txt` schreibt einen verwalteten Block in `/etc/hosts` mit Backup und Entfernung.
+- **Mit Root** (Homebrew Channel + ssh): `platform/lgtv/install-lg-tv-block.sh install lg-tv-hosts.txt` schreibt einen verwalteten Block in `/etc/hosts` mit Backup und Entfernung.
 - „LG-TV-Jailbreak": webOS hat den Homebrew Channel über Developer Mode (Apps, kein Root). Echtes Root hängt von Exploits pro Version ab. Beides ist nicht universell.
 - Ideen: Homebrew-App „Ph5ve companion" mit Host-Status + QR zum Panel; Update-Blocking für weitere Marken (Samsung Tizen, Android TV) aus denselben Exporten.
 

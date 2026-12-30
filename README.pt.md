@@ -42,7 +42,7 @@
 - **Colmeia fechada por omissão:** `-proxy-port 8088` (0 desliga) e `-proxy-mode closed` bloqueiam tudo o que vem da PS5 exceto a própria colmeia/OpenNP (IPs locais + localhost) e as entradas da lista de permitidos. As listas de bloqueio ganham sempre.
 - **Modo aberto:** `-proxy-mode open` permite tudo exceto as listas de bloqueio — p. ex. atualizações de firmware, e todos os serviços Sony/PSN com `-block updates,all`.
 - **Um listener, três entradas:** proxy HTTP (`CONNECT` + HTTP com URI absoluto) para a definição "Servidor proxy" da PS5, HTTP simples e TLS transparente com sniffing de SNI (sem desencriptação; usado pelo gateway Linux). Os registos vão para o painel com origem `PROXY`.
-- **Na PS5:** Definições → Rede → Configurar ligação à Internet → Definições avançadas → Servidor proxy = IP da colmeia, porta `8088` (mantém DNS = IP da colmeia como antes). No cartão do painel **Hive Proxy · tráfego da PS5**: botões de política (Colmeia fechada / Abrir tudo menos bloqueio), adicionar/remover hosts permitidos, contadores e os últimos fluxos (hora, tipo, destino, veredicto, motivo, bytes).
+- **Na PS5:** Definições → Rede → Configurar ligação à Internet → Definições avançadas → Servidor proxy = IP da colmeia, porta `8088` (mantém DNS = IP da colmeia como antes). No cartão do painel **Hive Proxy · PS5 traffic**: botões de política (Colmeia fechada / Abrir tudo menos bloqueio), adicionar/remover hosts permitidos, contadores e os últimos fluxos (hora, tipo, destino, veredicto, motivo, bytes).
 - **Gateway Linux** (`platform/linux/gateway/ph5ve-gateway.sh`, nftables; `--ps5 <ip> --wan <iface> --proxy-port --dns-port --policy closed|open`): a colmeia passa a ser o router da PS5 — redireciona DNS (53) para o DNS da colmeia, redireciona TCP 80/443 para o Hive Proxy (SNI), descarta UDP 443 (QUIC) e TCP 853 (DoT); em `closed` mais nada da PS5 é reencaminhado, em `open` a PS5 é NATeada normalmente. Para forçar todo o tráfego, incluindo o que ignora um proxy: só Linux/Raspberry Pi com root + nftables (`platform/linux/gateway/README.md`, `platform/linux/README.md`); no Windows usa a definição de proxy da PS5 acima.
 
 ### Suporte de firmware
@@ -55,7 +55,7 @@
 
 ## Início rápido (Windows)
 
-1. Duplo clique em `dist\windows-amd64\INICIAR-Ph5ve.bat` (aceita o pedido de administrador: precisa das portas 53 e 443).
+1. Duplo clique em `dist\windows-amd64\START-Ph5ve.bat` (aceita o pedido de administrador: precisa das portas 53 e 443).
 2. A janela mostra o **IP desta máquina**. O painel abre em `http://localhost:8080/`.
 3. Na PS5: **Definições → Rede → Configurar ligação à Internet → editar a ligação** → **DNS primário** = esse IP, **DNS secundário** = vazio.
 4. **Definições → Guia do Utilizador** → o jailbreak abre sozinho. Espera pelo painel de Logs da PS5.
@@ -149,8 +149,8 @@ Ph5ve/
 ├── build/                 build.ps1 (Windows) e build.sh (Linux/macOS)
 ├── dist/                  binários compilados (windows-amd64, linux-*, ...)
 ├── platform/
-│   ├── windows/           INICIAR-Ph5ve.bat + LEIA-ME
-│   ├── linux/             ph5ve.service + instalar.sh + gateway/ (nftables)
+│   ├── windows/           START-Ph5ve.bat + README.txt
+│   ├── linux/             ph5ve.service + install.sh + gateway/ (nftables)
 │   ├── android/           projeto Android (APK) + jniLibs por ABI
 │   ├── esp32/             firmware DNS "sempre ligado" (Arduino/PlatformIO)
 │   └── lgtv/              script de bloqueio LG para webOS com root
@@ -166,7 +166,7 @@ Requer Go 1.22+ (testado com 1.27.5).
 
 ```powershell
 # Windows (PowerShell): compila e copia platform\windows para dist\windows-amd64
-.\build\build.ps1 -Version 0.1.0 -Targets windows-amd64 -Go C:\caminho\go.exe
+.\build\build.ps1 -Version 0.1.1 -Targets windows-amd64 -Go C:\caminho\go.exe
 # Todos: windows-amd64, linux-amd64/arm64/arm, darwin-amd64/arm64, android-*
 .\build\build.ps1 -Targets all
 ```

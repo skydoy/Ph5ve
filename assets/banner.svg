@@ -15,7 +15,7 @@
   <ellipse cx="140" cy="20" rx="420" ry="260" fill="url(#glowP)"/>
   <ellipse cx="1180" cy="300" rx="460" ry="280" fill="url(#glowC)"/>
 
-  <!-- emblema: hexágono + 5 -->
+  <!-- emblem: hexagon + 5 -->
   <g transform="translate(74 58)">
     <rect width="204" height="204" rx="46" fill="#070b16" stroke="#183449" stroke-width="2"/>
     <path d="M102 24 L163.5 60 V132 L102 168 L40.5 132 V60 Z" fill="#0b1120" stroke="url(#g)" stroke-width="10" stroke-linejoin="round"/>

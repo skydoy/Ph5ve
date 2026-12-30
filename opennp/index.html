@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenNP — free network for homebrew PS5</title>
+<meta name="description" content="OpenNP is a free community network for homebrew PS5 consoles. Create an account and open rooms with friends. Beta.">
+<link rel="icon" href="../assets/opennp.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="../assets/opennp.svg" alt=""> <span><b>Open</b><i>NP</i></span></a>
+    <nav>
+      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="../">Ph5ve</a>
+    </nav>
+    <div class="langs">
+      <a class="on" href="#" data-langbtn="en" onclick="setLang('en');return false;">EN</a>
+      <a href="#" data-langbtn="pt" onclick="setLang('pt');return false;">PT</a>
+      <a href="#" data-langbtn="de" onclick="setLang('de');return false;">DE</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap hero">
+  <img class="ban" src="../assets/opennp-banner.svg" alt="OpenNP">
+  <h1 data-i18n="hero_title" data-html><b>Open</b><i>NP</i> — our free network</h1>
+  <p data-i18n="hero_desc">Create an account and open rooms with friends, without PSN. It already comes inside Ph5ve. It is in beta: you cannot play games online with it yet.</p>
+  <div class="cta">
+    <a class="btn pink" href="../#downloads" data-i18n="cta_dl">Download Ph5ve</a>
+    <a class="btn support" href="https://ko-fi.com/skydoy" data-i18n="cta_support">Support the project</a>
+    <a class="btn discord" href="https://discord.gg/ztw6d7rhjQ" data-i18n="cta_discord">Join the Discord</a>
+  </div>
+  <div class="grid stats">
+    <div class="card"><b id="s-hubs">0</b><span data-i18n="s_hubs">Public hubs online</span></div>
+    <div class="card"><b id="s-online">0</b><span data-i18n="s_online">Users online</span></div>
+    <div class="card"><b id="s-accounts">0</b><span data-i18n="s_accounts">Accounts created</span></div>
+  </div>
+  <p class="note" id="s-none" data-i18n="s_none">There is no public hub online yet. The numbers appear here when the first one opens.</p>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2 data-i18n="what_title" data-html><span>What</span> it does</h2>
+  <div class="grid">
+    <div class="card"><h3 data-i18n="f1t">Accounts</h3><p data-i18n="f1d">Choose a nickname and a password. No PSN account and nothing to pay.</p></div>
+    <div class="card"><h3 data-i18n="f2t">Rooms</h3><p data-i18n="f2d">Create a room, give it a name, and your friends join with one click.</p></div>
+    <div class="card"><h3 data-i18n="f3t">Not yet</h3><p data-i18n="f3d">Playing games online, and meeting people outside your home network.</p></div>
+  </div>
+</div></section>
+
+<section id="quickstart"><div class="wrap">
+  <h2 data-i18n="qs_title" data-html><span>Quick</span> start</h2>
+  <div class="grid two">
+    <div class="card"><h3 data-i18n="q1t">1 · You</h3><ol data-i18n="q1" data-html><li>Open Ph5ve on your computer.</li><li>Open <code>http://localhost:8080/np/</code> in your browser.</li><li>Choose a nickname and a password and press <b>Criar conta</b> (create account).</li><li>Give the room a name and press <b>Criar sala</b> (create room).</li></ol></div>
+    <div class="card"><h3 data-i18n="q2t">2 · Your friends, on the same Wi-Fi</h3><ol data-i18n="q2" data-html><li>Open <code>http://NUMBER:8080/np/</code>, using the number Ph5ve shows on your computer.</li><li>Create their account.</li><li>Press <b>Entrar</b> (join) in your room.</li></ol></div>
+  </div>
+  <p style="color:var(--muted);font-size:13px;margin-top:10px" data-i18n="q_end">Use a password that you do not use anywhere else. Accounts and rooms disappear when you close Ph5ve.</p>
+</div></section>
+
+<footer><div class="wrap">
+  <div>OpenNP — Skydoy &amp; KernelKatio · <a href="https://github.com/skydoy/Ph5ve/blob/main/docs/OPENNP.md" data-i18n="docs">Technical documentation</a></div>
+  <div data-i18n="foot">Only for consoles you own · Not affiliated with Sony</div>
+</div></footer>
+
+<script>
+// English is the text in the HTML above.
+const LANGS={
+  en:Object.fromEntries([...document.querySelectorAll('[data-i18n]')].map(e=>[e.dataset.i18n,e.innerHTML])),
+  pt:{
+    nav_features:'Funcionalidades', nav_quickstart:'Início rápido',
+    hero_title:'<b>Open</b><i>NP</i> — a nossa rede grátis',
+    hero_desc:'Cria uma conta e abre salas com amigos, sem PSN. Já vem dentro do Ph5ve. Está em beta: ainda não dá para jogar online com ele.',
+    cta_dl:'Descarregar o Ph5ve', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord',
+    s_hubs:'Hubs públicos online', s_online:'Utilizadores online', s_accounts:'Contas criadas',
+    s_none:'Ainda não há nenhum hub público online. Os números aparecem aqui quando o primeiro abrir.',
+    what_title:'<span>O que</span> faz',
+    f1t:'Contas', f1d:'Escolhe uma alcunha e uma palavra-passe. Sem conta PSN e sem pagar nada.',
+    f2t:'Salas', f2d:'Cria uma sala, dá-lhe um nome e os teus amigos entram com um clique.',
+    f3t:'Ainda não', f3d:'Jogar online e encontrar pessoas fora da rede de tua casa.',
+    qs_title:'<span>Início</span> rápido',
+    q1t:'1 · Tu', q1:'<li>Abre o Ph5ve no computador.</li><li>Abre <code>http://localhost:8080/np/</code> no browser.</li><li>Escolhe uma alcunha e uma palavra-passe e carrega em <b>Criar conta</b>.</li><li>Dá um nome à sala e carrega em <b>Criar sala</b>.</li>',
+    q2t:'2 · Os teus amigos, no mesmo Wi-Fi', q2:'<li>Abrem <code>http://NÚMERO:8080/np/</code>, com o número que o Ph5ve mostra no teu computador.</li><li>Criam a conta deles.</li><li>Carregam em <b>Entrar</b> na tua sala.</li>',
+    q_end:'Usa uma palavra-passe que não uses em mais lado nenhum. As contas e as salas desaparecem quando fechas o Ph5ve.',
+    docs:'Documentação técnica', foot:'Só para consolas que são tuas · Sem ligação à Sony'
+  },
+  de:{
+    nav_features:'Funktionen', nav_quickstart:'Schnellstart',
+    hero_title:'<b>Open</b><i>NP</i> — unser kostenloses Netzwerk',
+    hero_desc:'Erstelle ein Konto und öffne Räume mit Freunden, ohne PSN. Es steckt schon in Ph5ve. Es ist eine Beta: Online-Spielen geht damit noch nicht.',
+    cta_dl:'Ph5ve herunterladen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord',
+    s_hubs:'Öffentliche Hubs online', s_online:'Nutzer online', s_accounts:'Erstellte Konten',
+    s_none:'Noch ist kein öffentlicher Hub online. Die Zahlen erscheinen hier, sobald der erste öffnet.',
+    what_title:'<span>Was</span> es macht',
+    f1t:'Konten', f1d:'Wähle einen Spitznamen und ein Passwort. Ohne PSN-Konto und ohne Kosten.',
+    f2t:'Räume', f2d:'Erstelle einen Raum, gib ihm einen Namen, und deine Freunde treten mit einem Klick bei.',
+    f3t:'Noch nicht', f3d:'Online spielen und Leute außerhalb deines Heimnetzes treffen.',
+    qs_title:'<span>Schnell</span>start',
+    q1t:'1 · Du', q1:'<li>Öffne Ph5ve auf dem Computer.</li><li>Öffne <code>http://localhost:8080/np/</code> im Browser.</li><li>Wähle Spitznamen und Passwort und drücke <b>Criar conta</b> (Konto erstellen).</li><li>Gib dem Raum einen Namen und drücke <b>Criar sala</b> (Raum erstellen).</li>',
+    q2t:'2 · Deine Freunde, im selben WLAN', q2:'<li>Öffnen <code>http://ZAHL:8080/np/</code> mit der Zahl, die Ph5ve auf deinem Computer zeigt.</li><li>Erstellen ihr Konto.</li><li>Drücken <b>Entrar</b> (beitreten) in deinem Raum.</li>',
+    q_end:'Nimm ein Passwort, das du sonst nirgends benutzt. Konten und Räume verschwinden, wenn du Ph5ve schließt.',
+    docs:'Technische Dokumentation', foot:'Nur für Konsolen, die dir gehören · Keine Verbindung zu Sony'
+  }
+};
+</script>
+<script src="../assets/site.js"></script>
+<script>
+// Public hubs, e.g. 'https://hub1.example.org'. Must be https (this page is https) and answer
+// GET /api/v1/stats with {"accounts":n,"online":n} and Access-Control-Allow-Origin: *.
+const HUBS=[];
+async function refreshStats(){
+  const all=await Promise.all(HUBS.map(h=>fetch(h+'/api/v1/stats',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).catch(()=>null)));
+  const up=all.filter(Boolean);
+  const sum=k=>up.length||!HUBS.length?up.reduce((t,x)=>t+(Number(x[k])||0),0):'–';
+  document.getElementById('s-hubs').textContent=up.length;
+  document.getElementById('s-online').textContent=sum('online');
+  document.getElementById('s-accounts').textContent=sum('accounts');
+  document.getElementById('s-none').hidden=up.length>0;
+}
+refreshStats();
+if(HUBS.length) setInterval(refreshStats,30000);
+</script>
+</body>
+</html>

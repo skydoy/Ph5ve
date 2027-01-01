@@ -174,7 +174,12 @@ func (s *Stats) Snapshot() StatsSnapshot {
 }
 
 // Server answers DNS queries according to Mode and Rules.
+//
+// Mode and Rules may be changed at runtime with SetMode/SetRules (the panel
+// does this when settings change); guard them with mu. Read them on the hot
+// path through curMode/curRules so a change is seen atomically.
 type Server struct {
+	mu       sync.RWMutex
 	Mode     Mode
 	Rules    *Rules
 	Upstream []string
@@ -185,6 +190,35 @@ type Server struct {
 	NullIP bool
 
 	cache *cache
+}
+
+// SetRules swaps the decision table at runtime (nil means empty).
+func (s *Server) SetRules(r *Rules) {
+	if r == nil {
+		r = &Rules{}
+	}
+	s.mu.Lock()
+	s.Rules = r
+	s.mu.Unlock()
+}
+
+// SetMode swaps the mode (offline/firewall) at runtime.
+func (s *Server) SetMode(m Mode) {
+	s.mu.Lock()
+	s.Mode = m
+	s.mu.Unlock()
+}
+
+func (s *Server) curRules() *Rules {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.Rules
+}
+
+func (s *Server) curMode() Mode {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.Mode
 }
 
 // NewServer builds a DNS server. A nil rules table is treated as empty.
@@ -250,18 +284,19 @@ func (s *Server) HandleNetwork(query []byte, network string) []byte {
 		return buildLocal(query, qEnd, rcodeFormErr, nil)
 	}
 
-	switch s.Rules.Classify(host) {
+	rules := s.curRules()
+	switch rules.Classify(host) {
 	case VerdictHijack:
 		s.Stats.Hijacked.Add(1)
 		var answers []rr
 		if qtype == TypeA || qtype == TypeANY {
-			if ip4 := s.Rules.HijackIP.To4(); ip4 != nil {
+			if ip4 := rules.HijackIP.To4(); ip4 != nil {
 				answers = append(answers, rr{Type: TypeA, TTL: 60, Data: []byte(ip4)})
 			}
 		}
 		// AAAA, HTTPS, SVCB and anything else: NOERROR with no answers so the
 		// console does not wait for a timeout.
-		s.logf("info", "%s → %s (jailbreak, type %d)", host, s.Rules.HijackIP, qtype)
+		s.logf("info", "%s → %s (jailbreak, type %d)", host, rules.HijackIP, qtype)
 		return buildLocal(query, qEnd, rcodeNoError, answers)
 
 	case VerdictBlock:
@@ -274,7 +309,7 @@ func (s *Server) HandleNetwork(query []byte, network string) []byte {
 		return buildLocal(query, qEnd, rcodeNameError, nil)
 	}
 
-	if s.Mode != ModeFirewall {
+	if s.curMode() != ModeFirewall {
 		s.Stats.OfflineNX.Add(1)
 		s.logf("debug", "%s → NXDOMAIN (offline)", host)
 		return buildLocal(query, qEnd, rcodeNameError, nil)

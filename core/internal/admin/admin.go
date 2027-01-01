@@ -48,6 +48,17 @@ type Options struct {
 	PayloadManager *payloadmanager.PayloadManager
 	// PayloadDir is the directory containing payload files (relative to CWD).
 	PayloadDir string
+	// Settings, when set, backs the panel's live settings: POST /api/settings
+	// applies a change and /api/status merges the current values.
+	Settings SettingsStore
+}
+
+// SettingsStore is the panel's live-settings backend (see app.settingsState).
+// Snapshot returns the current values; Apply validates and applies a patch
+// (a subset of those keys) and returns the new values.
+type SettingsStore interface {
+	Snapshot() map[string]any
+	Apply(patch map[string]any) (map[string]any, error)
 }
 
 // Status is the JSON document returned by /api/status.
@@ -74,6 +85,8 @@ type Status struct {
 	Proxy         *proxy.Snapshot   `json:"proxy,omitempty"`
 	ProxyAddr     string            `json:"proxy_addr,omitempty"`
 	Payload       map[string]any    `json:"payload,omitempty"`
+	NPGuests      bool              `json:"np_guests"`
+	PSNTo         string            `json:"psn_to,omitempty"`
 }
 
 // Snapshot builds the current status document.
@@ -113,6 +126,32 @@ func (o Options) Snapshot() Status {
 	}
 	if o.PayloadManager != nil {
 		st.Payload = o.PayloadManager.Snapshot()
+	}
+	if o.NP != nil {
+		st.NPGuests = o.NP.AllowGuestOn()
+	}
+	if o.Settings != nil {
+		// The settings store is the source of truth once the panel has
+		// changed anything, so it overrides the static start-up values.
+		sv := o.Settings.Snapshot()
+		if v, ok := sv["psn_to"].(string); ok {
+			st.PSNTo = v
+		}
+		if v, ok := sv["guests"].(bool); ok {
+			st.NPGuests = v
+		}
+		if v, ok := sv["ip"].(string); ok && v != "" {
+			st.IP = v
+		}
+		if v, ok := sv["mode"].(string); ok && v != "" {
+			st.Mode = v
+		}
+		if v, ok := sv["mode_label"].(string); ok && v != "" {
+			st.ModeLabel = v
+		}
+		if v, ok := sv["blocklists"].([]string); ok {
+			st.Blocklists = v
+		}
 	}
 	return st
 }
@@ -218,6 +257,29 @@ func Handler(o Options) http.Handler {
 	}
 	if o.PayloadManager != nil {
 		o.PayloadManager.Handler(mux)
+	}
+	if o.Settings != nil {
+		mux.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method == http.MethodGet {
+				writeJSON(w, o.Settings.Snapshot())
+				return
+			}
+			if r.Method != http.MethodPost {
+				writeJSONStatus(w, http.StatusMethodNotAllowed, apiErr("use GET or POST"))
+				return
+			}
+			var patch map[string]any
+			if json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&patch) != nil || patch == nil {
+				writeJSONStatus(w, 400, apiErr("use POST {\"key\":value}"))
+				return
+			}
+			view, err := o.Settings.Apply(patch)
+			if err != nil {
+				writeJSONStatus(w, 400, apiErr(err.Error()))
+				return
+			}
+			writeJSONStatus(w, 200, map[string]any{"ok": true, "settings": view})
+		})
 	}
 	return mux
 }

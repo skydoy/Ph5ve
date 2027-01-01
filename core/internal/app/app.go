@@ -78,6 +78,18 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	bus := logbus.New(800, os.Stdout)
 	bus.Add("APP", "info", "Ph5ve %s starting", version)
 
+	// Saved panel settings override the start-up config so changes survive a
+	// restart. A missing or bad file is ignored (defaults from cfg/flags).
+	const settingsPath = "ph5ve-settings.json"
+	psnTo := "block"
+	if sf, err := loadSettingsFile(settingsPath); err == nil {
+		applySettingsFile(&cfg, sf)
+		if sf.PSNTo != "" {
+			psnTo = sf.PSNTo
+		}
+		bus.Add("APP", "info", "loaded saved panel settings from %s", settingsPath)
+	}
+
 	cands := DetectIPs()
 	ips := make([]string, 0, len(cands))
 	for _, c := range cands {
@@ -294,6 +306,20 @@ func Run(ctx context.Context, cfg Config, version string) error {
 			}
 			if proxySrv != nil {
 				opts.ProxyAddr = fmt.Sprintf("%s:%d", advertise, cfg.ProxyPort)
+			}
+			opts.Settings = &settingsState{
+				path:     settingsPath,
+				updates:  hasList(cfg.Blocklists, "updates"),
+				all:      hasList(cfg.Blocklists, "all"),
+				lgtv:     hasList(cfg.Blocklists, "lg-tv"),
+				internet: cfg.Mode == "firewall",
+				guests:   cfg.NPAllowGuest,
+				ip:       advertise,
+				psnTo:    psnTo,
+				dnsSrv:   dnsSrv,
+				proxySrv: proxySrv,
+				npHub:    npHub,
+				ips:      ips,
 			}
 			adminSrv = &http.Server{
 				Handler:           admin.Handler(opts),

@@ -62,3 +62,6 @@ footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:
 .stats { margin-top:22px; } .stats b { display:block; font-size:32px; line-height:1.2; color:var(--cyan); } .stats span { color:var(--muted); font-size:14px; }
 .hero p.note { font-size:13px; margin-top:10px; }
 @media (max-width:640px) { .stats { grid-template-columns:repeat(3, 1fr); } .stats .card { padding:12px 8px; } .stats span { font-size:12px; } }
+.names { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
+.names li { border:1px solid var(--line); border-radius:12px; padding:8px 16px; background:var(--panel); font-weight:700; font-size:14px; }
+.names.big li { flex:1 1 240px; padding:22px; text-align:center; font-weight:900; font-size:26px; }

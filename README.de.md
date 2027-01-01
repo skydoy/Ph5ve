@@ -203,6 +203,12 @@ Das Skript kopiert `../JB-Henkatio/V1.0` (Seite: `index.html`, `styles.css`, `sr
 - Der Hive Proxy entschlüsselt kein HTTPS: Filterung und Logging nach Domain/SNI/DNS/IP (Metadaten + Bytes).
 - Nichts hier umgeht Lizenzierung oder DRM oder verbreitet geschützte Inhalte; Firmware oder Sony-Schlüssel nicht weiterverbreiten.
 
+## Danke
+
+### [KernelKatio](https://github.com/Kernelkatio88) · [BreadJS](https://github.com/BreadJS)
+
+OG ScriptKid · Snow Stone · [ssstaris](https://github.com/actuallyssstaris) · RICHARD 7 · R. · TFujiwara · [OVERDRIVE](https://github.com/cloudx99)
+
 ## Unterstützer
 
 Danke an alle, die helfen, die Test-Hubs online zu halten. Wer monatlich auf [Ko-fi](https://ko-fi.com/skydoy) unterstützt, kann hier genannt werden. Patrons können zusätzlich einen Link angeben.

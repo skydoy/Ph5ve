@@ -217,6 +217,12 @@ The script copies `../JB-Henkatio/V1.0` (site: `index.html`, `styles.css`, `src/
 - The Hive Proxy does not decrypt HTTPS: it filters and logs by domain/SNI/DNS/IP (metadata + bytes).
 - Nothing here bypasses licensing or DRM or distributes protected content; do not redistribute firmware or Sony keys.
 
+## Thank you
+
+### [KernelKatio](https://github.com/Kernelkatio88) · [BreadJS](https://github.com/BreadJS)
+
+OG ScriptKid · Snow Stone · [ssstaris](https://github.com/actuallyssstaris) · RICHARD 7 · R. · TFujiwara · [OVERDRIVE](https://github.com/cloudx99)
+
 ## Supporters
 
 Thank you to everyone who helps keep the test hubs online. Monthly supporters on [Ko-fi](https://ko-fi.com/skydoy) can have their name here, and Patrons can add a link.

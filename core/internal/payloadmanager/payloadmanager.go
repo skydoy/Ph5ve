@@ -42,7 +42,24 @@ type Payload struct {
 	Note    string `json:"note,omitempty"`
 	Size    int64  `json:"size,omitempty"`
 	Created string `json:"created,omitempty"`
+	// Version, Date (release date) and Folder come from the optional
+	// payloads.json manifest next to the files; the panel shows them.
+	Version string `json:"version,omitempty"`
+	Date    string `json:"date,omitempty"`
+	Folder  string `json:"folder,omitempty"`
 }
+
+// meta holds the manifest fields for one payload (payloads.json).
+type meta struct {
+	Version string `json:"version,omitempty"`
+	Date    string `json:"date,omitempty"`
+	Folder  string `json:"folder,omitempty"`
+	Note    string `json:"note,omitempty"`
+}
+
+// manifestName is the optional file, in filesDir, that adds version/date/
+// folder/note to payloads by their logical name.
+const manifestName = "payloads.json"
 
 // PayloadManager manages the in-memory payload list and its files on disk.
 type PayloadManager struct {
@@ -136,6 +153,9 @@ func (pm *PayloadManager) scanDir() {
 		if err != nil {
 			continue
 		}
+		if entry.Name() == manifestName {
+			continue
+		}
 		p := &Payload{
 			Name:    strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name())),
 			File:    entry.Name(),
@@ -144,6 +164,32 @@ func (pm *PayloadManager) scanDir() {
 		}
 		pm.payloads[p.Name] = p
 		pm.log.Add("PAYLOAD", "info", "payload scanned: %s (%d bytes)", p.Name, p.Size)
+	}
+	pm.applyManifestLocked()
+}
+
+// applyManifestLocked reads the optional payloads.json manifest and copies
+// version/date/folder/note onto matching payloads. Missing or malformed
+// manifest is ignored (the panel just shows no version/date). Caller holds mu.
+func (pm *PayloadManager) applyManifestLocked() {
+	raw, err := os.ReadFile(filepath.Join(pm.filesDir, manifestName))
+	if err != nil {
+		return
+	}
+	var m map[string]meta
+	if err := json.Unmarshal(raw, &m); err != nil {
+		pm.log.Add("PAYLOAD", "warn", "ignoring malformed %s: %v", manifestName, err)
+		return
+	}
+	for name, md := range m {
+		p, ok := pm.payloads[name]
+		if !ok {
+			continue
+		}
+		p.Version, p.Date, p.Folder = md.Version, md.Date, md.Folder
+		if md.Note != "" && p.Note == "" {
+			p.Note = md.Note
+		}
 	}
 }
 
@@ -230,6 +276,7 @@ func (pm *PayloadManager) Upload(r *http.Request) (string, error) {
 		Created: time.Now().Format("2006-01-02 15:04:05"),
 	}
 	pm.payloads[safeBase] = p
+	pm.applyManifestLocked()
 
 	pm.log.Add("PAYLOAD", "info", "payload uploaded: %s (%d bytes) -> %s", safeBase, n, safeName)
 	return safeBase, nil
@@ -385,12 +432,25 @@ func (pm *PayloadManager) Snapshot() map[string]any {
 		"payloads": make([]map[string]any, 0, len(pm.payloads)),
 	}
 	for _, p := range pm.payloads {
-		result["payloads"] = append(result["payloads"].([]map[string]any), map[string]any{
+		item := map[string]any{
 			"name":    p.Name,
 			"file":    p.File,
 			"size":    p.Size,
 			"created": p.Created,
-		})
+		}
+		if p.Version != "" {
+			item["version"] = p.Version
+		}
+		if p.Date != "" {
+			item["date"] = p.Date
+		}
+		if p.Folder != "" {
+			item["folder"] = p.Folder
+		}
+		if p.Note != "" {
+			item["note"] = p.Note
+		}
+		result["payloads"] = append(result["payloads"].([]map[string]any), item)
 	}
 	return result
 }

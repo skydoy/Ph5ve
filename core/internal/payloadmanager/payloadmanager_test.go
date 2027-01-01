@@ -391,3 +391,27 @@ func TestSendRejectsInvalidIPDirect(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
+
+// TestManifestMetadata checks that payloads.json adds version/date/folder.
+func TestManifestMetadata(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "opennp-app-install.elf"), testPayload, 0644); err != nil {
+		t.Fatal(err)
+	}
+	manifest := `{"opennp-app-install":{"version":"0.5.0","date":"2027-01-01","folder":"OpenNP","note":"app"}}`
+	if err := os.WriteFile(filepath.Join(dir, manifestName), []byte(manifest), 0644); err != nil {
+		t.Fatal(err)
+	}
+	pm := New(dir)
+	p := pm.Get("opennp-app-install")
+	if p == nil {
+		t.Fatal("payload not found")
+	}
+	if p.Version != "0.5.0" || p.Date != "2027-01-01" || p.Folder != "OpenNP" || p.Note != "app" {
+		t.Fatalf("metadata not applied: %+v", p)
+	}
+	// The manifest file itself must not be listed as a payload.
+	if pm.Get(strings.TrimSuffix(manifestName, ".json")) != nil {
+		t.Fatalf("manifest listed as payload")
+	}
+}

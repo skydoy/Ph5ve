@@ -13,7 +13,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="../assets/opennp.svg" alt=""> <span><b>Open</b><i>NP</i></span></a>
     <nav>
-      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="../">Ph5ve</a>
+      <a href="../">Ph5ve</a>
     </nav>
     <div class="langs">
       <a class="on" href="#" data-langbtn="en" onclick="setLang('en');return false;">EN</a>
@@ -68,7 +68,6 @@
 const LANGS={
   en:Object.fromEntries([...document.querySelectorAll('[data-i18n]')].map(e=>[e.dataset.i18n,e.innerHTML])),
   pt:{
-    nav_features:'Funcionalidades', nav_quickstart:'Início rápido',
     hero_title:'<b>Open</b><i>NP</i> — a nossa rede grátis',
     hero_desc:'Cria uma conta e abre salas com amigos, sem PSN. Já vem dentro do Ph5ve. Está em beta: ainda não dá para jogar online com ele.',
     cta_dl:'Descarregar o Ph5ve', cta_support:'Apoiar o projeto', cta_discord:'Entrar no Discord',
@@ -85,7 +84,6 @@ const LANGS={
     docs:'Documentação técnica', foot:'Só para consolas que são tuas'
   },
   de:{
-    nav_features:'Funktionen', nav_quickstart:'Schnellstart',
     hero_title:'<b>Open</b><i>NP</i> — unser kostenloses Netzwerk',
     hero_desc:'Erstelle ein Konto und öffne Räume mit Freunden, ohne PSN. Es steckt schon in Ph5ve. Es ist eine Beta: Online-Spielen geht damit noch nicht.',
     cta_dl:'Ph5ve herunterladen', cta_support:'Projekt unterstützen', cta_discord:'Zum Discord',

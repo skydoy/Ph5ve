@@ -55,11 +55,11 @@
 
   <text x="316" y="172" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="100" font-weight="800" letter-spacing="10"><tspan fill="url(#txtC)">OPEN</tspan><tspan fill="url(#txtP)">NP</tspan></text>
   <text x="320" y="216" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="19" letter-spacing="6" fill="#8fb6d9">FREE NETWORK FOR JAILBREAK CONSOLES</text>
-  <text x="640" y="252" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" letter-spacing="6" fill="#6fa8c8">DECENTRALIZED &#183; PEER-TO-PEER &#183; OPEN SOURCE &#183; COMMUNITY-OWNED</text>
+  <text x="640" y="252" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="13" letter-spacing="6" fill="#6fa8c8">FREE ACCOUNTS &#183; FRIENDS &#183; LOBBIES &#183; ROOMS</text>
 
   <g transform="translate(1000 124)">
     <rect width="200" height="44" rx="22" fill="none" stroke="url(#pk)" stroke-width="1.5"/>
-    <text x="100" y="28" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="14" letter-spacing="2.5" fill="#eaf3ff">DECENTRALIZED</text>
+    <text x="100" y="28" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="14" letter-spacing="2.5" fill="#eaf3ff">COMMUNITY HUB</text>
   </g>
 
   <rect x="120" y="276" width="1040" height="2" fill="url(#pk)" opacity="0.6"/>

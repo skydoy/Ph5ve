@@ -71,6 +71,10 @@ type Rules struct {
 	// Allow entries are exceptions checked before Block, using the same
 	// domain + subdomain matching.
 	Allow []string
+	// Redirect entries resolve the domain and its subdomains to HijackIP (the
+	// local box) instead of blocking them. Used by psn_to=opennp to send
+	// PlayStation service names to OpenNP rather than answering NXDOMAIN.
+	Redirect []string
 }
 
 // Normalize lower-cases a host name and removes a trailing dot.
@@ -131,6 +135,9 @@ func (r *Rules) Classify(host string) Verdict {
 	}
 	if matchDomain(r.Allow, host) {
 		return VerdictForward
+	}
+	if matchDomain(r.Redirect, host) {
+		return VerdictHijack
 	}
 	if matchDomain(r.Block, host) {
 		return VerdictBlock

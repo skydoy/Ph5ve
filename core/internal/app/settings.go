@@ -206,7 +206,7 @@ func (s *settingsState) Apply(patch map[string]any) (map[string]any, error) {
 // IP and pushes every change to the running servers. Caller holds mu.
 func (s *settingsState) pushLocked() {
 	advertise := s.ip
-	rules, _ := buildRules(Config{Blocklists: s.blocklistsLocked()}, advertise)
+	rules, _ := buildRules(Config{Blocklists: s.blocklistsLocked()}, advertise, s.psnTo)
 	if s.dnsSrv != nil {
 		s.dnsSrv.SetRules(rules)
 		s.dnsSrv.SetMode(dns.Mode(s.modeLocked()))

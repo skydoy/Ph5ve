@@ -45,8 +45,12 @@ func ModeLabel(mode string) string {
 
 // buildRules turns the configuration into the DNS decision table and returns
 // the names of the blocklists that were actually loaded.
-func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
+// buildRules turns the configuration into the DNS decision table. When
+// psnTo is "opennp" and the "all" list is on, the PlayStation/Sony domains are
+// redirected to the local box (OpenNP) instead of being blocked.
+func buildRules(cfg Config, advertise, psnTo string) (*dns.Rules, []string) {
 	block := []string{}
+	redirect := []string{}
 	lists := []string{}
 	for _, name := range cfg.Blocklists {
 		switch name {
@@ -54,7 +58,11 @@ func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
 			block = append(block, data.Lines(data.BlocklistUpdates)...)
 			lists = append(lists, "updates")
 		case "all":
-			block = append(block, data.Lines(data.BlocklistAll)...)
+			if psnTo == "opennp" {
+				redirect = append(redirect, data.Lines(data.BlocklistAll)...)
+			} else {
+				block = append(block, data.Lines(data.BlocklistAll)...)
+			}
 			lists = append(lists, "all")
 		case "lg-tv":
 			block = append(block, data.Lines(data.BlocklistLGTV)...)
@@ -68,6 +76,7 @@ func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
 		HijackIP: net.ParseIP(advertise),
 		Hijack:   data.Lines(data.Hijack),
 		Block:    block,
+		Redirect: redirect,
 	}, lists
 }
 
@@ -96,7 +105,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 		ips = append(ips, c.IP)
 	}
 	advertise := ResolveAdvertiseIP(cfg.IP, cands)
-	rules, lists := buildRules(cfg, advertise)
+	rules, lists := buildRules(cfg, advertise, psnTo)
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()

@@ -24,6 +24,7 @@ import (
 	"ph5ve/internal/np"
 	"ph5ve/internal/payloadmanager"
 	"ph5ve/internal/proxy"
+	"ph5ve/internal/updater"
 	"ph5ve/internal/web"
 	"ph5ve/internal/webroot"
 )
@@ -316,6 +317,9 @@ func Run(ctx context.Context, cfg Config, version string) error {
 			if proxySrv != nil {
 				opts.ProxyAddr = fmt.Sprintf("%s:%d", advertise, cfg.ProxyPort)
 			}
+			opts.Updater = updater.New("skydoy/Ph5ve", version, func(level, format string, args ...any) {
+				bus.Add("UPDATE", level, format, args...)
+			})
 			opts.Settings = &settingsState{
 				path:     settingsPath,
 				updates:  hasList(cfg.Blocklists, "updates"),

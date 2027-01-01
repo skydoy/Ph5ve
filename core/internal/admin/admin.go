@@ -51,6 +51,17 @@ type Options struct {
 	// Settings, when set, backs the panel's live settings: POST /api/settings
 	// applies a change and /api/status merges the current values.
 	Settings SettingsStore
+	// Updater, when set, backs /api/update (check for and install a newer
+	// Ph5ve release).
+	Updater Updater
+}
+
+// Updater backs /api/update. Check reports the latest release and whether it
+// is newer; Install downloads it and restarts into it (returning before the
+// restart). Both return the panel-facing JSON shape.
+type Updater interface {
+	Check() (map[string]any, error)
+	Install() (map[string]any, error)
 }
 
 // SettingsStore is the panel's live-settings backend (see app.settingsState).
@@ -283,6 +294,26 @@ func Handler(o Options) http.Handler {
 				return
 			}
 			writeJSONStatus(w, 200, map[string]any{"ok": true, "settings": view})
+		})
+	}
+	if o.Updater != nil {
+		mux.HandleFunc("/api/update", func(w http.ResponseWriter, r *http.Request) {
+			var res map[string]any
+			var err error
+			switch r.Method {
+			case http.MethodGet:
+				res, err = o.Updater.Check()
+			case http.MethodPost:
+				res, err = o.Updater.Install()
+			default:
+				writeJSONStatus(w, http.StatusMethodNotAllowed, apiErr("use GET to check or POST to install"))
+				return
+			}
+			if err != nil {
+				writeJSONStatus(w, http.StatusBadGateway, apiErr(err.Error()))
+				return
+			}
+			writeJSON(w, res)
 		})
 	}
 	return mux

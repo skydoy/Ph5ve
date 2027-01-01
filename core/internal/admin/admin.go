@@ -87,6 +87,7 @@ type Status struct {
 	Payload       map[string]any    `json:"payload,omitempty"`
 	NPGuests      bool              `json:"np_guests"`
 	PSNTo         string            `json:"psn_to,omitempty"`
+	Catalog       []map[string]any  `json:"catalog,omitempty"`
 }
 
 // Snapshot builds the current status document.
@@ -126,6 +127,9 @@ func (o Options) Snapshot() Status {
 	}
 	if o.PayloadManager != nil {
 		st.Payload = o.PayloadManager.Snapshot()
+		if c := o.PayloadManager.CatalogView(); len(c) > 0 {
+			st.Catalog = c
+		}
 	}
 	if o.NP != nil {
 		st.NPGuests = o.NP.AllowGuestOn()

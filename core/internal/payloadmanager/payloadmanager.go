@@ -73,6 +73,9 @@ type PayloadManager struct {
 	// SetSendTimeout (and SendWithPort) so tests can use other ports.
 	sendPort    int
 	sendTimeout time.Duration
+
+	// httpClient downloads approved payloads (AddFromCatalog). Tests override it.
+	httpClient *http.Client
 }
 
 // New creates a PayloadManager for the files/ folder.
@@ -84,6 +87,7 @@ func New(filesDir string) *PayloadManager {
 		log:         logbus.New(0, io.Discard),
 		sendPort:    DefaultSendPort,
 		sendTimeout: DefaultSendTimeout,
+		httpClient:  &http.Client{Timeout: 60 * time.Second},
 	}
 	pm.ensureDir()
 	pm.scanDir()
@@ -516,6 +520,53 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 			return
 		}
 		writeJSONStatus(w, 200, map[string]any{"ok": true, "bytes": n})
+	})
+
+	// Approved payloads (curated GitHub list).
+	mux.HandleFunc("/api/payloads/catalog", func(w http.ResponseWriter, r *http.Request) {
+		switch r.Method {
+		case http.MethodGet:
+			writeJSON(w, map[string]any{"catalog": pm.CatalogView()})
+		case http.MethodPost:
+			var in struct {
+				URL string `json:"url"`
+			}
+			if json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in) != nil {
+				writeJSONStatus(w, 400, map[string]string{"error": "use POST {\"url\":\"github.com/...\"}"})
+				return
+			}
+			title, err := pm.SubmitURL(in.URL)
+			if err != nil {
+				writeJSONStatus(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
+			writeJSONStatus(w, 200, map[string]any{"ok": true, "title": title})
+		default:
+			writeJSONStatus(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		}
+	})
+	mux.HandleFunc("/api/payloads/catalog/add", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSONStatus(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+			return
+		}
+		var in struct {
+			ID string `json:"id"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in) != nil {
+			writeJSONStatus(w, 400, map[string]string{"error": "use POST {\"id\":\"...\"}"})
+			return
+		}
+		name, err := pm.AddFromCatalog(in.ID)
+		if err != nil {
+			status := 502
+			if errors.Is(err, ErrInvalidSend) {
+				status = 400
+			}
+			writeJSONStatus(w, status, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		writeJSONStatus(w, 200, map[string]any{"ok": true, "name": name})
 	})
 
 	mux.HandleFunc("/api/payloads/", func(w http.ResponseWriter, r *http.Request) {

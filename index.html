@@ -17,7 +17,7 @@
   <div class="wrap">
     <a class="brand" href="#"><img src="assets/logo.svg" alt=""> <span><b>Ph</b><i>5</i>ve</span></a>
     <nav>
-      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="opennp/" data-i18n="nav_opennp">OpenNP</a><a href="#downloads" data-i18n="nav_downloads">Downloads</a><a href="#advanced" data-i18n="nav_adv">Advanced</a>
+      <a href="#features" data-i18n="nav_features">Features</a><a href="#quickstart" data-i18n="nav_quickstart">Quick start</a><a href="opennp/" data-i18n="nav_opennp">OpenNP</a><a href="#downloads" data-i18n="nav_downloads">Downloads</a><a href="#news" data-i18n="nav_news">News</a><a href="#advanced" data-i18n="nav_adv">Advanced</a>
     </nav>
     <div class="langs">
       <a class="on" href="#" data-langbtn="en" onclick="setLang('en');return false;">EN</a>
@@ -84,6 +84,12 @@
     <div class="card"><img class="os" src="assets/os-espressif.svg" alt=""><h3 data-i18n="c_esp_t">ESP32 (DNS installer/helper)</h3><p data-i18n="c_esp_d" data-html>ESP32 DNS guard for your PS5 network (redirects User's Guide + blocks update servers). It does <b>not</b> serve the jailbreak page; run Ph5ve core on a PC/phone and set <code>HIJACK_IP</code> to that device.</p><p style="margin-top:10px"><a class="btn pink" href="esp32/" data-i18n="esp32_online">Open ESP32 online installer</a></p></div>
   </div>
   <p style="color:var(--muted); font-size:13px; margin-top:12px">All releases: <a href="https://github.com/skydoy/Ph5ve/releases">github.com/skydoy/Ph5ve/releases</a>. Embedded jailbreak supports PS5 <b>14.00–14.23</b> only. Other versions (1.00–13.60, 14.24–14.42) can use an external host via <code>-jb-dir</code>/<code>-jb-url</code>.</p>
+</div></section>
+
+<section id="news"><div class="wrap">
+  <h2 data-i18n="news_title" data-html><span>News</span> and plan</h2>
+  <ol class="timeline" id="timeline"></ol>
+  <p style="color:var(--muted);font-size:13px" data-i18n="news_end">The plan has no fixed dates and can change.</p>
 </div></section>
 
 <div class="wrap"><details class="adv" id="advanced"><summary data-i18n="adv">Advanced options</summary>
@@ -256,6 +262,54 @@ const LANGS={
     c_esp_t:'ESP32 (DNS-Installer/Helfer)', c_esp_d:"ESP32-DNS-Guard für dein PS5-Netzwerk (leitet Benutzerhandbuch um + blockiert Update-Server). Dient <b>nicht</b> der Jailbreak-Seite; Ph5ve-Core auf PC/Handy ausführen und <code>HIJACK_IP</code> auf dieses Gerät setzen."
   }
 };
+// Timeline: one entry per line group. A date = done, 'now' = in progress, 'next' = planned.
+const NEWS_TEXT={
+  en:{nav_news:'News',news_title:'<span>News</span> and plan',news_end:'The plan has no fixed dates and can change.',now:'In progress',next:'Planned'},
+  pt:{nav_news:'Novidades',news_title:'<span>Novidades</span> e plano',news_end:'O plano não tem datas marcadas e pode mudar.',now:'Em curso',next:'Planeado'},
+  de:{nav_news:'Neues',news_title:'<span>Neues</span> und Plan',news_end:'Der Plan hat keine festen Termine und kann sich ändern.',now:'In Arbeit',next:'Geplant'},
+};
+const NEWS=[
+  ['2026-12-30',{
+    en:['OpenNP is open to everyone','The first public hub is online, with accounts, lobbies and a list of games. It is a beta.'],
+    pt:['O OpenNP abriu a todos','O primeiro hub público está online, com contas, lobbies e uma lista de jogos. É uma beta.'],
+    de:['OpenNP ist für alle offen','Der erste öffentliche Hub ist online, mit Konten, Lobbys und einer Spieleliste. Es ist eine Beta.']}],
+  ['2026-12-30',{
+    en:['Ph5ve 0.1.1','The whole program is now in English, and this site is simpler.'],
+    pt:['Ph5ve 0.1.1','O programa está todo em inglês e este site ficou mais simples.'],
+    de:['Ph5ve 0.1.1','Das ganze Programm ist jetzt auf Englisch, und diese Seite ist einfacher.']}],
+  ['2027-01-01',{
+    en:['OpenNP app 0.5.0 for PS5','A guide for the first start and a menu made for the TV. It is a test version.'],
+    pt:['App OpenNP 0.5.0 para a PS5','Um guia para a primeira vez e um menu feito para a televisão. É uma versão de teste.'],
+    de:['OpenNP-App 0.5.0 für PS5','Eine Anleitung für den ersten Start und ein Menü für den Fernseher. Es ist eine Testversion.']}],
+  ['now',{
+    en:['OpenNP in the PS5 menus','One file that connects the friends and profiles on your PS5 to OpenNP. The code is written, now we test it on real consoles.'],
+    pt:['OpenNP nos menus da PS5','Um só ficheiro que liga os amigos e os perfis da tua PS5 ao OpenNP. O código está escrito, agora falta testar em consolas reais.'],
+    de:['OpenNP in den PS5-Menüs','Eine Datei, die Freunde und Profile auf deiner PS5 mit OpenNP verbindet. Der Code ist geschrieben, jetzt testen wir ihn auf echten Konsolen.']}],
+  ['now',{
+    en:['New Ph5ve panel','A simpler page on your computer that shows what is running.'],
+    pt:['Novo painel do Ph5ve','Uma página mais simples no teu computador, que mostra o que está a funcionar.'],
+    de:['Neues Ph5ve-Panel','Eine einfachere Seite auf deinem Computer, die zeigt, was gerade läuft.']}],
+  ['next',{
+    en:['Messages, parties and an Android app','Talk to your friends on the PS5 and on your phone.'],
+    pt:['Mensagens, grupos e app Android','Fala com os teus amigos na PS5 e no telemóvel.'],
+    de:['Nachrichten, Partys und eine Android-App','Mit deinen Freunden auf der PS5 und am Handy sprechen.']}],
+  ['next',{
+    en:['The first game online','The community votes on Discord for the game we try first.'],
+    pt:['O primeiro jogo online','A comunidade vota no Discord no jogo que tentamos primeiro.'],
+    de:['Das erste Spiel online','Die Community stimmt auf Discord ab, welches Spiel wir zuerst versuchen.']}],
+  ['next',{
+    en:['More hubs, then PS4 and PS3','Several hubs in one network, and later the older consoles too.'],
+    pt:['Mais hubs, depois a PS4 e a PS3','Vários hubs numa só rede e, mais tarde, também as consolas mais antigas.'],
+    de:['Mehr Hubs, dann PS4 und PS3','Mehrere Hubs in einem Netzwerk, später auch die älteren Konsolen.']}],
+];
+for(const l in NEWS_TEXT){
+  Object.assign(LANGS[l],NEWS_TEXT[l]);
+  NEWS.forEach(([when,text],i)=>{
+    LANGS[l]['n'+i+'w']=NEWS_TEXT[l][when]||new Date(when+'T12:00').toLocaleDateString(l,{day:'numeric',month:'long',year:'numeric'});
+    [LANGS[l]['n'+i+'t'],LANGS[l]['n'+i+'d']]=text[l];
+  });
+}
+document.getElementById('timeline').innerHTML=NEWS.map(([when],i)=>`<li class="${NEWS_TEXT.en[when]?when:'done'}"><span class="when" data-i18n="n${i}w"></span><div class="card"><h3 data-i18n="n${i}t"></h3><p data-i18n="n${i}d"></p></div></li>`).join('');
 </script>
 <script src="assets/site.js"></script>
 </body>

@@ -65,3 +65,8 @@ footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:
 .names { list-style:none; margin:0 0 12px; padding:0; display:flex; flex-wrap:wrap; gap:10px; }
 .names li { border:1px solid var(--line); border-radius:12px; padding:8px 16px; background:var(--panel); font-weight:700; font-size:14px; }
 .names.big li { flex:1 1 240px; padding:22px; text-align:center; font-weight:900; font-size:26px; }
+.timeline { list-style:none; margin:0 0 12px; padding:0 0 0 24px; border-left:2px solid var(--line); }
+.timeline li { --dot:var(--green); position:relative; margin:0 0 16px; }
+.timeline li.now { --dot:var(--amber); } .timeline li.next { --dot:var(--muted); }
+.timeline li::before { content:""; position:absolute; left:-32px; top:4px; width:14px; height:14px; border-radius:50%; background:var(--dot); border:3px solid var(--bg); box-sizing:border-box; outline:2px solid var(--dot); }
+.timeline .when { display:block; margin-bottom:6px; font-size:13px; font-weight:700; color:var(--dot); }

@@ -13,7 +13,7 @@ Ph5ve liefert normalerweise die eingebettete **HenKatio**-Seite über den gehija
 
 ## Wann einsetzen
 
-- **PS5 13.60** — die eingebettete Kette unterstützt nur **14.00, 14.10, 14.20, 14.22 und 14.23**; auf 13.60 protokolliert sie `Firmware X is not supported by HenKatio`, setzt `Unsupported firmware` und bricht ab.
+- **PS5 13.60** — die eingebettete Kette unterstützt **14.00, 14.10, 14.20, 14.22, 14.23, 14.40 und 14.42**; auf 13.60 protokolliert sie `Firmware X is not supported by HenKatio`, setzt `Unsupported firmware` und bricht ab.
 - Jede andere Firmware außerhalb dieser fünf Versionen oder ein eigener Host, den du über den gehijackten Namen ausliefern willst.
 - Auf 13.60 funktioniert alles andere in Ph5ve weiter: DNS-Hijack, HTTPS-Host, Update-Firewall, Hive Proxy und OpenNP.
 

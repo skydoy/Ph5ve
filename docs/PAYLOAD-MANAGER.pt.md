@@ -42,7 +42,7 @@ O cartão **Payload Manager** no painel (`http://<ip-da-hive>:8080/`) mostra cad
 ## Compatibilidade de firmware
 
 - O Payload Manager corre **no host do Ph5ve** (o PC/hive), por isso serve ficheiros da mesma forma em qualquer firmware: não tem offsets próprios.
-- **Executar** um payload é outra conversa: a PS5 tem de já ter jailbreak e estar à escuta na porta 9021. A cadeia **HenKatio** embutida no Ph5ve só suporta **14.00, 14.10, 14.20, 14.22 e 14.23**.
+- **Executar** um payload é outra conversa: a PS5 tem de já ter jailbreak e estar à escuta na porta 9021. A cadeia **HenKatio** embutida no Ph5ve suporta **14.00, 14.10, 14.20, 14.22, 14.23, 14.40 e 14.42**.
 - Em **13.60** ou em qualquer firmware fora dessas cinco versões, fornece o teu próprio host/cadeia via `-jb-dir` (ver [O slot de jailbreak](JB-SLOT.pt.md)) — o Ph5ve serve o ficheiro, não traz exploit. Matriz completa: [Compatibilidade](COMPATIBILITY.pt.md).
 
 ## A pasta `files/` e o `-jb-dir`

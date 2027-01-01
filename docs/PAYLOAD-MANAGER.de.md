@@ -42,7 +42,7 @@ Die Karte **Payload Manager** im Dashboard (`http://<hive-ip>:8080/`) zeigt jede
 ## Firmware-Kompatibilität
 
 - Der Payload Manager läuft **auf dem Ph5ve-Host** (dem PC/der Hive), daher liefert er Dateien auf jeder Firmware gleich aus: Er hat keine eigenen Firmware-Offsets.
-- Ein Payload **ausführen** ist etwas anderes: Die PS5 muss bereits jailgebreakt sein und auf Port 9021 lauschen. Die eingebettete **HenKatio**-Kette von Ph5ve deckt nur **14.00, 14.10, 14.20, 14.22 und 14.23** ab.
+- Ein Payload **ausführen** ist etwas anderes: Die PS5 muss bereits jailgebreakt sein und auf Port 9021 lauschen. Die eingebettete **HenKatio**-Kette von Ph5ve deckt **14.00, 14.10, 14.20, 14.22, 14.23, 14.40 und 14.42** ab.
 - Auf **13.60** oder jeder anderen Firmware außerhalb dieser fünf Versionen lieferst du deinen eigenen Host/deine eigene Kette via `-jb-dir` (siehe [Der Jailbreak-Slot](JB-SLOT.de.md)) — Ph5ve liefert die Datei aus, er bringt keinen Exploit mit. Vollständige Matrix: [Kompatibilität](COMPATIBILITY.de.md).
 
 ## Der Ordner `files/` und `-jb-dir`

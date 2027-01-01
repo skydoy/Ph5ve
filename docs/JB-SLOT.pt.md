@@ -13,7 +13,7 @@ O Ph5ve serve normalmente a página **HenKatio** embutida através do nome HTTPS
 
 ## Quando usar
 
-- **PS5 13.60** — a cadeia embutida só suporta **14.00, 14.10, 14.20, 14.22 e 14.23**; em 13.60 regista `Firmware X is not supported by HenKatio`, põe `Unsupported firmware` e aborta.
+- **PS5 13.60** — a cadeia embutida suporta **14.00, 14.10, 14.20, 14.22, 14.23, 14.40 e 14.42**; em 13.60 regista `Firmware X is not supported by HenKatio`, põe `Unsupported firmware` e aborta.
 - Qualquer outro firmware fora dessas cinco versões, ou um host personalizado que queiras servir através do nome sequestrado.
 - Em 13.60 tudo o resto do Ph5ve continua a funcionar: DNS hijack, host HTTPS, firewall de updates, Hive Proxy e OpenNP.
 

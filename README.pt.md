@@ -1,6 +1,6 @@
 ![Ph5ve - o hive da PS5 - instalador offline + firewall](assets/banner.pt.svg)
 
-![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
+![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.42-21d9f3?style=for-the-badge&labelColor=070b16)
 ![executável único](https://img.shields.io/badge/execut%C3%A1vel-%C3%BAnico-ff2d91?style=for-the-badge&labelColor=070b16)
 ![offline + firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
 ![OpenNP integrado](https://img.shields.io/badge/OpenNP-integrado-ff2d91?style=for-the-badge&labelColor=070b16)
@@ -13,7 +13,7 @@
 
 **Instalador offline + firewall de atualizações para PS5** — um único executável (core Go) com a mesma experiência em Windows, Linux, macOS, Android (Termux/APK) e outros aparelhos, mais o mini-hub comunitário **OpenNP (Play-Mesh)** integrado, o **Hive Proxy** (colmeia fechada por omissão), o script de gateway Linux e exportações de firewall para routers e TV LG.
 
-> **Escopo:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (cadeia HenKatio, `JB-Henkatio/V1.0`, embutida no binário). Só para consolas que sejam tuas. Não atualizes o firmware da PS5.
+> **Escopo:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23 / 14.40 / 14.42** (cadeia HenKatio, `JB-Henkatio/V1.0`, embutida no binário). Só para consolas que sejam tuas. Não atualizes o firmware da PS5.
 
 **Apoia o projeto:** se o Ph5ve ou o OpenNP te são úteis, podes ajudar a pagar servidores e hardware de teste em [ko-fi.com/skydoy](https://ko-fi.com/skydoy).
 
@@ -47,7 +47,7 @@
 
 ### Suporte de firmware
 
-- A cadeia HenKatio embutida suporta **apenas PS5 14.00, 14.10, 14.20, 14.22 e 14.23** (`SUPPORTED_FIRMWARES` em `JB-Henkatio/src/firmware/supported.js`; offsets e calibração só existem para estas). Em qualquer outro firmware regista "Firmware X is not supported by HenKatio", define o estado "Unsupported firmware" e aborta a cadeia.
+- A cadeia HenKatio embutida suporta **PS5 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 e 14.42** (`SUPPORTED_FIRMWARES` em `JB-Henkatio/src/firmware/supported.js`; offsets e calibração só existem para estas — 14.40/14.42 foram adicionadas e testadas pela equipa). Em qualquer outro firmware regista "Firmware X is not supported by HenKatio", define o estado "Unsupported firmware" e aborta a cadeia.
 - **13.60 não é suportado pelo HenKatio.** Em 13.60 o resto do Ph5ve continua a funcionar — desvio de DNS, host HTTPS, firewall de atualizações, Hive Proxy, OpenNP e exportação LG TV — e `-jb-dir` pode servir uma página de host 13.60 externa.
 - Detalhes: [`docs/COMPATIBILITY.pt.md`](docs/COMPATIBILITY.pt.md).
 

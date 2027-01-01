@@ -163,7 +163,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	var siteFS fs.FS
 	var siteHandler http.Handler
 	var site *web.Site
-	siteLabel := "built-in HenKatio (PS5 14.00–14.23)"
+	siteLabel := "built-in HenKatio (PS5 14.00–14.42)"
 	if cfg.JBUrl != "" {
 		u, perr := url.Parse(cfg.JBUrl)
 		if perr != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {

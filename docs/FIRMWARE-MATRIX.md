@@ -3,7 +3,7 @@
 **English** · [Português](FIRMWARE-MATRIX.pt.md) · [Deutsch](FIRMWARE-MATRIX.de.md)
 ## The honest answer
 
-**HenKatio's embedded chain runs only on PS5 14.00, 14.10, 14.20, 14.22 and 14.23.**
+**HenKatio's embedded chain runs on PS5 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42.**
 Editing a list does not make it run on any other firmware: every PS5 firmware has
 different kernel and WebKit offsets and its own exploits, so adding a name to
 `SUPPORTED_FIRMWARES` without matching offset/calibration files and a real chain
@@ -18,11 +18,11 @@ the 72 `Repos/kstuff-ng/src/core/offsets/*.h` headers, 1.00 to 14.23).
 
 | Firmware | HenKatio embedded | How to use with Ph5ve |
 |---|---|---|
-| 14.00, 14.10, 14.20, 14.22, 14.23 | **Yes** | Embedded page (default). Optional `-jb-dir <folder-per-version>` only to override with your own host page. |
+| 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42 | **Yes** | Embedded page (default). 14.40/14.42 added and tested by the team (offsets/calibration in `JB-Henkatio/V1.0`, not in the kstuff-ng headers). Optional `-jb-dir <folder-per-version>` only to override with your own host page. |
 | 7.00–13.60 (e.g. 7.00, 9.00, 10.01, 11.00, 12.70, 13.60) | No | `-jb-dir <folder-per-version>` (e.g. `jb/13.60/index.html`), or a `-jb-dir` single folder, or `-jb-url <url>` with your own host page. Relapse is listed for PS5 7.00–13.60 in `Research/repos-web-summary.md` (not bundled, not verified in this repo). |
 | 3.00–6.50 (e.g. 3.00, 4.03, 5.50, 6.50) | No | `-jb-dir <folder-per-version>`, `-jb-dir <single folder>` or `-jb-url <url>`. kstuff-ng headers exist; wobkot is listed for PS5 3.00–13.60 in `Research/repos-web-summary.md` (not bundled, not verified in this repo). |
 | 1.00–2.70 (e.g. 1.00, 2.00, 2.70) | No | `-jb-dir <folder-per-version>`, `-jb-dir <single folder>` or `-jb-url <url>`. Only kstuff-ng offset headers are evidenced; no public chain for these is named in `Research/repos-web-summary.md` (not verified in this repo). |
-| 14.40 and newer | No | Not enumerated in this repo (`compat/firmwares.json` stops at 14.23; kstuff-ng headers end at `14_23.h`); not verified in this repo. Use `-jb-dir` or `-jb-url` once you hold a chain. |
+| 14.24–14.39, 14.41, 14.43 and newer | No | Not enumerated in this repo (kstuff-ng headers end at `14_23.h`); not verified in this repo. Use `-jb-dir` or `-jb-url` once you hold a chain. |
 ## Per-firmware routing
 
 The new package `core/internal/fwrouter` serves a different static folder per PS5
@@ -46,7 +46,7 @@ ph5ve -jb-dir ./jb
 - Versions must match `^\d+\.\d+$`; values such as `../../etc` are rejected.
 ## Evidence sources
 
-- `JB-Henkatio/V1.0/src/firmware/supported.js`: `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23']`.
+- `JB-Henkatio/V1.0/src/firmware/supported.js`: `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']`.
 - `JB-Henkatio/V1.0/src/firmware/offsets/` and `calibration/`: files exist only for those five
   versions (mirrored in `core/internal/webroot/assets/jb/src/firmware/`).
 - `JB-Henkatio/V1.0/src/main.js` (~lines 84–98): loads `supported.js` and aborts other firmwares.

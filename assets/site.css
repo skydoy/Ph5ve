@@ -1,6 +1,6 @@
 :root { --cyan:#21d9f3; --pink:#ff2d91; --bg:#070b16; --panel:#0b1120; --line:#183449; --text:#eaf3ff; --muted:#8190aa; --green:#64f5a6; --amber:#ffc857; }
 * { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
+html { scroll-behavior:smooth; scroll-padding-top:63px; } /* height of the sticky header */
 body { margin:0; background:
     radial-gradient(ellipse at 10% 0%, #30102b66, transparent 42%),
     radial-gradient(ellipse at 92% 8%, #063c4b66, transparent 44%),
@@ -16,8 +16,8 @@ header.top .wrap { display:flex; align-items:center; justify-content:space-betwe
 .brand { display:flex; align-items:center; gap:10px; font-weight:900; font-size:21px; letter-spacing:.2px; }
 .brand img { width:34px; height:34px; border-radius:9px; }
 .brand b { color:var(--cyan); } .brand i { color:var(--pink); font-style:normal; }
-nav { display:flex; gap:14px; flex-wrap:wrap; font-size:13px; font-weight:600; }
-nav a { color:var(--muted); } nav a:hover { color:var(--cyan); text-decoration:none; }
+nav { display:flex; gap:6px 26px; flex-wrap:wrap; font-size:15px; font-weight:600; }
+nav a { color:var(--muted); white-space:nowrap; } nav a:hover { color:var(--cyan); text-decoration:none; }
 .langs { display:flex; gap:6px; font-size:12px; }
 .langs a { border:1px solid var(--line); border-radius:999px; padding:3px 9px; color:var(--muted); }
 .langs a.on { color:var(--cyan); border-color:var(--cyan); }
@@ -57,7 +57,7 @@ footer .wrap { display:flex; justify-content:space-between; gap:12px; flex-wrap:
 .card ol { margin:6px 0 0; padding-left:20px; color:var(--muted); font-size:13.5px; } .card li { margin:5px 0; } .card li b { color:var(--text); }
 .adv { border:1px solid var(--line); border-radius:14px; padding:0 18px; margin-top:26px; } .adv[open] { padding-bottom:18px; }
 .adv summary { padding:16px 0; font-size:17px; font-weight:700; cursor:pointer; } .adv .wrap { padding:0; }
-@media (max-width:640px) { header.top .wrap { height:auto; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; } nav { order:1; width:100%; } }
+@media (max-width:840px) { html { scroll-padding-top:120px; } header.top .wrap { height:auto; flex-wrap:wrap; padding-top:8px; padding-bottom:8px; } nav { order:1; width:100%; gap:6px 20px; } }
 .card .os { display:block; width:34px; height:34px; margin-bottom:10px; }
 .stats { margin-top:22px; } .stats b { display:block; font-size:32px; line-height:1.2; color:var(--cyan); } .stats span { color:var(--muted); font-size:14px; }
 .hero p.note { font-size:13px; margin-top:10px; }

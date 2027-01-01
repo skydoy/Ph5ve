@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve</title>
+<style>
+:root { color-scheme:dark; --bg:#070b16; --panel:#0c1322; --row:#102438; --line:#1b3a52; --text:#eaf3ff; --muted:#9fb0cb;
+  --cyan:#21d9f3; --pink:#ff2d91; --green:#64f5a6; --amber:#ffc857; --red:#ff6f8f; --mono:ui-monospace,Consolas,monospace; }
+* { box-sizing:border-box; min-width:0; }
+[hidden] { display:none !important; }
+body { margin:0; min-height:100vh; color:var(--text); font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(ellipse at 0% 0%,#4a1440,transparent 46%),radial-gradient(ellipse at 100% 100%,#07506299,transparent 52%),var(--bg);
+  background-attachment:fixed; }
+.wrap { max-width:1120px; margin:0 auto; padding-inline:20px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:22px; }
+.brand { display:flex; align-items:center; gap:12px; font-size:26px; font-weight:900; }
+.brand b { color:var(--cyan); } .brand i { color:var(--pink); font-style:normal; }
+main { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px; padding-bottom:48px; }
+.card { background:#0c1322e6; border:1px solid var(--line); border-radius:18px; padding:24px; }
+.wide { grid-column:1/-1; }
+h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.08; margin:0 0 8px; text-wrap:balance; }
+h2 { font-size:21px; margin:0 0 14px; } h3 { font-size:17px; margin:24px 0 8px; }
+p { margin:0; } .muted { color:var(--muted); } .small { font-size:14px; }
+.badge { display:inline-flex; align-items:center; gap:10px; font-weight:700; margin-bottom:14px; }
+.dot { width:13px; height:13px; border-radius:50%; background:#5b6a84; flex:none; }
+.ok .dot { background:var(--green); } .warn .dot { background:var(--amber); } .bad .dot { background:var(--red); }
+.ok .state { color:var(--green); } .warn .state { color:var(--amber); } .bad .state { color:var(--red); }
+.ip { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--row); border-radius:12px; padding:14px 16px; margin:20px 0; }
+.ip strong { display:block; font:800 clamp(24px,4vw,34px)/1.2 var(--mono); color:var(--cyan); overflow-wrap:anywhere; }
+.steps, .rows { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.steps li { display:flex; gap:12px; align-items:flex-start; }
+.steps .n { width:28px; height:28px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; flex:none; font-weight:700; font-size:14px; }
+.steps .now .n { border-color:var(--cyan); color:var(--cyan); } .steps .done .n { background:var(--green); border-color:var(--green); color:#04140b; }
+.rows li { display:flex; align-items:center; gap:14px; background:var(--row); border-radius:12px; padding:12px 16px; }
+.rows .t { flex:1; } .rows strong { display:block; } .state { font-weight:700; text-align:right; }
+button, .btn { font:inherit; font-weight:700; min-height:44px; padding:8px 16px; border-radius:11px; border:1px solid var(--line); background:var(--row);
+  color:var(--text); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+button:hover, .btn:hover, button[aria-pressed=true] { border-color:var(--cyan); color:var(--cyan); }
+.main { background:var(--cyan); border-color:var(--cyan); color:#04141a; } .main:hover { color:#04141a; filter:brightness(1.1); }
+:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
+.bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+input[type=text], input[type=file] { font:16px var(--mono); color:var(--text); background:#070d19; border:1px solid var(--line); border-radius:11px; min-height:44px; padding:8px 12px; flex:1 1 220px; max-width:100%; }
+::file-selector-button { font:700 15px system-ui,"Segoe UI",Arial,sans-serif; color:var(--text); background:var(--row); border:1px solid var(--line); border-radius:8px; padding:3px 12px; margin-right:10px; cursor:pointer; }
+.switch { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:700; }
+.switch input { appearance:none; margin:0; width:54px; height:30px; flex:none; border-radius:999px; border:1px solid #5b6a84; background:var(--row); cursor:pointer; transition:background .15s; }
+.switch input::before { content:""; display:block; width:22px; height:22px; margin:3px; border-radius:50%; background:var(--muted); transition:transform .15s; }
+.switch input:checked { background:var(--cyan); border-color:var(--cyan); } .switch input:checked::before { background:#04141a; transform:translateX(24px); }
+@media (prefers-reduced-motion:reduce) { .switch input, .switch input::before { transition:none; } }
+.nums { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+.nums div { background:var(--row); border-radius:12px; padding:10px 14px; color:var(--muted); font-size:14px; } .nums b { display:block; font-size:24px; color:var(--text); }
+pre { margin:0; height:240px; overflow:auto; background:#050a14; border:1px solid var(--line); border-radius:12px; padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.5 var(--mono); color:#b9c8e2; }
+.scroll { overflow-x:auto; margin-top:12px; } table { border-collapse:collapse; width:100%; font:13px var(--mono); } td { padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+@media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); } .card { padding:18px; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 512 512" width="42" height="42" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient></defs><path d="M256 50 L434 153 V359 L256 462 L78 359 V153 Z" fill="#0b1120" stroke="url(#pg)" stroke-width="26" stroke-linejoin="round"/><text x="256" y="336" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="230" fill="url(#pg)">5</text></svg>
+    <span><b>Ph</b><i>5</i><b>ve</b></span>
+  </div>
+  <label class="switch"><input type="checkbox" role="switch" id="geek"> Geek mode</label>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div id="overall" class="badge"><span class="dot"></span><span class="state" id="overall-text">Starting</span></div>
+    <div aria-live="polite"><h1 id="title">Starting Ph5ve</h1><p class="muted" id="sub"></p></div>
+    <div class="ip">
+      <div><span class="muted small">Type this on your PS5 as Primary DNS</span><strong id="ip">...</strong></div>
+      <button id="copy">Copy</button>
+    </div>
+    <ol class="steps" id="steps">
+      <li><span class="n">1</span><div>On the PS5, open <b>Settings, Network, Set Up Internet Connection</b> and edit your connection.</div></li>
+      <li><span class="n">2</span><div>Set <b>Primary DNS</b> to the number above, leave <b>Secondary DNS</b> empty, and save.</div></li>
+      <li><span class="n">3</span><div>Open <b>Settings, User's Guide</b>. The page opens by itself.</div></li>
+    </ol>
+    <p class="muted small" style="margin-top:20px">Only for consoles you own. Don't update the PS5 system software.</p>
+    <p class="muted small" id="other-ips" style="margin-top:6px"></p>
+  </section>
+
+  <section class="card">
+    <h2>What's running</h2>
+    <ul class="rows" id="services"></ul>
+  </section>
+
+  <section class="card wide" id="payload-card" hidden>
+    <h2>Send a file to the PS5</h2>
+    <p class="muted" style="margin-bottom:14px">Works after the jailbreak, while the PS5 is waiting for a file.</p>
+    <div class="bar" style="margin-bottom:14px"><label for="payload-ip">PS5 IP address</label><input type="text" id="payload-ip" inputmode="decimal" placeholder="192.168.1.60"></div>
+    <ul class="rows" id="payloads"></ul>
+    <div class="bar" style="margin-top:14px"><input type="file" id="payload-file" aria-label="File to add" accept=".elf,.bin,.dat,.txt,.json,.png,.jpg,.jpeg,.svg,.css,.js,.mjs"><button id="payload-add">Add file</button></div>
+    <p id="payload-msg" role="status" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card wide geek" id="proxy-card" hidden>
+    <h2>PS5 traffic filter (Hive Proxy)</h2>
+    <div class="bar"><button id="px-closed">Block everything</button><button id="px-open">Allow all except blocklist</button></div>
+    <p class="muted small" style="margin:12px 0">PS5 proxy server: <span id="px-addr"></span></p>
+    <div class="nums" id="px-nums"></div>
+    <h3>Always allowed</h3>
+    <ul class="rows" id="px-allow"></ul>
+    <div class="bar" style="margin-top:10px"><input type="text" id="px-host" aria-label="Address to allow" placeholder="example.com"><button id="px-add">Allow</button></div>
+    <p id="px-msg" role="status"></p>
+    <div class="scroll"><table><tbody id="px-flows"></tbody></table></div>
+  </section>
+
+  <section class="card wide geek">
+    <h2>Details</h2>
+    <div class="nums" id="nums"></div>
+    <div class="scroll"><table><tbody id="addrs"></tbody></table></div>
+    <h3>Live log</h3>
+    <pre id="logs" tabindex="0">(no logs yet)</pre>
+    <h3>Block updates on your router too</h3>
+    <div class="bar">
+      <a class="btn" href="/api/export/dnsmasq.conf" download>dnsmasq</a>
+      <a class="btn" href="/api/export/adguard-home.txt" download>AdGuard Home</a>
+      <a class="btn" href="/api/export/hosts.txt" download>Pi-hole / hosts</a>
+      <a class="btn" href="/api/export/lg-tv-hosts.txt" download>LG TV</a>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var online = false, seen = {};
+
+  // Everything that comes from the server goes in as text, never as markup.
+  function el(tag, props) {
+    var n = Object.assign(document.createElement(tag), props || {});
+    for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) n.append(arguments[i]);
+    return n;
+  }
+  // Redraw only on change, so the 2 s refresh does not steal focus from buttons.
+  function draw(id, data, make) {
+    var key = JSON.stringify(data);
+    if (seen[id] === key) return;
+    seen[id] = key;
+    $(id).replaceChildren.apply($(id), data.map(make));
+  }
+  function setText(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+  async function call(path, opts) {
+    var r = await fetch(path, opts), d = await r.json().catch(function () { return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || "error " + r.status);
+    return d;
+  }
+  function post(path, body) {
+    return call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  function uptime(s) {
+    return s < 60 ? s + "s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + "h " + Math.floor(s % 3600 / 60) + "min";
+  }
+  function num(d) { return el("div", {}, el("b", { textContent: d[1] }), d[0]); }
+
+  function services(s) {
+    var list = s.blocklists || [], updates = list.includes("updates") || list.includes("all"), off = s.mode === "offline";
+    var px = s.proxy && s.proxy.stats;
+    return [
+      s.dns_addr ? ["ok", "PS5 connection", "Guides the PS5 to this computer", "Running"]
+                 : ["bad", "PS5 connection", "The PS5 can't find this computer", "Off"],
+      s.https_addr ? ["ok", "Jailbreak page", "Opens from User's Guide on the PS5", "Running"]
+                   : ["bad", "Jailbreak page", "The PS5 has no page to open", "Off"],
+      s.dns_addr && (updates || off) ? ["ok", "Update blocker", "Stops PS5 system updates", "Blocking"]
+                                     : ["bad", "Update blocker", "System updates are not blocked", "Off"],
+      off ? ["", "Internet on the PS5", "The PS5 only talks to this computer", "Off"]
+          : ["ok", "Internet on the PS5", "Online, with updates blocked as shown above", "On"],
+      s.np ? ["ok", "OpenNP", s.np.online + " online, " + s.np.rooms + (s.np.rooms === 1 ? " lobby" : " lobbies"), "Running", "/np/"]
+           : ["", "OpenNP", "Community network", "Off"],
+      px ? ["ok", "Traffic filter", "Only used if you set a proxy on the PS5", px.mode === "open" ? "Allowing" : "Blocking"]
+         : ["", "Traffic filter", "Optional", "Off"]
+    ];
+  }
+
+  function render(s) {
+    var rows = services(s), broken = rows.filter(function (r) { return r[0] === "bad"; });
+    // ps5_seen is any DNS query; only the User's Guide address proves the page was asked for.
+    var step = s.jb_served ? 3 : s.ps5_seen ? 2 : 0;
+    $("overall").className = "badge " + (broken.length ? "bad" : "ok");
+    setText("overall-text", broken.length ? "Needs attention" : "Everything is running");
+    setText("title", broken.length ? broken[0][1] + " is off" : step === 3 ? "The page opened on your PS5" : step ? "Your PS5 is connected" : "Waiting for your PS5");
+    setText("sub", broken.length ? broken[0][2] + ". Close Ph5ve and start it again."
+      : step === 3 ? "Follow what it says on the TV. If it stops, close User's Guide and open it again."
+      : step ? "Now open User's Guide on the PS5." : "Follow the three steps below.");
+    setText("ip", s.ip);
+    setText("other-ips", (s.ips || []).length > 1 ? "Not working? Try " + s.ips.filter(function (i) { return i !== s.ip; }).join(" or ") + " instead." : "");
+    Array.from($("steps").children).forEach(function (li, i) {
+      var c = i < step ? "done" : i === step ? "now" : "";
+      if (li.className !== c) { li.className = c; li.firstElementChild.textContent = c === "done" ? "✓" : i + 1; }
+    });
+    draw("services", rows, function (r) {
+      return el("li", { className: r[0] }, el("span", { className: "dot" }),
+        el("div", { className: "t" }, el("strong", { textContent: r[1] }), el("span", { className: "muted small", textContent: r[2] })),
+        r[4] ? el("a", { className: "btn", href: r[4], target: "_blank", rel: "noopener", textContent: "Open" }) : null,
+        el("span", { className: "state", textContent: r[3] }));
+    });
+
+    $("payload-card").hidden = !s.payload;
+    if (s.payload) {
+      var files = (s.payload.payloads || []).slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      draw("payloads", files, function (p) {
+        return el("li", {}, el("div", { className: "t" }, el("strong", { textContent: p.name }), el("span", { className: "muted small", textContent: Math.ceil((p.size || 0) / 1024) + " KB" })),
+          el("button", { className: "main", textContent: "Send", onclick: function () { send(p.name); } }),
+          el("button", { textContent: "Remove", onclick: function (e) { remove(p.name, e.currentTarget); } }));
+      });
+    }
+
+    var geek = $("geek").checked;
+    document.querySelectorAll(".geek").forEach(function (n) { n.hidden = !geek; });
+    $("proxy-card").hidden = !geek || !s.proxy;
+    if (!geek) return;
+    if (s.proxy) {
+      var px = s.proxy.stats;
+      $("px-closed").setAttribute("aria-pressed", px.mode !== "open");
+      $("px-open").setAttribute("aria-pressed", px.mode === "open");
+      setText("px-addr", s.proxy_addr || "");
+      draw("px-nums", [["Connections", px.total], ["Allowed", px.allowed], ["Blocked", px.blocked], ["Active now", px.active]], num);
+      draw("px-allow", s.proxy.allowlist || [], function (h) {
+        return el("li", {}, el("span", { className: "t", textContent: h }), el("button", { textContent: "Remove", onclick: function () { proxy("remove", { host: h }); } }));
+      });
+      draw("px-flows", (s.proxy.flows || []).map(function (f) { return [f.start, f.verdict, f.host + ":" + f.port, f.reason]; }), line);
+    }
+    draw("nums", [["DNS requests", s.dns.queries], ["Guide opened", s.dns.hijacked], ["Blocked", s.dns.blocked], ["Forwarded", s.dns.forwarded], ["Page requests", s.web.requests], ["Running for", uptime(s.uptime_seconds)]], num);
+    draw("addrs", [["Version", s.version], ["Mode", s.mode_label], ["DNS", s.dns_addr || "off"], ["HTTPS", s.https_addr || "off"], ["HTTP redirect", s.http_addr || "off"], ["Panel", s.admin_addr], ["Blocklists", (s.blocklists || []).join(", ")]], line);
+  }
+  function line(cells) {
+    var tr = el("tr");
+    cells.forEach(function (c) { tr.append(el("td", { textContent: c })); });
+    return tr;
+  }
+
+  async function tick() {
+    try {
+      render(await call("/api/status", { cache: "no-store" }));
+      online = true;
+      if ($("geek").checked) {
+        var l = await call("/api/logs?n=120", { cache: "no-store" });
+        var text = (l.entries || []).map(function (e) { return e.time + " [" + e.source + "] " + e.message; }).join("\n");
+        if (text && text !== $("logs").textContent) { $("logs").textContent = text; $("logs").scrollTop = $("logs").scrollHeight; }
+      }
+    } catch (err) {
+      $("overall").className = "badge bad";
+      setText("overall-text", "Not running");
+      setText("title", online ? "Ph5ve stopped" : "Ph5ve is not answering");
+      setText("sub", "Start Ph5ve again on this computer. This page comes back by itself.");
+      draw("services", [], String);
+    }
+  }
+
+  function say(id, p, done) {
+    return p.then(function (d) { setText(id, done(d)); return tick(); }, function (e) { setText(id, "That didn't work: " + e.message); });
+  }
+  function proxy(what, body) { return say("px-msg", post("/api/proxy/" + what, body), function () { return ""; }); }
+  function send(name) {
+    var ip = $("payload-ip").value.trim();
+    if (!ip) { setText("payload-msg", "Type the PS5 IP address first."); $("payload-ip").focus(); return; }
+    setText("payload-msg", "Sending " + name + "...");
+    say("payload-msg", post("/api/payloads/send", { name: name, ip: ip }).catch(function (e) {
+      throw /^error connecting/.test(e.message) ? new Error("the PS5 is not waiting for a file at " + ip + ". Check the address and open the jailbreak again.") : e;
+    }), function () { return name + " was sent to the PS5."; });
+  }
+  function remove(name, btn) {
+    if (btn.textContent === "Remove") { btn.textContent = "Remove for good?"; btn.onblur = function () { btn.textContent = "Remove"; }; return; }
+    say("payload-msg", call("/api/payloads?name=" + encodeURIComponent(name), { method: "DELETE" }), function () { return name + " was removed."; });
+  }
+
+  $("payload-add").onclick = function () {
+    var f = $("payload-file").files[0];
+    if (!f) { setText("payload-msg", "Choose a file first."); return; }
+    var body = new FormData();
+    body.append("payload", f);
+    say("payload-msg", call("/api/payloads", { method: "POST", body: body }), function (d) { $("payload-file").value = ""; return d.name + " was added."; });
+  };
+  $("px-closed").onclick = function () { proxy("mode", { mode: "closed" }); };
+  $("px-open").onclick = function () { proxy("mode", { mode: "open" }); };
+  $("px-add").onclick = function () {
+    var h = $("px-host").value.trim();
+    if (h) proxy("allow", { host: h }).then(function () { $("px-host").value = ""; });
+  };
+  // The clipboard only exists on localhost or HTTPS, not when opened by IP.
+  $("copy").hidden = !navigator.clipboard;
+  $("copy").onclick = function () {
+    navigator.clipboard.writeText($("ip").textContent).then(function () {
+      $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500);
+    }, function () {});
+  };
+  try { $("geek").checked = localStorage.getItem("geek") === "1"; } catch (e) {}
+  $("geek").onchange = function () {
+    try { localStorage.setItem("geek", this.checked ? "1" : "0"); } catch (e) {}
+    tick();
+  };
+  tick();
+  setInterval(tick, 2000);
+})();
+</script>
+</body>
+</html>

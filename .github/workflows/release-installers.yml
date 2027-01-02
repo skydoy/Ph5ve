@@ -63,10 +63,14 @@ jobs:
         run: gh release upload "$TAG" dist/installers/Ph5ve-Setup-*.exe --clobber
 
   macos:
-    runs-on: macos-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       matrix:
-        arch: [amd64, arm64]
+        include:
+          - arch: amd64
+            runner: macos-13      # Intel runner: native amd64 build (no CGO cross-compile)
+          - arch: arm64
+            runner: macos-latest  # Apple-silicon runner: native arm64 build
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -76,10 +80,8 @@ jobs:
       - name: Build tray
         run: |
           VER="${TAG#v}"
-          CC="clang"
-          if [ "${{ matrix.arch }}" = "amd64" ]; then CC="clang -arch x86_64"; fi
           cd core
-          CGO_ENABLED=1 GOOS=darwin GOARCH=${{ matrix.arch }} CC="$CC" \
+          CGO_ENABLED=1 GOOS=darwin GOARCH=${{ matrix.arch }} \
             go build -trimpath -ldflags "-s -w -X main.version=$VER" \
             -o ../dist/darwin-${{ matrix.arch }}/ph5ve-tray ./cmd/ph5ve-tray
       - name: Fetch daemon from the release

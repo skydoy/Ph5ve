@@ -47,6 +47,9 @@ type Payload struct {
 	Version string `json:"version,omitempty"`
 	Date    string `json:"date,omitempty"`
 	Folder  string `json:"folder,omitempty"`
+	// Source is where the payload came from (e.g. owner/repo on GitHub); the
+	// panel shows it next to the payload.
+	Source string `json:"source,omitempty"`
 }
 
 // meta holds the manifest fields for one payload (payloads.json).
@@ -55,6 +58,7 @@ type meta struct {
 	Date    string `json:"date,omitempty"`
 	Folder  string `json:"folder,omitempty"`
 	Note    string `json:"note,omitempty"`
+	Source  string `json:"source,omitempty"`
 }
 
 // manifestName is the optional file, in filesDir, that adds version/date/
@@ -90,6 +94,7 @@ func New(filesDir string) *PayloadManager {
 		httpClient:  &http.Client{Timeout: 60 * time.Second},
 	}
 	pm.ensureDir()
+	pm.installBuiltin()
 	pm.scanDir()
 	return pm
 }
@@ -170,6 +175,7 @@ func (pm *PayloadManager) scanDir() {
 		pm.log.Add("PAYLOAD", "info", "payload scanned: %s (%d bytes)", p.Name, p.Size)
 	}
 	pm.applyManifestLocked()
+	pm.stampBuiltinLocked()
 }
 
 // applyManifestLocked reads the optional payloads.json manifest and copies
@@ -191,6 +197,9 @@ func (pm *PayloadManager) applyManifestLocked() {
 			continue
 		}
 		p.Version, p.Date, p.Folder = md.Version, md.Date, md.Folder
+		if md.Source != "" {
+			p.Source = md.Source
+		}
 		if md.Note != "" && p.Note == "" {
 			p.Note = md.Note
 		}
@@ -451,6 +460,9 @@ func (pm *PayloadManager) Snapshot() map[string]any {
 		if p.Folder != "" {
 			item["folder"] = p.Folder
 		}
+		if p.Source != "" {
+			item["source"] = p.Source
+		}
 		if p.Note != "" {
 			item["note"] = p.Note
 		}
@@ -558,6 +570,31 @@ func (pm *PayloadManager) Handler(mux *http.ServeMux) {
 			return
 		}
 		name, err := pm.AddFromCatalog(in.ID)
+		if err != nil {
+			status := 502
+			if errors.Is(err, ErrInvalidSend) {
+				status = 400
+			}
+			writeJSONStatus(w, status, map[string]any{"ok": false, "error": err.Error()})
+			return
+		}
+		writeJSONStatus(w, 200, map[string]any{"ok": true, "name": name})
+	})
+
+	// Add straight from a GitHub link (fetch + verify + add, no review).
+	mux.HandleFunc("/api/payloads/github", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSONStatus(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+			return
+		}
+		var in struct {
+			URL string `json:"url"`
+		}
+		if json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&in) != nil {
+			writeJSONStatus(w, 400, map[string]string{"error": "use POST {\"url\":\"github.com/...\"}"})
+			return
+		}
+		name, err := pm.AddFromGitHub(in.URL)
 		if err != nil {
 			status := 502
 			if errors.Is(err, ErrInvalidSend) {

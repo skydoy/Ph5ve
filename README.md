@@ -1,6 +1,6 @@
 ![Ph5ve - o hive da PS5 - instalador offline + firewall](assets/banner.svg)
 
-![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.23-21d9f3?style=for-the-badge&labelColor=070b16)
+![PS5 firmware](https://img.shields.io/badge/PS5-14.00--14.42-21d9f3?style=for-the-badge&labelColor=070b16)
 ![single executable](https://img.shields.io/badge/executable-single-ff2d91?style=for-the-badge&labelColor=070b16)
 ![offline + firewall](https://img.shields.io/badge/offline-%2B%20firewall-21d9f3?style=for-the-badge&labelColor=070b16)
 ![OpenNP built in](https://img.shields.io/badge/OpenNP-built%20in-ff2d91?style=for-the-badge&labelColor=070b16)
@@ -13,7 +13,7 @@
 
 **Offline installer + firmware-update firewall for PS5** — a single executable (Go core) with the same experience on Windows, Linux, macOS and Android (Termux/APK), plus the integrated community mini-hub **OpenNP (Play-Mesh)**, the **Hive Proxy** (closed hive by default), the Linux gateway script and firewall exports for routers and LG TVs.
 
-> **Scope:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23** (HenKatio chain, `JB-Henkatio/V1.0`, embedded in the binary). Only for consoles you own. Do not update your PS5 firmware.
+> **Scope:** PS5 firmware **14.00 / 14.10 / 14.20 / 14.22 / 14.23 / 14.40 / 14.42** (HenKatio chain, `JB-Henkatio/V1.0`, embedded in the binary). Only for consoles you own. Do not update your PS5 firmware.
 
 Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.github.io/Ph5ve/** · License: MIT · Team: Skydoy & KernelKatio.
 
@@ -49,7 +49,7 @@ Repo: **https://github.com/skydoy/Ph5ve** · Project page: **https://skydoy.gith
 
 ### Firmware support
 
-- The embedded HenKatio chain supports **only PS5 14.00, 14.10, 14.20, 14.22 and 14.23** (`SUPPORTED_FIRMWARES` in `JB-Henkatio/src/firmware/supported.js`; offsets and calibration exist only for these). On any other firmware it logs "Firmware X is not supported by HenKatio", sets status "Unsupported firmware" and aborts the chain.
+- The embedded HenKatio chain supports **PS5 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42** (`SUPPORTED_FIRMWARES` in `JB-Henkatio/src/firmware/supported.js`; offsets and calibration exist only for these — 14.40/14.42 were added and tested by the team). On any other firmware it logs "Firmware X is not supported by HenKatio", sets status "Unsupported firmware" and aborts the chain.
 - **13.60 is not supported by HenKatio.** On 13.60 the rest of Ph5ve still works — DNS hijack, HTTPS host, update firewall, Hive Proxy, OpenNP and LG TV export — and `-jb-dir` can serve an external 13.60 host page.
 - Details: [`docs/COMPATIBILITY.md`](docs/COMPATIBILITY.md).
 

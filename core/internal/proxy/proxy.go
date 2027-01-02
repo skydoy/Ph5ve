@@ -313,6 +313,15 @@ func (s *Server) AddAllow(raw string) error {
 	return nil
 }
 
+// SetBlock replaces the blocklist at runtime (panel settings). The list is
+// copied so the caller may reuse its slice.
+func (s *Server) SetBlock(list []string) {
+	cp := append([]string(nil), list...)
+	s.mu.Lock()
+	s.block = cp
+	s.mu.Unlock()
+}
+
 // RemoveAllow removes an allowlist entry.
 func (s *Server) RemoveAllow(raw string) bool {
 	e := normalizeEntry(raw)

@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ph5ve</title>
+<style>
+:root { color-scheme:dark; --bg:#070b16; --panel:#0c1322; --row:#102438; --line:#1b3a52; --text:#eaf3ff; --muted:#9fb0cb;
+  --cyan:#21d9f3; --pink:#ff2d91; --green:#64f5a6; --amber:#ffc857; --red:#ff6f8f; --mono:ui-monospace,Consolas,monospace; }
+* { box-sizing:border-box; min-width:0; }
+[hidden] { display:none !important; }
+body { margin:0; min-height:100vh; color:var(--text); font:16px/1.5 system-ui,"Segoe UI",Arial,sans-serif;
+  background:radial-gradient(ellipse at 0% 0%,#4a1440,transparent 46%),radial-gradient(ellipse at 100% 100%,#07506299,transparent 52%),var(--bg);
+  background-attachment:fixed; }
+.wrap { max-width:1120px; margin:0 auto; padding-inline:20px; }
+header { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-block:22px; }
+.brand { display:flex; align-items:center; gap:12px; font-size:26px; font-weight:900; }
+.brand b { color:var(--cyan); } .brand i { color:var(--pink); font-style:normal; }
+footer { max-width:1120px; margin:0 auto; padding:18px 20px 40px; color:var(--muted); font-size:13px; }
+main { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:18px; align-items:start; padding-bottom:48px; }
+.card { background:#0c1322e6; border:1px solid var(--line); border-radius:18px; padding:24px; }
+.wide { grid-column:1/-1; }
+h1 { font-size:clamp(28px,4.4vw,42px); line-height:1.08; margin:0 0 8px; text-wrap:balance; }
+h2 { font-size:21px; margin:0 0 14px; } h3 { font-size:17px; margin:24px 0 8px; }
+p { margin:0; } .muted { color:var(--muted); } .small { font-size:14px; }
+.badge { display:inline-flex; align-items:center; gap:10px; font-weight:700; margin-bottom:14px; }
+.dot { width:13px; height:13px; border-radius:50%; background:#5b6a84; flex:none; }
+.ok .dot { background:var(--green); } .warn .dot { background:var(--amber); } .bad .dot { background:var(--red); }
+.ok .state { color:var(--green); } .warn .state { color:var(--amber); } .bad .state { color:var(--red); }
+.ip { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:var(--row); border-radius:12px; padding:14px 16px; margin:20px 0; }
+.ip strong { display:block; font:800 clamp(24px,4vw,34px)/1.2 var(--mono); color:var(--cyan); overflow-wrap:anywhere; }
+.steps, .rows { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.steps li { display:flex; gap:12px; align-items:flex-start; }
+.steps .n { width:28px; height:28px; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; flex:none; font-weight:700; font-size:14px; }
+.steps .now .n { border-color:var(--cyan); color:var(--cyan); } .steps .done .n { background:var(--green); border-color:var(--green); color:#04140b; }
+.rows li { display:flex; align-items:center; gap:14px; background:var(--row); border-radius:12px; padding:12px 16px; }
+.rows .t { flex:1; } .rows strong { display:block; } .state { font-weight:700; text-align:right; }
+button, .btn { font:inherit; font-weight:700; min-height:44px; padding:8px 18px; border-radius:999px; border:1px solid var(--line); background:var(--row);
+  color:var(--text); cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; }
+button:hover, .btn:hover, button[aria-pressed=true] { border-color:var(--cyan); color:var(--cyan); }
+.main { background:var(--cyan); border-color:var(--cyan); color:#04141a; } .main:hover { color:#04141a; filter:brightness(1.1); }
+:focus-visible { outline:3px solid var(--cyan); outline-offset:2px; }
+.bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+input[type=text], input[type=file] { font:16px var(--mono); color:var(--text); background:#070d19; border:1px solid var(--line); border-radius:11px; min-height:44px; padding:8px 12px; flex:1 1 220px; max-width:100%; }
+::file-selector-button { font:700 15px system-ui,"Segoe UI",Arial,sans-serif; color:var(--text); background:var(--row); border:1px solid var(--line); border-radius:999px; padding:3px 12px; margin-right:10px; cursor:pointer; }
+.switch { display:flex; align-items:center; gap:10px; min-height:44px; cursor:pointer; font-weight:700; }
+.switch input { appearance:none; margin:0; width:54px; height:30px; flex:none; border-radius:999px; border:1px solid #5b6a84; background:var(--row); cursor:pointer; transition:background .15s; }
+.switch input::before { content:""; display:block; width:22px; height:22px; margin:3px; border-radius:50%; background:var(--muted); transition:transform .15s; }
+.switch input:checked { background:var(--cyan); border-color:var(--cyan); } .switch input:checked::before { background:#04141a; transform:translateX(24px); }
+@media (prefers-reduced-motion:reduce) { .switch input, .switch input::before { transition:none; } }
+.uprow { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+.notes summary { cursor:pointer; }
+.folder > summary { cursor:pointer; display:flex; gap:10px; align-items:baseline; padding:8px 0 4px; }
+.rows li.folder-li { display:block; background:none; padding:0; }
+.folder { background:var(--row); border:1px solid var(--line); border-radius:14px; padding:4px 16px 6px; }
+.ver { color:var(--pink); font-weight:700; } #foot-ver { color:var(--pink); }
+.folder ul.rows { margin:0; padding:0; gap:0; grid-template-columns:1fr; }
+.folder ul.rows li { background:none; padding:14px 0; border-top:1px solid var(--line); }
+.folder ul.rows li:first-child { border-top:0; }
+  .nums { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+.nums div { background:var(--row); border-radius:12px; padding:10px 14px; color:var(--muted); font-size:14px; } .nums b { display:block; font-size:24px; color:var(--text); }
+pre { margin:0; height:240px; overflow:auto; background:#050a14; border:1px solid var(--line); border-radius:12px; padding:12px; white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.5 var(--mono); color:#b9c8e2; }
+.scroll { overflow-x:auto; margin-top:12px; } table { border-collapse:collapse; width:100%; font:13px var(--mono); } td { padding:6px 10px 6px 0; border-bottom:1px solid var(--line); white-space:nowrap; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; } .chip { padding:6px 14px; border-radius:999px; border:1px solid var(--cyan); background:#0c1a2b; color:var(--cyan); font:14px var(--mono); } .chip.off { border-color:var(--muted); color:var(--muted); }
+.fw { display:grid; grid-template-columns:90px 1fr; gap:10px; align-items:center; margin:2px 0; } .fwn { font-weight:700; } @media (max-width:520px){ .fw { grid-template-columns:1fr; gap:4px; } }
+details { background:var(--row); border-radius:12px; } details[name="svc"][open] { outline:1px solid var(--cyan); }
+summary { display:flex; align-items:center; gap:14px; padding:12px 16px; cursor:pointer; list-style:none; border-radius:12px; } summary::-webkit-details-marker { display:none; }
+summary::after { content:""; width:9px; height:9px; border:solid var(--muted); border-width:0 2px 2px 0; transform:rotate(45deg); flex:none; margin-top:-4px; } details[open] summary::after { transform:rotate(-135deg); margin-top:4px; }
+summary:hover::after { border-color:var(--cyan); }
+.opts { display:grid; gap:12px; padding:14px 16px 16px; border-top:1px solid var(--line); } .opts .rows li { background:#0c1a2b; }
+.opts .switch { justify-content:space-between; } .opts .switch .small { display:block; font-weight:400; } .opts button { background:#0c1a2b; }
+fieldset { border:0; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; } legend { padding:0 0 8px; font-weight:700; } fieldset p { flex-basis:100%; }
+.pick { position:relative; flex:1 1 140px; } .pick input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.pick span { display:grid; place-items:center; min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:#0c1a2b; font-weight:700; text-align:center; }
+.pick input:checked + span { background:var(--cyan); border-color:var(--cyan); color:#04141a; } .pick input:focus-visible + span { outline:3px solid var(--cyan); outline-offset:2px; }
+select { font:16px var(--mono); color:var(--text); background:#070d19; border:1px solid var(--line); border-radius:11px; min-height:44px; padding:8px 12px; max-width:100%; }
+@media (max-width:820px) { main { grid-template-columns:minmax(0,1fr); } .card { padding:18px; } }
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">
+    <svg viewBox="0 0 512 512" width="42" height="42" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21d9f3"/><stop offset="1" stop-color="#ff2d91"/></linearGradient></defs><path d="M256 50 L434 153 V359 L256 462 L78 359 V153 Z" fill="#0b1120" stroke="url(#pg)" stroke-width="26" stroke-linejoin="round"/><text x="256" y="336" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="230" fill="url(#pg)">5</text></svg>
+    <span><b>Ph</b><i>5</i><b>ve</b></span>
+  </div>
+  <label class="switch"><input type="checkbox" role="switch" id="geek"> Geek mode</label>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div id="overall" class="badge"><span class="dot"></span><span class="state" id="overall-text">Starting</span></div>
+    <div aria-live="polite"><h1 id="title">Starting Ph5ve</h1><p class="muted" id="sub"></p></div>
+    <div class="ip">
+      <div><span class="muted small">Type this on your PS5 as Primary DNS</span><strong id="ip">...</strong></div>
+      <button id="copy">Copy</button>
+    </div>
+    <ol class="steps" id="steps">
+      <li><span class="n">1</span><div>On the PS5, open <b>Settings, Network, Set Up Internet Connection</b> and edit your connection.</div></li>
+      <li><span class="n">2</span><div>Set <b>Primary DNS</b> to the number above, leave <b>Secondary DNS</b> empty, and save.</div></li>
+      <li><span class="n">3</span><div>Open <b>Settings, User's Guide</b>. The page opens by itself.</div></li>
+    </ol>
+    <p class="muted small" style="margin-top:20px">Only for consoles you own. Don't update the PS5 system software.</p>
+    <p class="muted small" id="other-ips" style="margin-top:6px"></p>
+  </section>
+
+  <section class="card">
+    <h2>What's running</h2>
+    <p class="muted small" style="margin:-8px 0 14px">Click one to see its options.</p>
+    <div class="rows" id="services">
+      <details name="svc" id="s-dns"><summary><span class="dot"></span><span class="t"><strong>PS5 connection</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><label for="o-ip">Address to type on the PS5</label><select id="o-ip"></select><p class="muted small">Change it only if the PS5 can't connect.</p></div></details>
+      <details name="svc" id="s-page"><summary><span class="dot"></span><span class="t"><strong>Jailbreak page</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><p class="muted small">PS5 firmware with a jailbreak. The right chain is picked automatically from your console.</p>
+          <div class="fw"><span class="fwn">HenKatio</span><div class="chips"><span class="chip">14.00</span><span class="chip">14.10</span><span class="chip">14.20</span><span class="chip">14.22</span><span class="chip">14.23</span><span class="chip">14.40</span><span class="chip">14.42</span></div></div>
+          <div class="fw"><span class="fwn">Relapse</span><div class="chips"><span class="chip">7.00 – 13.60</span></div></div>
+          <div class="fw"><span class="fwn">Wobkot</span><div class="chips"><span class="chip">6.00 – 7.00</span></div></div>
+          <div class="fw"><span class="fwn">UMTX2</span><div class="chips"><span class="chip">1.00 – 5.50</span></div></div>
+          <p class="muted small" id="o-opened"></p></div></details>
+      <details name="svc" id="s-block"><summary><span class="dot"></span><span class="t"><strong>Update blocker</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><label class="switch"><span class="t">Block system updates<span class="muted small">Keep this on, or the PS5 may update itself</span></span><input type="checkbox" role="switch" id="o-updates"></label><label class="switch"><span class="t">Stop PlayStation services<span class="muted small">Store, sign-in and online play stop</span></span><input type="checkbox" role="switch" id="o-all"></label>
+          <fieldset id="o-way" hidden><legend class="small">What to do instead</legend>
+            <label class="pick"><input type="radio" name="way" value="block"><span>Block only</span></label><label class="pick"><input type="radio" name="way" value="opennp"><span>Switch to OpenNP</span></label>
+            <p class="muted small" id="o-way-text"></p></fieldset><label class="switch"><span class="t">Protect an LG TV<span class="muted small">Blocks TV updates, tracking and ads</span></span><input type="checkbox" role="switch" id="o-lg"></label><p class="muted small" id="o-blocked"></p></div></details>
+      <details name="svc" id="s-net"><summary><span class="dot"></span><span class="t"><strong>Internet on the PS5</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><label class="switch"><span class="t">Let the PS5 use the internet<span class="muted small">The update blocker keeps working</span></span><input type="checkbox" role="switch" id="o-internet"></label></div></details>
+      <details name="svc" id="s-np"><summary><span class="dot"></span><span class="t"><strong>OpenNP</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><label class="switch"><span class="t">Let guests in<span class="muted small">They can join without an account</span></span><input type="checkbox" role="switch" id="o-guests"></label><a class="btn main" href="/np/" target="_blank" rel="noopener">Open OpenNP</a></div></details>
+      <details name="svc" id="s-px"><summary><span class="dot"></span><span class="t"><strong>Traffic filter</strong><span class="muted small desc"></span></span><span class="state"></span></summary>
+        <div class="opts"><p class="muted small">Proxy server to set on the PS5: <span id="px-addr"></span></p><label class="switch"><span class="t">Block everything except OpenNP<span class="muted small">When off, only the update blocker list is blocked</span></span><input type="checkbox" role="switch" id="o-px"></label><strong>Always allowed</strong><ul class="rows" id="px-allow"></ul><div class="bar"><input type="text" id="px-host" aria-label="Address to allow" placeholder="example.com"><button id="px-add">Allow</button></div></div></details>
+    </div>
+    <p id="svc-msg" role="status" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card wide" id="payload-card" hidden>
+    <h2>Send a file to the PS5</h2>
+    <p class="muted" style="margin-bottom:14px">Works after the jailbreak, while the PS5 is waiting for a file.</p>
+    <div class="bar" style="margin-bottom:14px"><label for="payload-ip">PS5 IP address</label><input type="text" id="payload-ip" inputmode="decimal" placeholder="192.168.1.60"></div>
+    <ul class="rows" id="payloads"></ul>
+    <div class="bar" style="margin-top:14px"><input type="file" id="payload-file" aria-label="File to add" accept=".elf,.bin,.dat,.txt,.json,.png,.jpg,.jpeg,.svg,.css,.js,.mjs"><button id="payload-add">Add file</button></div>
+    <p id="payload-msg" role="status" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card wide" id="catalog-card" hidden>
+    <h2>Approved payloads</h2>
+    <p class="muted" style="margin-bottom:14px">A list the team keeps of payloads from GitHub that work and are safe to use. Add one and it is ready to send to the PS5.</p>
+    <ul class="rows" id="catalog"></ul>
+    <div class="bar" style="margin-top:14px"><button class="main" id="cat-add-gh">Add from GitHub</button></div>
+    <div class="bar" id="cat-gh-row" style="margin-top:10px" hidden><input type="text" id="cat-gh-url" aria-label="GitHub repository or release link" placeholder="github.com/user/repo"><button id="cat-gh-go">Submit</button></div>
+    <p class="muted small" id="cat-note" style="margin-top:8px">A GitHub link you add is sent to the team to check before it joins the list.</p>
+    <p id="catalog-msg" role="status" style="margin-top:10px"></p>
+  </section>
+
+  <section class="card wide" id="update-card" hidden>
+    <h2>Update</h2>
+    <div id="update-body"></div>
+    <p class="muted small" id="up-msg" role="status"></p>
+  </section>
+
+  <section class="card wide geek" id="proxy-card" hidden>
+    <h2>PS5 traffic filter (Hive Proxy)</h2>
+    <div class="nums" id="px-nums"></div>
+    <div class="scroll"><table><tbody id="px-flows"></tbody></table></div>
+  </section>
+
+  <section class="card wide geek">
+    <h2>Details</h2>
+    <div class="nums" id="nums"></div>
+    <div class="scroll"><table><tbody id="addrs"></tbody></table></div>
+    <h3>Live log</h3>
+    <pre id="logs" tabindex="0">(no logs yet)</pre>
+    <h3>Block updates on your router too</h3>
+    <div class="bar">
+      <a class="btn" href="/api/export/dnsmasq.conf" download>dnsmasq</a>
+      <a class="btn" href="/api/export/adguard-home.txt" download>AdGuard Home</a>
+      <a class="btn" href="/api/export/hosts.txt" download>Pi-hole / hosts</a>
+      <a class="btn" href="/api/export/lg-tv-hosts.txt" download>LG TV</a>
+    </div>
+  </section>
+</main>
+<footer class="wrap" id="foot">Ph5ve <span id="foot-ver"></span></footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var online = false, seen = {};
+
+  // Everything that comes from the server goes in as text, never as markup.
+  function el(tag, props) {
+    var n = Object.assign(document.createElement(tag), props || {});
+    for (var i = 2; i < arguments.length; i++) if (arguments[i] != null) n.append(arguments[i]);
+    return n;
+  }
+  // Redraw only on change, so the 2 s refresh does not steal focus from buttons.
+  function draw(id, data, make) {
+    var key = JSON.stringify(data);
+    if (seen[id] === key) return;
+    seen[id] = key;
+    $(id).replaceChildren.apply($(id), data.map(make));
+  }
+  function setText(id, t) { if ($(id).textContent !== t) $(id).textContent = t; }
+  async function call(path, opts) {
+    var r = await fetch(path, opts), d = await r.json().catch(function () { return {}; });
+    if (!r.ok || d.ok === false) throw new Error(d.error || "error " + r.status);
+    return d;
+  }
+  function post(path, body) {
+    return call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  }
+  function uptime(s) {
+    return s < 60 ? s + "s" : s < 3600 ? Math.floor(s / 60) + " min" : Math.floor(s / 3600) + "h " + Math.floor(s % 3600 / 60) + "min";
+  }
+  function num(d) { return el("div", {}, el("b", { textContent: d[1] }), d[0]); }
+
+  function services(s) {
+    var list = s.blocklists || [], updates = list.includes("updates") || list.includes("all"), off = s.mode === "offline";
+    var px = s.proxy && s.proxy.stats;
+    return [
+      s.dns_addr ? ["dns", "ok", "Guides the PS5 to this computer", "Running"] : ["dns", "bad", "The PS5 can't find this computer", "Off"],
+      s.https_addr ? ["page", "ok", "Opens from User's Guide on the PS5", "Running"] : ["page", "bad", "The PS5 has no page to open", "Off"],
+      s.dns_addr && (updates || off) ? ["block", "ok", list.includes("all") && s.psn_to === "opennp" ? "Updates blocked, PlayStation services go to OpenNP" : "Stops PS5 system updates", "Blocking"] : ["block", "bad", "System updates are not blocked", "Off"],
+      off ? ["net", "", "The PS5 only talks to this computer", "Off"] : ["net", "ok", "Online", "On"],
+      s.np ? ["np", "ok", s.np.online + " online, " + s.np.rooms + (s.np.rooms === 1 ? " lobby" : " lobbies"), "Running"] : ["np", "", "Community network", "Off"],
+      px ? ["px", "ok", "Only used if you set a proxy on the PS5", px.mode === "open" ? "Allowing" : "Blocking"] : ["px", "", "Optional", "Off"]
+    ];
+  }
+
+  function options(s) {
+    var list = s.blocklists || [], ip = $("o-ip");
+    draw("o-ip", s.ips || [], function (i) { return el("option", { textContent: i }); });
+    if (document.activeElement !== ip) ip.value = s.ip;
+    setText("o-opened", s.web.ok ? "Opened on the PS5." : "Not opened yet.");
+    setText("o-blocked", s.dns.blocked + " requests blocked so far.");
+    $("o-updates").checked = list.includes("updates");
+    $("o-all").checked = list.includes("all");
+    $("o-way").hidden = !list.includes("all");
+    document.querySelectorAll("[name=way]").forEach(function (n) { n.checked = n.value === (s.psn_to || "block"); });
+    setText("o-way-text", s.psn_to === "opennp" ? "The PS5 goes to OpenNP instead. Games can't play online there yet." : "The PS5 gets no answer from those services.");
+    $("o-lg").checked = list.includes("lg-tv");
+    $("o-internet").checked = s.mode === "firewall";
+    $("o-guests").checked = !!s.np_guests;
+    if (!s.proxy) return;
+    $("o-px").checked = s.proxy.stats.mode !== "open";
+    setText("px-addr", s.proxy_addr || "");
+    draw("px-allow", s.proxy.allowlist || [], function (h) {
+      return el("li", {}, el("span", { className: "t", textContent: h }), el("button", { textContent: "Remove", onclick: function () { proxy("remove", { host: h }); } }));
+    });
+  }
+
+  function render(s) {
+    var rows = services(s), broken = rows.filter(function (r) { return r[1] === "bad"; });
+    // ps5_seen is any DNS query; only the User's Guide address proves the page was asked for.
+    var step = s.jb_served ? 3 : s.ps5_seen ? 2 : 0;
+    $("overall").className = "badge " + (broken.length ? "bad" : "ok");
+    setText("overall-text", broken.length ? "Needs attention" : "Everything is running");
+    setText("title", broken.length ? $("s-" + broken[0][0]).querySelector("strong").textContent + " is off" : step === 3 ? "The page opened on your PS5" : step ? "Your PS5 is connected" : "Waiting for your PS5");
+    setText("sub", broken.length ? broken[0][2] + (broken[0][0] === "block" ? ". Turn on Block system updates." : ". Close Ph5ve and start it again.")
+      : step === 3 ? "Follow what it says on the TV. If it stops, close User's Guide and open it again."
+      : step ? "Now open User's Guide on the PS5." : "Follow the three steps below.");
+    setText("ip", s.ip);
+    setText("foot-ver", "v" + s.version);
+    setText("other-ips", (s.ips || []).length > 1 ? "Not working? Try " + s.ips.filter(function (i) { return i !== s.ip; }).join(" or ") + " instead." : "");
+    Array.from($("steps").children).forEach(function (li, i) {
+      var c = i < step ? "done" : i === step ? "now" : "";
+      if (li.className !== c) { li.className = c; li.firstElementChild.textContent = c === "done" ? "✓" : i + 1; }
+    });
+    rows.forEach(function (r) {
+      var d = $("s-" + r[0]);
+      d.className = r[1];
+      d.querySelector(".desc").textContent = r[2];
+      d.querySelector(".state").textContent = r[3];
+    });
+    $("services").hidden = false;
+    options(s);
+
+    $("payload-card").hidden = !s.payload;
+    if (s.payload) {
+      var files = (s.payload.payloads || []).slice().sort(function (a, b) { return a.name < b.name ? -1 : 1; });
+      var groups = [], byFolder = {};
+      files.forEach(function (p) {
+        if (p.folder) { if (!byFolder[p.folder]) { byFolder[p.folder] = { folder: p.folder, items: [] }; groups.push(byFolder[p.folder]); } byFolder[p.folder].items.push(p); }
+        else groups.push({ item: p });
+      });
+      draw("payloads", groups, function (g) {
+        if (g.item) return payloadRow(g.item);
+        var ul = el("ul", { className: "rows" });
+        g.items.forEach(function (p) { ul.append(payloadRow(p)); });
+        return el("li", { className: "folder-li" }, el("details", { className: "folder", open: true },
+          el("summary", {}, el("strong", { textContent: g.folder }), el("span", { className: "muted small", textContent: g.items.length + (g.items.length === 1 ? " payload" : " payloads") })),
+          ul));
+      });
+    }
+
+    $("catalog-card").hidden = !s.catalog;
+    if (s.catalog) {
+      var have = ((s.payload && s.payload.payloads) || []).map(function (p) { return p.name; });
+      draw("catalog", (s.catalog || []).slice(), function (c) {
+        var added = have.indexOf(c.name) >= 0;
+        var meta = el("span", { className: "muted small" });
+        meta.append(c.source);
+        if (c.version) { meta.append(" \u00b7 "); meta.append(el("b", { className: "ver", textContent: "v" + c.version })); }
+        return el("li", {}, el("div", { className: "t" }, el("strong", { textContent: c.title || c.name }), meta),
+          added ? el("span", { className: "muted small", textContent: "Added" })
+                : el("button", { className: "main", textContent: "Add", onclick: function () { catAdd(c.id); } }));
+      });
+    }
+
+    var geek = $("geek").checked;
+    document.querySelectorAll(".geek").forEach(function (n) { n.hidden = !geek; });
+    $("proxy-card").hidden = !geek || !s.proxy;
+    if (!geek) return;
+    if (s.proxy) {
+      var px = s.proxy.stats;
+      draw("px-nums", [["Connections", px.total], ["Allowed", px.allowed], ["Blocked", px.blocked], ["Active now", px.active]], num);
+      draw("px-flows", (s.proxy.flows || []).map(function (f) { return [f.start, f.verdict, f.host + ":" + f.port, f.reason]; }), line);
+    }
+    draw("nums", [["DNS requests", s.dns.queries], ["Guide opened", s.dns.hijacked], ["Blocked", s.dns.blocked], ["Forwarded", s.dns.forwarded], ["Page requests", s.web.requests], ["Running for", uptime(s.uptime_seconds)]], num);
+    draw("addrs", [["Version", s.version], ["Mode", s.mode_label], ["DNS", s.dns_addr || "off"], ["HTTPS", s.https_addr || "off"], ["HTTP redirect", s.http_addr || "off"], ["Panel", s.admin_addr], ["Blocklists", (s.blocklists || []).join(", ")]], line);
+  }
+  function updateCard(u) {
+    $("update-card").hidden = false;
+    var b = $("update-body"), key = JSON.stringify(u || null);
+    if (b.dataset.k === key) return;
+    b.dataset.k = key;
+    b.replaceChildren();
+    if (!u) {
+      b.append(el("div", { className: "uprow" },
+        el("strong", { textContent: "Check for a new version" }),
+        el("button", { textContent: "Check", onclick: function () { doUpdate("check"); } })));
+      return;
+    }
+    if (u.state === "downloading") {
+      b.append(el("p", {}, "Updating to ", el("b", { className: "ver", textContent: "v" + u.latest }), " \u2026 Ph5ve restarts by itself."));
+      return;
+    }
+    var avail = u.state === "available";
+    b.append(el("div", { className: "uprow" },
+      avail ? el("strong", {}, "Update available (", el("b", { className: "ver", textContent: "v" + u.latest }), ")") : el("strong", { textContent: "Ph5ve is up to date" }),
+      avail ? el("button", { className: "main", textContent: "Update now", onclick: function () { doUpdate("install"); } })
+            : el("button", { textContent: "Check again", onclick: function () { doUpdate("check"); } })));
+    if (u.notes) b.append(el("details", { className: "notes", style: "margin-top:10px" },
+      el("summary", { textContent: "What's new" }),
+      el("p", { className: "muted small", style: "white-space:pre-line;margin-top:8px", textContent: u.notes })));
+  }
+  function doUpdate(action) {
+    setText("up-msg", action === "install" ? "Starting the update\u2026" : "Checking\u2026");
+    var p = action === "install" ? post("/api/update", {}) : call("/api/update", { cache: "no-store" });
+    p.then(function (u) { setText("up-msg", ""); updateCard(u); }, function (e) { setText("up-msg", "That didn't work: " + e.message); });
+  }
+
+  function line(cells) {
+    var tr = el("tr");
+    cells.forEach(function (c) { tr.append(el("td", { textContent: c })); });
+    return tr;
+  }
+
+  async function tick() {
+    try {
+      render(await call("/api/status", { cache: "no-store" }));
+      online = true;
+      if ($("geek").checked) {
+        var l = await call("/api/logs?n=120", { cache: "no-store" });
+        var text = (l.entries || []).map(function (e) { return e.time + " [" + e.source + "] " + e.message; }).join("\n");
+        if (text && text !== $("logs").textContent) { $("logs").textContent = text; $("logs").scrollTop = $("logs").scrollHeight; }
+      }
+    } catch (err) {
+      $("overall").className = "badge bad";
+      setText("overall-text", "Not running");
+      setText("title", online ? "Ph5ve stopped" : "Ph5ve is not answering");
+      setText("sub", "Start Ph5ve again on this computer. This page comes back by itself.");
+      $("services").hidden = true;
+    }
+  }
+
+  function say(id, p, done) {
+    return p.then(function (d) { setText(id, done(d)); return tick(); }, function (e) { setText(id, "That didn't work: " + e.message); });
+  }
+  function proxy(what, body) { return say("svc-msg", post("/api/proxy/" + what, body), function () { return ""; }); }
+  function send(name) {
+    var ip = $("payload-ip").value.trim();
+    if (!ip) { setText("payload-msg", "Type the PS5 IP address first."); $("payload-ip").focus(); return; }
+    setText("payload-msg", "Sending " + name + "...");
+    say("payload-msg", post("/api/payloads/send", { name: name, ip: ip }).catch(function (e) {
+      throw /^error connecting/.test(e.message) ? new Error("the PS5 is not waiting for a file at " + ip + ". Check the address and open the jailbreak again.") : e;
+    }), function () { return name + " was sent to the PS5."; });
+  }
+  function fmtDate(d) { var t = new Date(d); return isNaN(t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); }
+  function payloadRow(p) {
+    var meta = el("span", { className: "muted small" });
+    if (p.version) { meta.append(el("b", { className: "ver", textContent: "v" + p.version })); meta.append(" \u00b7 "); }
+    if (p.date) meta.append(fmtDate(p.date) + " \u00b7 ");
+    meta.append(Math.ceil((p.size || 0) / 1024) + " KB");
+    return el("li", {}, el("div", { className: "t" }, el("strong", { textContent: p.name }), meta),
+      el("button", { className: "main", textContent: "\u2708\uFE0F Send", onclick: function () { send(p.name); } }),
+      el("button", { textContent: "\uD83D\uDDD1\uFE0F Remove", onclick: function (e) { remove(p.name, e.currentTarget); } }));
+  }
+  function remove(name, btn) {
+    if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "Remove for good?"; btn.onblur = function () { delete btn.dataset.armed; btn.textContent = "\uD83D\uDDD1\uFE0F Remove"; }; return; }
+    say("payload-msg", call("/api/payloads?name=" + encodeURIComponent(name), { method: "DELETE" }), function () { return name + " was removed."; });
+  }
+
+  $("payload-add").onclick = function () {
+    var f = $("payload-file").files[0];
+    if (!f) { setText("payload-msg", "Choose a file first."); return; }
+    var body = new FormData();
+    body.append("payload", f);
+    say("payload-msg", call("/api/payloads", { method: "POST", body: body }), function (d) { $("payload-file").value = ""; return d.name + " was added."; });
+  };
+  function catAdd(id) { say("catalog-msg", post("/api/payloads/catalog/add", { id: id }), function (d) { return (d.name || "Payload") + " was added."; }).then(tick); }
+  $("cat-add-gh").onclick = function () { var r = $("cat-gh-row"); r.hidden = !r.hidden; if (!r.hidden) $("cat-gh-url").focus(); };
+  $("cat-gh-go").onclick = function () {
+    var u = $("cat-gh-url").value.trim();
+    if (!u) { setText("catalog-msg", "Paste a GitHub link first."); return; }
+    say("catalog-msg", post("/api/payloads/catalog", { url: u }), function (d) { $("cat-gh-url").value = ""; $("cat-gh-row").hidden = true; return (d.title || "Payload") + " was sent to the team to check."; });
+  };
+  // Each option is saved as soon as it changes; on failure the next refresh puts it back.
+  function save(id, key) {
+    $(id).onchange = function () {
+      var body = {};
+      body[key] = this.type === "checkbox" ? this.checked : this.value;
+      say("svc-msg", post("/api/settings", body), function () { return "Saved."; }).then(tick);
+    };
+  }
+  save("o-ip", "ip"); save("o-updates", "updates"); save("o-all", "all"); save("o-lg", "lg-tv"); save("o-internet", "internet"); save("o-guests", "guests");
+  $("o-way").onchange = function (e) { say("svc-msg", post("/api/settings", { psn_to: e.target.value }), function () { return "Saved."; }).then(tick); };
+  $("o-px").onchange = function () { proxy("mode", { mode: this.checked ? "closed" : "open" }); };
+  $("px-add").onclick = function () {
+    var h = $("px-host").value.trim();
+    if (h) proxy("allow", { host: h }).then(function () { $("px-host").value = ""; });
+  };
+  // The clipboard only exists on localhost or HTTPS, not when opened by IP.
+  $("copy").hidden = !navigator.clipboard;
+  $("copy").onclick = function () {
+    navigator.clipboard.writeText($("ip").textContent).then(function () {
+      $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy"; }, 1500);
+    }, function () {});
+  };
+  try { $("geek").checked = localStorage.getItem("geek") === "1"; } catch (e) {}
+  $("geek").onchange = function () {
+    try { localStorage.setItem("geek", this.checked ? "1" : "0"); } catch (e) {}
+    tick();
+  };
+  updateCard();
+  tick();
+  setInterval(tick, 2000);
+})();
+</script>
+</body>
+</html>

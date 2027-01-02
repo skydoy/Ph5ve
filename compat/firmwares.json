@@ -617,10 +617,10 @@
     },
     {
         "version":  "14.40",
-        "henkatio":  false,
-        "folder":  "",
-        "evidence":  "not in JB-Henkatio - external host required; no offset file in Research/Repos/kstuff-ng/src/core/offsets/",
-        "note":  "Not supported by embedded HenKatio. No embedded chain/offset evidence in this repo. External host required (-jb-dir/-jb-url). Not verified on hardware."
+        "henkatio":  true,
+        "folder":  "14.40",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.40.js; JB-Henkatio/V1.0/src/firmware/calibration/14.40.js (supplied by the team, embedded at build by build/build.ps1). Not among the kstuff-ng offset headers in this repo (those end at 14.23).",
+        "note":  "Supported by embedded HenKatio. Offsets/calibration supplied in JB-Henkatio/V1.0 and team-tested (not independently verified in this repo)."
     },
     {
         "version":  "14.41",
@@ -631,9 +631,9 @@
     },
     {
         "version":  "14.42",
-        "henkatio":  false,
-        "folder":  "",
-        "evidence":  "not in JB-Henkatio - external host required; no offset file in Research/Repos/kstuff-ng/src/core/offsets/",
-        "note":  "Not supported by embedded HenKatio. No embedded chain/offset evidence in this repo. External host required (-jb-dir/-jb-url). Not verified on hardware."
+        "henkatio":  true,
+        "folder":  "14.42",
+        "evidence":  "JB-Henkatio/V1.0/src/firmware/offsets/14.42.js; JB-Henkatio/V1.0/src/firmware/calibration/14.42.js (supplied by the team, embedded at build by build/build.ps1). Not among the kstuff-ng offset headers in this repo (those end at 14.23).",
+        "note":  "Supported by embedded HenKatio. Offsets/calibration supplied in JB-Henkatio/V1.0 and team-tested (not independently verified in this repo)."
     }
 ]

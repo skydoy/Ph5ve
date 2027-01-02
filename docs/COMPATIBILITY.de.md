@@ -11,11 +11,13 @@
 | 14.20 | funktioniert | gleich |
 | 14.22 | funktioniert | gleich |
 | 14.23 | funktioniert | Offsets aus der Geometrie von 14.20/14.22 abgeleitet (`offsets/14.23.js`) |
+| 14.40 | funktioniert | vom Team hinzugefügt und getestet; Offsets/Kalibrierung in `JB-Henkatio/V1.0` (nicht in den kstuff-ng-Headern) |
+| 14.42 | funktioniert | vom Team hinzugefügt und getestet; Offsets/Kalibrierung in `JB-Henkatio/V1.0` (nicht in den kstuff-ng-Headern) |
 | 13.60 | **von HenKatio nicht unterstützt** | Seite öffnet, Kette bricht mit "Unsupported firmware" ab |
 
 ### Belege
 
-- `JB-Henkatio/src/firmware/supported.js` definiert `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23']`.
+- `JB-Henkatio/src/firmware/supported.js` definiert `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']`.
 - Nur diese Versionen haben Dateien in `src/firmware/offsets/` und `src/firmware/calibration/`; `offsets/14.23.js` zeigt, dass die Kette aus der Geometrie von 14.20/14.22 abgeleitet ist.
 - `src/main.js` (~Zeilen 84-98) lädt `supported.js`; bei jeder anderen Firmware protokolliert es `Firmware <ver> is not supported by HenKatio.`, setzt den Status auf "Unsupported firmware" und stoppt die Kette, bevor Offsets geladen werden.
 - Auf 13.60 öffnet die Seite also noch, aber die Kette bricht vor dem Laden der Offsets ab. Nicht behaupten, dass HenKatio auf 13.60 funktioniert.

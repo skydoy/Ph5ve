@@ -103,7 +103,7 @@
         <div id="fw-ua" class="ua">user-agent: (waiting for JavaScript)</div>
       </div>
     </div>
-    <p class="muted">The <b>HenKatio</b> chain built into Ph5ve only supports 14.00, 14.10, 14.20, 14.22 and 14.23. On 13.60 (or any other firmware) the rest of the hive keeps working: DNS hijack, HTTPS host, update firewall, Hive Proxy and OpenNP.</p>
+    <p class="muted">The <b>HenKatio</b> chain built into Ph5ve supports 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42. On 13.60 (or any other firmware) the rest of the hive keeps working: DNS hijack, HTTPS host, update firewall, Hive Proxy and OpenNP.</p>
   </section>
 
   <section class="card" id="host" aria-labelledby="host-h">
@@ -148,7 +148,7 @@
     <p class="warn">JavaScript is off: firmware detection, the <code>./files/index.html</code> check, the payload list and the log do not work. The link to <code>./files/index.html</code> is still available above.</p>
   </noscript>
 
-  <footer>Ph5ve · slot 13.60 — no exploit included. The built-in HenKatio only supports 14.00, 14.10, 14.20, 14.22 and 14.23.</footer>
+  <footer>Ph5ve · slot 13.60 — no exploit included. The built-in HenKatio supports 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42.</footer>
 
 </div>
 
@@ -158,7 +158,7 @@
 
   // The built-in HenKatio chain only supports these 14.x firmwares.
   // PS5 13.60 is NOT here: the built-in chain aborts with "Unsupported firmware".
-  var HENKATIO_14 = ['14.00', '14.10', '14.20', '14.22', '14.23'];
+  var HENKATIO_14 = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42'];
   var SLOT = '13.60';
   var TIMEOUT_MS = 5000;
 
@@ -252,7 +252,7 @@
     if (version === SLOT) {
       return { kind: 'ok', text: 'PS5 13.60 detected — open your 13.60 host in ./files/.' };
     }
-    return { kind: 'amber', text: 'PS5 ' + version + ' detected — not on the built-in HenKatio list (14.00, 14.10, 14.20, 14.22, 14.23). Use your own host in ./files/.' };
+    return { kind: 'amber', text: 'PS5 ' + version + ' detected — not on the built-in HenKatio list (14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42). Use your own host in ./files/.' };
   }
 
   // --- 1 · Host 13.60 (./files/index.html) ----------------------

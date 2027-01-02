@@ -2,7 +2,7 @@
 // the PS5 firmware found in the HTTP User-Agent.
 //
 // The idea is simple: every firmware has its own offsets and exploits,
-// so the built-in HenKatio only covers 14.00/14.10/14.20/14.22/14.23. For
+// so the built-in HenKatio covers 14.00/14.10/14.20/14.22/14.23/14.40/14.42. For
 // another firmware (for example 13.60) the user puts their own folder in
 // <root>/<version>/index.html and this router serves that folder when the
 // User-Agent says "PlayStation 5/<version>". Without a matching folder (or

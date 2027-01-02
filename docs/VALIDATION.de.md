@@ -6,7 +6,7 @@ Manuelle/Hardware-Checklisten. In dieser Windows/CI-Umgebung nicht vollständig 
 
 ## Fakten (nicht raten)
 
-- Eingebettete HenKatio-Chain: **nur PS5 14.00, 14.10, 14.20, 14.22, 14.23**. 13.60/andere: `-jb-dir` oder `-jb-url` mit eigenem Host (Ph5ve liefert aus, kein Exploit enthalten). Siehe [COMPATIBILITY.de.md](COMPATIBILITY.de.md) und [FIRMWARE-MATRIX.de.md](FIRMWARE-MATRIX.de.md).
+- Eingebettete HenKatio-Chain: **PS5 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42**. 13.60/andere: `-jb-dir` oder `-jb-url` mit eigenem Host (Ph5ve liefert aus, kein Exploit enthalten). Siehe [COMPATIBILITY.de.md](COMPATIBILITY.de.md) und [FIRMWARE-MATRIX.de.md](FIRMWARE-MATRIX.de.md).
 - Panel: `http://<PC-IP>:8080/`. Hive Proxy: `<PC-IP>:8088` (standardmäßig geschlossen). OpenNP: `/np/`. Payloads: `/api/payloads` (Upload/Liste/Download/Entfernen); an PS5 senden: `POST /api/payloads/send` `{"name","ip"}` → TCP 9021 (PS5 muss lauschen).
 - Smoke (ohne PS5): `.\scripts\smoke-local.ps1 -Exe .\dist\windows-amd64\ph5ve.exe`.
 

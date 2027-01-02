@@ -153,7 +153,7 @@ func TestParseArgsConfigFile(t *testing.T) {
 
 func TestBuildRules(t *testing.T) {
 	cfg := DefaultConfig()
-	rules, lists := buildRules(cfg, "192.168.1.77")
+	rules, lists := buildRules(cfg, "192.168.1.77", "block")
 	if len(lists) != 1 || lists[0] != "updates" {
 		t.Fatalf("lists = %v", lists)
 	}
@@ -180,7 +180,7 @@ func TestBuildRules(t *testing.T) {
 	}
 
 	cfg.Blocklists = []string{"all", "lg-tv"}
-	rules, lists = buildRules(cfg, "192.168.1.77")
+	rules, lists = buildRules(cfg, "192.168.1.77", "block")
 	if len(lists) != 2 || lists[0] != "all" || lists[1] != "lg-tv" {
 		t.Fatalf("lists = %v", lists)
 	}
@@ -195,7 +195,7 @@ func TestBuildRules(t *testing.T) {
 	}
 
 	cfg.Blocklists = []string{"none"}
-	_, lists = buildRules(cfg, "192.168.1.77")
+	_, lists = buildRules(cfg, "192.168.1.77", "block")
 	if len(lists) != 1 || lists[0] != "none" {
 		t.Fatalf("lists = %v", lists)
 	}

@@ -32,6 +32,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -156,6 +157,10 @@ type Hub struct {
 	cfg    Config
 	prefix string
 
+	// allowGuest mirrors cfg.AllowGuest but can be toggled at runtime from
+	// the panel (SetAllowGuest); read it with allowGuestOn().
+	allowGuest atomic.Bool
+
 	mu       sync.Mutex
 	users    map[string]*User // by id
 	byNick   map[string]string
@@ -199,6 +204,7 @@ func New(cfg Config) (*Hub, error) {
 			CheckOrigin:     func(r *http.Request) bool { return true },
 		},
 	}
+	h.allowGuest.Store(cfg.AllowGuest)
 	// Initialize SSE event channels
 	h.sseEvents = make(chan *npEvent, 100)
 	h.sseStop = make(chan struct{})
@@ -217,6 +223,12 @@ func New(cfg Config) (*Hub, error) {
 }
 
 // Close releases files held by the hub.
+// SetAllowGuest toggles guest rooms at runtime (panel setting).
+func (h *Hub) SetAllowGuest(v bool) { h.allowGuest.Store(v) }
+
+// AllowGuestOn reports whether guest rooms are currently allowed.
+func (h *Hub) AllowGuestOn() bool { return h.allowGuest.Load() }
+
 func (h *Hub) Close() error {
 	h.wsMu.Lock()
 	for _, conns := range h.wsRooms {
@@ -567,7 +579,7 @@ func (h *Hub) createRoom(w http.ResponseWriter, r *http.Request) {
 	if u, ok := h.auth(r); ok {
 		hostID = u.ID
 		nick = u.Nick
-	} else if !h.cfg.AllowGuest {
+	} else if !h.allowGuest.Load() {
 		writeJSON(w, 401, apiError{"log in first (or enable AllowGuest for guest rooms)"})
 		return
 	}

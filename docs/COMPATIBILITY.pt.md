@@ -11,11 +11,13 @@
 | 14.20 | funciona | igual |
 | 14.22 | funciona | igual |
 | 14.23 | funciona | offsets derivados da geometria de 14.20/14.22 (`offsets/14.23.js`) |
+| 14.40 | funciona | adicionada e testada pela equipa; offsets/calibração em `JB-Henkatio/V1.0` (não nos cabeçalhos kstuff-ng) |
+| 14.42 | funciona | adicionada e testada pela equipa; offsets/calibração em `JB-Henkatio/V1.0` (não nos cabeçalhos kstuff-ng) |
 | 13.60 | **não suportado pelo HenKatio** | a página abre, a cadeia aborta com "Unsupported firmware" |
 
 ### Provas
 
-- `JB-Henkatio/src/firmware/supported.js` define `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23']`.
+- `JB-Henkatio/src/firmware/supported.js` define `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']`.
 - Só essas versões têm ficheiros em `src/firmware/offsets/` e `src/firmware/calibration/`; `offsets/14.23.js` mostra que a cadeia deriva da geometria de 14.20/14.22.
 - `src/main.js` (~linhas 84-98) carrega `supported.js`; em qualquer outro firmware regista `Firmware <ver> is not supported by HenKatio.`, põe o estado em "Unsupported firmware" e para a cadeia antes de carregar offsets.
 - Por isso, no 13.60 a página até abre, mas a cadeia aborta antes de carregar offsets. Não afirmar que o HenKatio funciona no 13.60.

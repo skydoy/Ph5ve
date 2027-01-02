@@ -13,7 +13,7 @@ Ph5ve normally serves the embedded **HenKatio** page over the hijacked User's Gu
 
 ## When to use it
 
-- **PS5 13.60** — the embedded chain only supports **14.00, 14.10, 14.20, 14.22 and 14.23**; on 13.60 it logs `Firmware X is not supported by HenKatio`, sets `Unsupported firmware` and aborts.
+- **PS5 13.60** — the embedded chain supports **14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42**; on 13.60 it logs `Firmware X is not supported by HenKatio`, sets `Unsupported firmware` and aborts.
 - Any other firmware outside those five versions, or a custom host you want to serve through the hijacked name.
 - On 13.60 everything else in Ph5ve still works: DNS hijack, HTTPS host, update firewall, Hive Proxy and OpenNP.
 

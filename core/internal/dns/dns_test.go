@@ -482,3 +482,13 @@ func startFakeUpstream(t *testing.T, handler func(q []byte) []byte) *fakeUpstrea
 	t.Cleanup(func() { _ = conn.Close() })
 	return f
 }
+
+func TestRedirectClassifiesAsHijack(t *testing.T) {
+	r := &Rules{Redirect: []string{"playstation.net"}, Block: []string{"example.com"}}
+	if got := r.Classify("auth.playstation.net"); got != VerdictHijack {
+		t.Fatalf("redirect subdomain: got %v want hijack", got)
+	}
+	if got := r.Classify("example.com"); got != VerdictBlock {
+		t.Fatalf("block still works: got %v want block", got)
+	}
+}

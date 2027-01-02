@@ -3,7 +3,7 @@
 [English](FIRMWARE-MATRIX.md) · [Português](FIRMWARE-MATRIX.pt.md) · **Deutsch**
 ## Die ehrliche Antwort
 
-**Die eingebettete HenKatio-Kette läuft nur auf PS5 14.00, 14.10, 14.20, 14.22 und 14.23.**
+**Die eingebettete HenKatio-Kette läuft auf PS5 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 und 14.42.**
 Eine Listenänderung lässt sie auf keiner anderen Firmware laufen: Jede PS5-Firmware hat
 andere Kernel- und WebKit-Offsets und eigene Exploits. Ein Name in `SUPPORTED_FIRMWARES`
 ohne passende Offset-/Kalibrierungsdateien und echte Kette ändert nur die Fehlermeldung.
@@ -18,11 +18,12 @@ die 72 Header `Repos/kstuff-ng/src/core/offsets/*.h`, 1.00 bis 14.23).
 
 | Firmware | HenKatio eingebettet | Verwendung mit Ph5ve |
 |---|---|---|
-| 14.00, 14.10, 14.20, 14.22, 14.23 | **Ja** | Eingebettete Seite (Standard). Optional `-jb-dir <ordner-pro-version>` nur zum Ersetzen durch eine eigene Host-Seite. |
+| 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42 | **Ja** | Eingebettete Seite (Standard). Optional `-jb-dir <ordner-pro-version>` nur zum Ersetzen durch eine eigene Host-Seite. |
 | 7.00–13.60 (z. B. 7.00, 9.00, 10.01, 11.00, 12.70, 13.60) | Nein | `-jb-dir <ordner-pro-version>` (z. B. `jb/13.60/index.html`), oder `-jb-dir` mit einem einzelnen Ordner, oder `-jb-url <url>` mit eigener Host-Seite. Relapse ist in `Research/repos-web-summary.md` für PS5 7.00–13.60 genannt (nicht mitgeliefert, in diesem Repo nicht verifiziert). |
 | 3.00–6.50 (z. B. 3.00, 4.03, 5.50, 6.50) | Nein | `-jb-dir <ordner-pro-version>`, `-jb-dir <einzelner Ordner>` oder `-jb-url <url>`. kstuff-ng-Header vorhanden; wobkot ist in `Research/repos-web-summary.md` für PS5 3.00–13.60 genannt (nicht mitgeliefert, in diesem Repo nicht verifiziert). |
 | 1.00–2.70 (z. B. 1.00, 2.00, 2.70) | Nein | `-jb-dir <ordner-pro-version>`, `-jb-dir <einzelner Ordner>` oder `-jb-url <url>`. Nur kstuff-ng-Offset-Header belegt; keine öffentliche Kette dafür in `Research/repos-web-summary.md` genannt (in diesem Repo nicht verifiziert). |
-| 14.40 und neuer | Nein | In diesem Repo nicht erfasst (`compat/firmwares.json` endet bei 14.23; kstuff-ng-Header enden bei `14_23.h`); in diesem Repo nicht verifiziert. `-jb-dir` oder `-jb-url` nutzen, sobald eine Kette vorliegt. |
+| 14.40, 14.42 | **Ja** | Vom Team hinzugefügt und getestet; Offsets/Kalibrierung in `JB-Henkatio/V1.0`, beim Build eingebettet. Nicht durch die kstuff-ng-Header in diesem Repo belegt (die enden bei `14_23.h`). |
+| 14.24–14.39, 14.41, 14.43 und neuer | Nein | In diesem Repo nicht erfasst; `-jb-dir` oder `-jb-url` nutzen, sobald eine Kette vorliegt. |
 ## Routing pro Firmware
 
 Das neue Paket `core/internal/fwrouter` liefert je nach PS5-Firmware aus dem HTTP-User-Agent
@@ -46,7 +47,7 @@ ph5ve -jb-dir ./jb
 - Versionen müssen `^\d+\.\d+$` entsprechen; Werte wie `../../etc` werden abgelehnt.
 ## Evidenzquellen
 
-- `JB-Henkatio/V1.0/src/firmware/supported.js`: `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23']`.
+- `JB-Henkatio/V1.0/src/firmware/supported.js`: `SUPPORTED_FIRMWARES = ['14.00', '14.10', '14.20', '14.22', '14.23', '14.40', '14.42']`.
 - `JB-Henkatio/V1.0/src/firmware/offsets/` und `calibration/`: Dateien nur für diese fünf Versionen
   (gespiegelt in `core/internal/webroot/assets/jb/src/firmware/`).
 - `JB-Henkatio/V1.0/src/main.js` (~Zeilen 84–98): lädt `supported.js` und bricht bei anderen Firmwares ab.

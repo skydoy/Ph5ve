@@ -24,6 +24,7 @@ import (
 	"ph5ve/internal/np"
 	"ph5ve/internal/payloadmanager"
 	"ph5ve/internal/proxy"
+	"ph5ve/internal/updater"
 	"ph5ve/internal/web"
 	"ph5ve/internal/webroot"
 )
@@ -45,8 +46,12 @@ func ModeLabel(mode string) string {
 
 // buildRules turns the configuration into the DNS decision table and returns
 // the names of the blocklists that were actually loaded.
-func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
+// buildRules turns the configuration into the DNS decision table. When
+// psnTo is "opennp" and the "all" list is on, the PlayStation/Sony domains are
+// redirected to the local box (OpenNP) instead of being blocked.
+func buildRules(cfg Config, advertise, psnTo string) (*dns.Rules, []string) {
 	block := []string{}
+	redirect := []string{}
 	lists := []string{}
 	for _, name := range cfg.Blocklists {
 		switch name {
@@ -54,7 +59,11 @@ func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
 			block = append(block, data.Lines(data.BlocklistUpdates)...)
 			lists = append(lists, "updates")
 		case "all":
-			block = append(block, data.Lines(data.BlocklistAll)...)
+			if psnTo == "opennp" {
+				redirect = append(redirect, data.Lines(data.BlocklistAll)...)
+			} else {
+				block = append(block, data.Lines(data.BlocklistAll)...)
+			}
 			lists = append(lists, "all")
 		case "lg-tv":
 			block = append(block, data.Lines(data.BlocklistLGTV)...)
@@ -68,6 +77,7 @@ func buildRules(cfg Config, advertise string) (*dns.Rules, []string) {
 		HijackIP: net.ParseIP(advertise),
 		Hijack:   data.Lines(data.Hijack),
 		Block:    block,
+		Redirect: redirect,
 	}, lists
 }
 
@@ -78,13 +88,25 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	bus := logbus.New(800, os.Stdout)
 	bus.Add("APP", "info", "Ph5ve %s starting", version)
 
+	// Saved panel settings override the start-up config so changes survive a
+	// restart. A missing or bad file is ignored (defaults from cfg/flags).
+	const settingsPath = "ph5ve-settings.json"
+	psnTo := "block"
+	if sf, err := loadSettingsFile(settingsPath); err == nil {
+		applySettingsFile(&cfg, sf)
+		if sf.PSNTo != "" {
+			psnTo = sf.PSNTo
+		}
+		bus.Add("APP", "info", "loaded saved panel settings from %s", settingsPath)
+	}
+
 	cands := DetectIPs()
 	ips := make([]string, 0, len(cands))
 	for _, c := range cands {
 		ips = append(ips, c.IP)
 	}
 	advertise := ResolveAdvertiseIP(cfg.IP, cands)
-	rules, lists := buildRules(cfg, advertise)
+	rules, lists := buildRules(cfg, advertise, psnTo)
 
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
@@ -141,7 +163,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	var siteFS fs.FS
 	var siteHandler http.Handler
 	var site *web.Site
-	siteLabel := "built-in HenKatio (PS5 14.00–14.23)"
+	siteLabel := "built-in HenKatio (PS5 14.00–14.42)"
 	if cfg.JBUrl != "" {
 		u, perr := url.Parse(cfg.JBUrl)
 		if perr != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
@@ -294,6 +316,23 @@ func Run(ctx context.Context, cfg Config, version string) error {
 			}
 			if proxySrv != nil {
 				opts.ProxyAddr = fmt.Sprintf("%s:%d", advertise, cfg.ProxyPort)
+			}
+			opts.Updater = updater.New("skydoy/Ph5ve", version, func(level, format string, args ...any) {
+				bus.Add("UPDATE", level, format, args...)
+			})
+			opts.Settings = &settingsState{
+				path:     settingsPath,
+				updates:  hasList(cfg.Blocklists, "updates"),
+				all:      hasList(cfg.Blocklists, "all"),
+				lgtv:     hasList(cfg.Blocklists, "lg-tv"),
+				internet: cfg.Mode == "firewall",
+				guests:   cfg.NPAllowGuest,
+				ip:       advertise,
+				psnTo:    psnTo,
+				dnsSrv:   dnsSrv,
+				proxySrv: proxySrv,
+				npHub:    npHub,
+				ips:      ips,
 			}
 			adminSrv = &http.Server{
 				Handler:           admin.Handler(opts),

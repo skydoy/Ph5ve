@@ -344,6 +344,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 				ReadHeaderTimeout: 10 * time.Second,
 			}
 			bus.Add("ADMIN", "info", "panel at http://%s/ (listening on %s)", adminDisplay, adminListen)
+			writeStatus(fmt.Sprintf("http://localhost:%d/", adminPort))
 			go func() { _ = adminSrv.Serve(ln) }()
 		}
 	}
@@ -351,6 +352,7 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	fmt.Print(banner(cfg, version, advertise, cands, dnsAddr, httpsAddr, httpAddr, adminDisplay, npDisplay, proxyAddr, siteLabel))
 
 	<-runCtx.Done()
+	clearStatus()
 
 	shutdownCtx, cancelShutdown := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancelShutdown()

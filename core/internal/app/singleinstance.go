@@ -59,6 +59,26 @@ func claimSingleInstance(logf func(format string, args ...any)) {
 	_ = os.WriteFile(path, []byte(fmt.Sprintf("%d\n%s\n", os.Getpid(), exe)), 0o644)
 }
 
+// statusFilePath is where Ph5ve records the running panel's URL for the tray.
+func statusFilePath() string {
+	dir, err := os.UserConfigDir()
+	if err != nil || dir == "" {
+		dir = os.TempDir()
+	}
+	dir = filepath.Join(dir, "ph5ve")
+	_ = os.MkdirAll(dir, 0o755)
+	return filepath.Join(dir, "status.json")
+}
+
+// writeStatus records the running panel URL so the tray launcher can open it.
+func writeStatus(panelURL string) {
+	body := fmt.Sprintf("{\"url\":%q,\"pid\":%d}\n", panelURL, os.Getpid())
+	_ = os.WriteFile(statusFilePath(), []byte(body), 0o644)
+}
+
+// clearStatus removes the status file on shutdown.
+func clearStatus() { _ = os.Remove(statusFilePath()) }
+
 // listenPanel binds the panel's TCP port, falling back to the next few ports
 // when the wanted one is held by another program (for example an unrelated
 // local server). It returns the listener and the port actually used.

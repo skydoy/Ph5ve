@@ -87,6 +87,8 @@ func buildRules(cfg Config, advertise, psnTo string) (*dns.Rules, []string) {
 func Run(ctx context.Context, cfg Config, version string) error {
 	bus := logbus.New(800, os.Stdout)
 	bus.Add("APP", "info", "Ph5ve %s starting", version)
+	// Replace a previous Ph5ve of ours that is still holding the ports.
+	claimSingleInstance(func(format string, args ...any) { bus.Add("APP", "info", format, args...) })
 
 	// Saved panel settings override the start-up config so changes survive a
 	// restart. A missing or bad file is ignored (defaults from cfg/flags).
@@ -265,12 +267,15 @@ func Run(ctx context.Context, cfg Config, version string) error {
 	npDisplay := ""
 	var npHub *np.Hub
 	if cfg.AdminPort > 0 {
-		ln, err := net.Listen("tcp", fmt.Sprintf("0.0.0.0:%d", cfg.AdminPort))
+		ln, adminPort, err := listenPanel(cfg.AdminPort)
 		if err != nil {
 			bus.Add("ADMIN", "warn", "panel unavailable on port %d (%v); the jailbreak keeps working", cfg.AdminPort, err)
 		} else {
+			if adminPort != cfg.AdminPort {
+				bus.Add("ADMIN", "warn", "port %d is busy (another program?); the panel is on %d instead", cfg.AdminPort, adminPort)
+			}
 			adminListen = ln.Addr().String()
-			adminDisplay = fmt.Sprintf("%s:%d", advertise, cfg.AdminPort)
+			adminDisplay = fmt.Sprintf("%s:%d", advertise, adminPort)
 			if cfg.NP {
 				npHub, err = np.New(np.Config{
 					PublicURL:  "http://" + adminDisplay + "/np/",

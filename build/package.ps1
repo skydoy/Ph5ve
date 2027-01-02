@@ -19,9 +19,14 @@ foreach ($f in @('ph5ve.exe', 'ph5ve-tray.exe')) {
 }
 
 $iss  = Join-Path $PSScriptRoot 'installer\windows\ph5ve.iss'
-$iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
-if (-not (Test-Path $iscc)) { $iscc = Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe' }
-if (-not (Test-Path $iscc)) {
+# winget installs Inno per-user by default, choco/the .exe installer per-machine.
+$isccCandidates = @(
+    (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'),
+    (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe'),
+    (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe')
+)
+$iscc = $isccCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $iscc) {
     throw "Inno Setup 6 not found. Install it: winget install JRSoftware.InnoSetup"
 }
 

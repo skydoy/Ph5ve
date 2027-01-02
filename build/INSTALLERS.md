@@ -43,6 +43,14 @@ build\package.ps1 -Version X                         # needs: winget install JRS
 No tray there. Use the systemd service: unpack the tarball and
 `sudo ./install.sh ./ph5ve` (see `platform/linux/`).
 
+## Upgrading from a pre-0.2.1 Ph5ve
+
+Single-instance startup only stops an older Ph5ve that wrote the lock file, i.e.
+one from 0.2.1 or later. If a build from **before** single-instance is still
+running when you launch the new one, it won't be picked up — kill that old
+process once (or reboot). From then on every launch records the lock and the
+next start replaces it cleanly.
+
 ## Signing (final polish, needs the maintainer's accounts)
 
 Unsigned builds raise SmartScreen (Windows) and Gatekeeper (macOS) warnings.

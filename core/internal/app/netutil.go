@@ -26,6 +26,12 @@ func DetectIPs() []Candidate {
 		if iface.Flags&net.FlagUp == 0 || iface.Flags&net.FlagLoopback != 0 {
 			continue
 		}
+		// Skip virtual adapters (WSL, Hyper-V, VM/container bridges): their
+		// addresses (e.g. 172.x from WSL) are internal and a PS5 on the LAN can
+		// never reach them, so advertising one just confuses the console.
+		if isVirtualAdapter(iface.Name) {
+			continue
+		}
 		addrs, err := iface.Addrs()
 		if err != nil {
 			continue
@@ -54,6 +60,19 @@ func DetectIPs() []Candidate {
 		return out[i].IP < out[j].IP
 	})
 	return out
+}
+
+// isVirtualAdapter reports whether an interface name looks like a virtual
+// adapter (WSL, Hyper-V, VM or container bridges) rather than a real network
+// card the PS5 on the LAN can reach.
+func isVirtualAdapter(name string) bool {
+	n := strings.ToLower(name)
+	for _, s := range []string{"veth", "wsl", "hyper-v", "default switch", "vmware", "virtualbox", "vmnet", "docker"} {
+		if strings.Contains(n, s) {
+			return true
+		}
+	}
+	return false
 }
 
 func scoreCandidate(c Candidate) int {

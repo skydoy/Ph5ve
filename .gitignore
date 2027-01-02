@@ -1,6 +1,9 @@
 # Build outputs
 dist/
 *.exe
+
+# Runtime payloads folder (created next to the binary / in tests)
+files/
 core/internal/webroot/assets/jb/
 core/internal/webroot/assets/tls/
 

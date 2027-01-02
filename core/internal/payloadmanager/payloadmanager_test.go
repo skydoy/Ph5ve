@@ -22,6 +22,7 @@ func newTestManager(t *testing.T) (*PayloadManager, *http.ServeMux, string) {
 	t.Helper()
 	dir := t.TempDir()
 	pm := New(dir)
+	pm.Remove(builtinOpenNPName) // start tests from a clean slate (no bundled payload)
 	mux := http.NewServeMux()
 	pm.Handler(mux)
 	return pm, mux, dir

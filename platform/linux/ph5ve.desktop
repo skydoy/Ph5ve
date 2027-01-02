@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Ph5ve
+Comment=PS5 offline installer + update firewall
+Exec=ph5ve-tray
+Icon=ph5ve
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=false

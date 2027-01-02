@@ -118,6 +118,17 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "go build failed for $name" }
         $size = (Get-Item $out).Length
         Write-Host ("    OK ({0:N0} bytes)" -f $size)
+
+        # The desktop tray launcher ships next to the Windows daemon. It is
+        # CGO-free on Windows only; Linux/macOS trays are built in CI.
+        if ($name -eq 'windows-amd64') {
+            $trayOut = Join-Path $root 'dist\windows-amd64\ph5ve-tray.exe'
+            $trayLd  = "-s -w -H=windowsgui -X main.version=$Version"
+            Write-Host "[*] Building windows tray -> dist\windows-amd64\ph5ve-tray.exe"
+            & $goExe build -trimpath -ldflags $trayLd -o $trayOut .\cmd\ph5ve-tray
+            if ($LASTEXITCODE -ne 0) { throw "go build failed for ph5ve-tray" }
+            Write-Host ("    OK ({0:N0} bytes)" -f (Get-Item $trayOut).Length)
+        }
     }
     $env:GOOS = $oldGOOS; $env:GOARCH = $oldGOARCH; $env:CGO_ENABLED = $oldCGO
 } finally {

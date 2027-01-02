@@ -8,12 +8,12 @@ import (
 
 func TestParseLock(t *testing.T) {
 	cases := []struct {
-		name            string
-		content         string
-		selfPID         int
-		selfExe         string
-		wantPID         int
-		wantStop        bool
+		name     string
+		content  string
+		selfPID  int
+		selfExe  string
+		wantPID  int
+		wantStop bool
 	}{
 		{"same binary, other pid", "4321\n/opt/ph5ve\n", 99, "/opt/ph5ve", 4321, true},
 		{"different binary", "4321\n/other/thing\n", 99, "/opt/ph5ve", 4321, false},
